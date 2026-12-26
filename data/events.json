@@ -1,0 +1,54 @@
+{
+  "events": [
+    {
+      "id": "christmas",
+      "name": "Christmas",
+      "month": 12,
+      "day": 25,
+      "theme": "christmas",
+      "greeting": "Merry Christmas, My Shawty🥵",
+      "subtitle": "Warmth, gratitude, and everything bright with you",
+      "badge": "Christmas 2026"
+    },
+    {
+      "id": "boxing-day",
+      "name": "Boxing Day",
+      "month": 12,
+      "day": 26,
+      "theme": "boxing-day",
+      "greeting": "Happy Boxing Day, My Shawty🥵",
+      "subtitle": "Slow mornings, good company, and leftovers together",
+      "badge": "Boxing Day"
+    },
+    {
+      "id": "new-year",
+      "name": "New Year's Day",
+      "month": 1,
+      "day": 1,
+      "theme": "new-year",
+      "greeting": "Happy New Year, My Shawty🥵",
+      "subtitle": "Stepping into 2027 side by side",
+      "badge": "New Year 2027"
+    },
+    {
+      "id": "valentines",
+      "name": "Valentine's Day",
+      "month": 2,
+      "day": 14,
+      "theme": "valentines",
+      "greeting": "Happy Valentine's, My Shawty🥵",
+      "subtitle": "Still choosing you in all the little things",
+      "badge": "Valentine's"
+    },
+    {
+      "id": "birthday-shawty",
+      "name": "Her Birthday",
+      "month": 8,
+      "day": 15,
+      "theme": "birthday",
+      "greeting": "Happy Birthday, My Shawty🥵",
+      "subtitle": "Update this date in data/events.json or the Memory Studio",
+      "badge": "Birthday"
+    }
+  ]
+}
