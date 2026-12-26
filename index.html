@@ -137,7 +137,7 @@
     </section>
     <section class="stage" id="stage-story" aria-label="Our story">
       <div class="bar">
-        <span id="counter">Chapter 1 of 5</span>
+        <span id="counter">Chapter 1 of 6</span>
         <button class="chip" id="skip-to-letter">Read letter</button>
       </div>
       <div class="dots" id="dots" role="tablist" aria-label="Memory chapters"></div>
@@ -175,10 +175,11 @@
   <script>
     const CHAPTERS = [
       { label: "Chapter 01 · Coast & Grace", title: "Brighter than the afternoon sun", text: "Palm breezes, effortless confidence, and the kind of warmth that stays long after the day ends.", file: "IMG-20261017-WA0039.jpg" },
-      { label: "Chapter 02 · Banter & Sparks", title: "The red booth detour", text: "Playful stops, big smiles, and how naturally our energy turns an ordinary day into a story.", file: "IMG-20261128-WA0009.jpg" },
-      { label: "Chapter 03 · Side by Side", title: "Quiet certainty", text: "Close laughs and genuine appreciation—having you in my life is never something I take lightly.", file: "IMG-20261010-WA0011.jpg" },
-      { label: "Chapter 04 · December Joy", title: "Bold, festive, unmistakably you", text: "Bright looks, holiday headbands, and real joy brought straight into the season.", file: "IMG-20261225-WA0008.jpg" },
-      { label: "Chapter 05 · Heading Into 2027", title: "What we are building next", text: "More tables, more shared stories, and a future worth being proud of.", file: "IMG-20261216-WA0000.jpg" }
+      { label: "Chapter 02 · Garden Glow", title: "Stepping into the frame", text: "Easy poise and unmistakable presence—every snapshot feels like a keepsake.", file: "IMG-20261017-WA0009.jpg" },
+      { label: "Chapter 03 · Banter & Sparks", title: "The red booth detour", text: "Playful stops, big smiles, and how naturally our energy turns an ordinary day into a story.", file: "IMG-20261128-WA0009.jpg" },
+      { label: "Chapter 04 · Side by Side", title: "Quiet certainty", text: "Close laughs and genuine appreciation—having you in my life is never something I take lightly.", file: "IMG-20261010-WA0011.jpg" },
+      { label: "Chapter 05 · December Joy", title: "Bold, festive, unmistakably you", text: "Bright looks, holiday headbands, and real joy brought straight into the season.", file: "IMG-20261225-WA0008.jpg" },
+      { label: "Chapter 06 · Heading Into 2027", title: "What we are building next", text: "More tables, more shared stories, and a future worth being proud of.", file: "IMG-20261216-WA0000.jpg" }
     ];
     let chapterIndex = 0;
     const stages = {
@@ -226,9 +227,8 @@
       img.alt = ch.title;
       frame.appendChild(img);
       loadFromCandidates(img, [
-        `./assets/${ch.file}`,
         `./${ch.file}`,
-        `https://raw.githubusercontent.com/dkDesign254/my-shawty-2026/main/assets/${ch.file}`
+        `https://raw.githubusercontent.com/dkDesign254/my-shawty-2026/main/${ch.file}`
       ], ch);
       document.getElementById("next-chapter").textContent = chapterIndex === CHAPTERS.length - 1 ? "Read your note" : "Next memory";
     }
