@@ -56,3 +56,16 @@ The browser is the runtime. There is no first-party application server or authen
 ## Deployment
 
 GitHub Pages publishes the repository's configured branch. Changes must be proposed on a branch and reviewed through a pull request. CI must pass before merge. A successful Git commit is not proof of successful browser interaction; phone and desktop visual QA remains a release requirement.
+
+
+## Story chapters, albums and event pages — 2026-12-27
+
+- The storybook is intentionally limited to the six authored chapter records in `data/schedule.js`.
+- User-added photographs are held in a separate runtime `memories` collection. They do not extend the storybook chapter list.
+- The Memories page renders a recent-photo highlight reel and collapsible month/year album groups. The full-screen viewer supports manual navigation, swipe/keyboard navigation and optional autoplay.
+- New uploads are grouped by EXIF capture date when available, with file-date fallback. They are compressed before local IndexedDB storage.
+- The `hasini:memories-updated` browser event is dispatched after successful local saves. It is a same-browser event, not a server webhook or ChatGPT notification.
+- Dates & Moments enables preview only for events whose date has arrived. Upcoming New Year, Valentine's Day and birthday events display countdown teasers.
+- New Year, Valentine's Day and birthday use separate lightweight CSS visual treatments. The Christmas scene remains the winter-season presentation.
+- Desktop chapter images use `object-fit: contain` to preserve the full source photograph; mobile framing remains controlled by the existing phone-specific rules.
+- Shared cloud albums, server-side photo interpretation and proactive ChatGPT notifications remain unimplemented until a secure backend and notification channel are configured.
