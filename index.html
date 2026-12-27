@@ -6,116 +6,128 @@
   <title>My Story · Hasini🥵 · 2026-2027</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
-<body data-mode="light" data-theme="christmas" data-view="mobile">
-  <canvas id="snow-canvas" aria-hidden="true"></canvas>
-  <div class="sleigh-band" aria-hidden="true">
-    <div class="sleigh-track">
-      <svg width="118" height="58" viewBox="0 0 118 58" fill="none">
-        <defs>
-          <linearGradient id="sleighRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff3b5c"/><stop offset="100%" stop-color="#8c0b22"/></linearGradient>
-          <linearGradient id="goldRunner" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ffe89e"/><stop offset="50%" stop-color="#d4a62a"/><stop offset="100%" stop-color="#fff0b8"/></linearGradient>
-        </defs>
-        <path d="M8 46 C28 46, 76 46, 96 41 C105 39, 109 30, 102 25" stroke="url(#goldRunner)" stroke-width="4" stroke-linecap="round"/>
-        <path d="M18 46 L24 35 M76 44 L76 33" stroke="url(#goldRunner)" stroke-width="2.8"/>
-        <path d="M16 22 H78 L72 37 H24 Z" fill="url(#sleighRed)" stroke="#f4cb4e" stroke-width="2"/>
-        <rect x="26" y="12" width="14" height="11" rx="2" fill="#198754" stroke="#f4cb4e" stroke-width="1.2"/>
-        <circle cx="58" cy="14" r="6.5" fill="#ffd8b8"/><path d="M51 12 Q58 1 66 12 Z" fill="#cf1d3b"/><circle cx="66" cy="7" r="2.5" fill="#fff"/><path d="M50 18 Q58 29 66 18 Z" fill="#fff"/>
-      </svg>
-      <svg class="elk-hop" width="48" height="46" viewBox="0 0 48 46" fill="none">
-        <ellipse cx="22" cy="26" rx="13" ry="7.5" fill="#7a4920"/><circle cx="35" cy="17" r="5.5" fill="#8d572a"/><circle cx="40.5" cy="17" r="2.2" fill="#e11d48"/>
-        <path d="M33 12 L29 5 M33 9 L26 8 M36 11 L39 5" stroke="#f4cb4e" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M13 32 L10 42 M20 33 L18 42 M27 32 L29 42 M32 30 L37 41" stroke="#4f2e14" stroke-width="2.6" stroke-linecap="round"/>
-      </svg>
-      <svg class="elk-hop" width="48" height="46" viewBox="0 0 48 46" fill="none">
-        <ellipse cx="22" cy="26" rx="13" ry="7.5" fill="#6b3e19"/><circle cx="35" cy="17" r="5.5" fill="#7d4c23"/><circle cx="40.5" cy="17" r="2.2" fill="#e11d48"/>
-        <path d="M33 12 L29 5 M33 9 L26 8 M36 11 L39 5" stroke="#f4cb4e" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M13 32 L10 42 M20 33 L18 42 M27 32 L29 42 M32 30 L37 41" stroke="#4f2e14" stroke-width="2.6" stroke-linecap="round"/>
-      </svg>
-    </div>
-  </div>
+<body data-season="christmas" data-mode="cinematic">
+  <canvas id="scene-canvas" aria-hidden="true"></canvas>
+  <div class="lighting-vignette" aria-hidden="true"></div>
+
   <header class="topbar">
-    <div class="brand-mark"><span>My Story</span><span class="brand-sub">Hasini</span></div>
-    <div class="header-actions">
-      <button id="mode-btn" class="icon-btn" type="button" aria-label="Toggle light or dark mode">
-        <svg id="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></svg>
-        <svg id="icon-moon" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      </button>
-      <button id="menu-btn" class="icon-btn" type="button" aria-label="Open menu">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </button>
+    <div class="brand">
+      <span class="brand-title">My Story · Hasini</span>
+      <span class="season-pill" id="live-season-pill">Christmas · Live</span>
+    </div>
+    <div class="top-controls">
+      <button class="pill-btn" id="open-dates-btn" type="button">Dates &amp; Times</button>
+      <button class="pill-btn" id="open-story-btn" type="button">Chapters</button>
+      <button class="pill-btn" id="open-letter-btn" type="button">Letter</button>
+      <button class="icon-btn" id="menu-btn" type="button" aria-label="Menu">☰</button>
     </div>
   </header>
+
   <div id="drawer-backdrop" class="drawer-backdrop"></div>
-  <aside id="drawer" class="drawer" aria-label="Navigation menu">
-    <div style="font-family:var(--font-display);font-size:18px;font-weight:700;">My Story · Hasini</div>
-    <button class="drawer-item" data-nav="arrival" type="button"><span>Home</span><span>→</span></button>
-    <button class="drawer-item" data-nav="story" type="button"><span>Chapters</span><span>→</span></button>
-    <button class="drawer-item" data-nav="letter" type="button"><span>Letter</span><span>→</span></button>
-    <button class="drawer-item" data-nav="moodboard" type="button"><span>In a Nutshell</span><span>→</span></button>
-    <button class="drawer-item" data-nav="calendar" type="button"><span>Important Dates</span><span>→</span></button>
-    <button class="drawer-item" data-nav="studio" type="button"><span>Backend Studio</span><span>🔒</span></button>
-    <button id="view-toggle" class="drawer-item" type="button"><span>Desktop View</span><span>⇄</span></button>
-    <select id="theme-select" class="drawer-select" aria-label="Event theme">
-      <option value="christmas">Christmas Theme</option>
-      <option value="boxing-day">Boxing Day Theme</option>
-      <option value="new-year">New Year Theme</option>
-      <option value="valentines">Valentine's Theme</option>
-      <option value="birthday">Birthday Theme (July 20)</option>
-    </select>
+  <aside id="drawer" class="drawer" aria-label="Navigation">
+    <div class="drawer-head">
+      <strong>Hasini · My Shawty🥵</strong>
+      <button id="close-drawer" class="icon-btn" type="button">✕</button>
+    </div>
+    <button class="drawer-link" data-view="landing">Living Landing</button>
+    <button class="drawer-link" data-view="story">Memory Chapters</button>
+    <button class="drawer-link" data-view="letter">Christmas Letter</button>
+    <button class="drawer-link" data-view="moodboard">Our Year in a Nutshell</button>
+    <button class="drawer-link" data-view="calendar">Dates &amp; Time Schedule</button>
+    <button class="drawer-link" data-view="studio">Backend Studio 🔒</button>
+    <div class="drawer-group">
+      <label for="season-override">Date / Season Scene</label>
+      <select id="season-override">
+        <option value="auto">Auto (Follow Real Date &amp; Time)</option>
+        <option value="christmas">Christmas (Dec 25)</option>
+        <option value="boxing-day">Boxing Day (Dec 26)</option>
+        <option value="new-year">New Year's Day (Jan 1)</option>
+        <option value="valentines">Valentine's Day (Feb 14)</option>
+        <option value="birthday">Hasini's Birthday (Jul 20)</option>
+      </select>
+    </div>
+    <div class="drawer-group">
+      <label for="time-sim">Time-of-Day Lighting</label>
+      <select id="time-sim">
+        <option value="auto">Auto (Local Clock)</option>
+        <option value="dawn">Dawn (05:00–08:00)</option>
+        <option value="day">Daylight (08:00–16:30)</option>
+        <option value="golden">Golden Dusk (16:30–19:30)</option>
+        <option value="night">Starlit Night (19:30–05:00)</option>
+      </select>
+    </div>
   </aside>
-  <main class="viewport">
-    <section class="stage active" id="stage-arrival">
-      <div class="card-shell arrival-card">
-        <div class="eyebrow" id="arrival-badge">Christmas 2026</div>
-        <h1 id="arrival-greeting">Merry Christmas</h1>
-        <div class="addressee">Hasini · My Shawty🥵</div>
-        <div class="meta">2026 – 2027</div>
-        <button class="btn-primary" id="to-envelope" type="button">Begin</button>
-      </div>
-    </section>
-    <section class="stage" id="stage-envelope">
-      <div class="card-shell envelope-stage">
-        <p style="font-family:var(--font-display);font-size:1.25rem;font-weight:600;">A little something for Hasini</p>
-        <div class="envelope" id="envelope">
-          <div class="flap"></div>
-          <div class="eyebrow" style="color:var(--gold);margin-bottom:4px;">For My Shawty</div>
-          <div style="font-family:var(--font-display);font-size:1.3rem;">Christmas 2026</div>
-          <div class="seal" aria-hidden="true">🥵</div>
-        </div>
-        <button class="btn-primary" id="open-note" type="button">Open your Christmas note</button>
-        <button class="btn-ghost" id="skip-letter-env" type="button">Jump to letter</button>
-      </div>
-    </section>
-    <section class="stage" id="stage-story">
-      <div class="card-shell">
-        <div class="stage-head">
-          <span id="counter">1 / 6</span>
-          <button class="btn-ghost" id="skip-letter" style="padding:6px 12px;" type="button">Letter</button>
-        </div>
-        <div class="story-body">
-          <div class="photo-box" id="photo-box"></div>
-          <div class="story-caption">
-            <div class="eyebrow" id="chapter-label"></div>
-            <h2 id="memory-title"></h2>
-            <p id="memory-text"></p>
+
+  <main class="stage-wrap">
+    <section class="panel active" id="panel-landing">
+      <div class="hero-grid">
+        <div class="glass-frame left-card">
+          <div class="gold-rule"></div>
+          <div class="kicker" id="left-kicker">THE SEASONAL EDITION</div>
+          <h2 class="sale-title" id="left-title">CHRISTMAS<br /><span>MOMENTS</span></h2>
+          <div class="ribbon-tag" id="left-ribbon">LIVE · 2026–2027</div>
+          <div class="gold-rule"></div>
+          <div class="live-clock-box">
+            <div id="live-clock">--:--:--</div>
+            <div id="live-date-label">Loading date…</div>
           </div>
         </div>
-        <div class="stage-foot">
-          <button class="btn-ghost" id="prev-chapter" type="button">Back</button>
-          <button class="btn-primary" id="next-chapter" type="button">Next</button>
+
+        <div class="center-hero">
+          <div class="flourish" aria-hidden="true">❧</div>
+          <div class="center-eyebrow" id="center-eyebrow">MERRY</div>
+          <h1 class="script-title" id="center-greeting">Christmas</h1>
+          <div class="center-sub" id="center-sub">&amp; HAPPY NEW YEAR · HASINI🥵</div>
+          <button class="unwrap-cta" id="unwrap-btn" type="button">
+            <span class="cta-icon">🎁</span>
+            <span id="unwrap-label">Unwrap Your Story</span>
+          </button>
+          <div class="flourish flip" aria-hidden="true">❧</div>
+        </div>
+
+        <div class="glass-frame right-stack">
+          <div class="loading-caption" id="countdown-caption">Next Milestone Countdown</div>
+          <div class="countdown-readout" id="countdown-timer">00d : 00h : 00m : 00s</div>
+          <div class="feature-pill"><span>🎬</span><span>Motion-Painted Chapters</span></div>
+          <div class="feature-pill"><span>🕒</span><span>Date &amp; Time Synced Lighting</span></div>
+          <div class="feature-pill"><span>💌</span><span>Full V2 Love Letter</span></div>
+          <div class="feature-pill"><span>🎂</span><span>July 20 Birthday Ready</span></div>
+          <div class="feature-pill"><span>📱</span><span>Mobile &amp; Desktop View</span></div>
         </div>
       </div>
     </section>
-    <section class="stage" id="stage-letter">
-      <div class="card-shell">
-        <div class="stage-head">
-          <button class="btn-ghost" id="back-story" style="padding:6px 12px;" type="button">Chapters</button>
-          <button class="btn-ghost" id="replay" style="padding:6px 12px;" type="button">Replay</button>
+
+    <section class="panel" id="panel-story">
+      <div class="card">
+        <div class="card-top">
+          <span id="chapter-counter">1 / 6</span>
+          <button class="mini-btn" id="story-to-letter" type="button">Letter →</button>
         </div>
-        <div class="letter-scroll">
+        <div class="story-layout">
+          <div class="ken-burns-frame" id="chapter-media"></div>
+          <div class="story-copy">
+            <div class="kicker" id="chapter-label"></div>
+            <h2 id="chapter-title"></h2>
+            <p id="chapter-text"></p>
+          </div>
+        </div>
+        <div class="card-bottom">
+          <button class="mini-btn" id="prev-chapter" type="button">← Back</button>
+          <button class="unwrap-cta compact" id="next-chapter" type="button">Next Chapter</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-letter">
+      <div class="card">
+        <div class="card-top">
+          <button class="mini-btn" data-view="story" type="button">← Chapters</button>
+          <button class="mini-btn" data-view="landing" type="button">Landing</button>
+        </div>
+        <div class="letter-body">
           <h2 class="letter-greeting">My beautiful girl😘,</h2>
           <p>As this year comes to a close, I want you to know how grateful I am to have you in my life. You are such a beautiful woman, but what makes you even more special to me is <em>the person you are</em>. I admire your grace, your outgoing spirit and the genuinely pleasant way you carry yourself. There is a warmth about you that makes your presence something I value deeply.</p>
           <p>I am thankful for the connection we are building and for the opportunity to know you more, appreciate you more and share life with you. I do not take your presence for granted. I hope you always see the beauty in yourself that I see in you, both in the way you look and, even more, in <em>the person you are becoming</em>.</p>
@@ -126,63 +138,69 @@
             <div class="sig">With love, Bear🐻.</div>
           </div>
         </div>
-        <div class="stage-foot">
-          <button class="btn-primary" id="to-moodboard" type="button">Our Year in a Nutshell</button>
+        <div class="card-bottom">
+          <button class="unwrap-cta compact" data-view="moodboard" type="button">Our Year in a Nutshell</button>
         </div>
       </div>
     </section>
-    <section class="stage" id="stage-moodboard">
-      <div class="card-shell">
-        <div class="stage-head">
-          <span class="eyebrow" style="margin:0;">Our Year in a Nutshell</span>
-          <button class="btn-ghost" data-nav="letter" style="padding:6px 12px;" type="button">Letter</button>
+
+    <section class="panel" id="panel-moodboard">
+      <div class="card">
+        <div class="card-top">
+          <span class="kicker">Our Year in a Nutshell</span>
+          <button class="mini-btn" data-view="letter" type="button">Letter</button>
         </div>
         <div class="mood-grid" id="mood-grid"></div>
-        <div class="stage-foot">
-          <button class="btn-primary" id="mood-more" type="button">Add More Memories</button>
+        <div class="card-bottom">
+          <button class="unwrap-cta compact" data-view="studio" type="button">Add More Memories</button>
         </div>
       </div>
     </section>
-    <section class="stage" id="stage-backend-auth">
-      <div class="card-shell" style="justify-content:center;">
-        <div class="eyebrow">Private Backend</div>
-        <h2 style="font-family:var(--font-display);font-size:1.6rem;margin-bottom:6px;">Sign In</h2>
-        <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">Enter your dedicated email and password to open the studio.</p>
-        <form id="backend-login-form">
-          <div class="field"><label for="auth-email">Email</label><input id="auth-email" type="email" required placeholder="you@example.com" /></div>
-          <div class="field"><label for="auth-pass">Password</label><input id="auth-pass" type="password" required placeholder="••••••••" /></div>
-          <button class="btn-primary" type="submit" style="width:100%;">Unlock Backend</button>
-          <p id="auth-status" style="font-size:12px;color:var(--primary);margin-top:8px;text-align:center;"></p>
+
+    <section class="panel" id="panel-calendar">
+      <div class="card">
+        <div class="card-top">
+          <span class="kicker">Dates &amp; Time Schedule</span>
+          <button class="mini-btn" data-view="landing" type="button">Landing</button>
+        </div>
+        <div class="schedule-list" id="schedule-list"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-studio-auth">
+      <div class="card narrow">
+        <div class="kicker">Private Backend</div>
+        <h2>Studio Sign In</h2>
+        <p class="muted">Set your dedicated email &amp; password on first login.</p>
+        <form id="auth-form">
+          <label>Email <input id="auth-email" type="email" required placeholder="you@example.com" /></label>
+          <label>Password <input id="auth-pass" type="password" required placeholder="••••••••" /></label>
+          <button class="unwrap-cta compact" type="submit">Unlock Studio</button>
+          <div id="auth-msg" class="status-msg"></div>
         </form>
       </div>
     </section>
-    <section class="stage" id="stage-studio">
-      <div class="card-shell">
-        <div class="stage-head">
-          <span class="eyebrow" style="margin:0;">Memory Studio</span>
-          <button class="btn-ghost" id="backend-logout" style="padding:6px 12px;" type="button">Lock</button>
+
+    <section class="panel" id="panel-studio">
+      <div class="card narrow">
+        <div class="card-top">
+          <span class="kicker">Memory Studio</span>
+          <button class="mini-btn" id="lock-studio" type="button">Lock</button>
         </div>
-        <form id="memory-form" style="flex:1;min-height:0;overflow-y:auto;">
-          <div class="field"><label for="mem-title">Title</label><input id="mem-title" type="text" required placeholder="Coast Embrace" /></div>
-          <div class="field"><label for="mem-tag">Vibe</label><input id="mem-tag" type="text" placeholder="Golden Hour" /></div>
-          <div class="field"><label for="mem-text">Note</label><textarea id="mem-text" rows="2" required placeholder="Write a note for Hasini"></textarea></div>
-          <div class="field"><label for="mem-files">Photos or Folder (select multiple)</label><input id="mem-files" type="file" accept="image/*" multiple webkitdirectory directory /></div>
-          <button class="btn-primary" type="submit" style="width:100%;">Save to Story</button>
-          <p id="studio-status" style="font-size:12px;color:var(--secondary);font-weight:700;margin-top:8px;text-align:center;"></p>
+        <form id="studio-form">
+          <label>Title <input id="mem-title" type="text" required placeholder="Coast Embrace" /></label>
+          <label>Tag <input id="mem-tag" type="text" placeholder="Golden Hour" /></label>
+          <label>Note <textarea id="mem-text" rows="3" required placeholder="Write a note for Hasini"></textarea></label>
+          <label>Photos / Folder <input id="mem-files" type="file" accept="image/*" multiple webkitdirectory directory /></label>
+          <button class="unwrap-cta compact" type="submit">Save Memory</button>
+          <div id="studio-msg" class="status-msg"></div>
         </form>
-      </div>
-    </section>
-    <section class="stage" id="stage-calendar">
-      <div class="card-shell">
-        <div class="stage-head">
-          <span class="eyebrow" style="margin:0;">Important Dates</span>
-          <button class="btn-ghost" data-nav="arrival" style="padding:6px 12px;" type="button">Home</button>
-        </div>
-        <div class="event-list" id="event-list"></div>
       </div>
     </section>
   </main>
-  <script src="./js/snowflakes.js"></script>
+
+  <script src="./data/schedule.js"></script>
+  <script src="./js/canvas-engine.js"></script>
   <script src="./js/app.js"></script>
 </body>
 </html>
