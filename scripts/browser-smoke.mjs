@@ -115,6 +115,11 @@ try {
   await page.locator("#viewer-close").click();
   await page.locator('.mood-tile:not(:has(img[src^="blob:"]))').first().click();
   await visible("#memory-viewer.open");
+  await page.locator("#viewer-autoplay").click();
+  assert.equal(await page.locator("#viewer-autoplay").getAttribute("aria-pressed"), "true");
+  await page.waitForTimeout(3300);
+  await page.locator("#viewer-autoplay").click();
+  assert.equal(await page.locator("#viewer-autoplay").getAttribute("aria-pressed"), "false");
   const selectedTitle = await page.locator("#viewer-title").textContent();
   await page.locator("#viewer-chapter").click();
   await visible("#panel-story.active");
@@ -133,9 +138,14 @@ try {
     const v = document.querySelector(".village-image");
     return a && a.complete && a.naturalWidth > 0 && v && v.complete && v.naturalWidth > 0;
   });
-  await page.locator("#menu-btn").click();
-  await page.locator("#drawer.open").waitFor({ state: "visible" });
-  await page.locator('.drawer-link[data-view="calendar"]').click();
+  await openDrawerTo("story");
+  await page.locator("#book-open-btn").click();
+  await page.locator("#preface-contents button").first().click();
+  await visible("#story-layout");
+  await page.waitForFunction(() => { const img=document.querySelector(".story-image-wrap img"); return img && img.complete && img.naturalWidth>0; });
+  assert.equal(await page.locator(".story-image-wrap img").evaluate(img => getComputedStyle(img).objectFit), "contain", "Desktop chapters should preserve the full photograph");
+  await page.screenshot({ path: out + "/desktop-story-chapter.png", fullPage: true });
+  await openDrawerTo("calendar");
   await visible("#panel-calendar.active");
   await page.screenshot({ path: out + "/desktop-calendar.png", fullPage: true });
 
