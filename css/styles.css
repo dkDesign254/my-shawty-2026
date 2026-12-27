@@ -525,3 +525,7 @@ body[data-season="birthday"] .hero-sub{color:#ffe3a0}
   .viewer-actions #viewer-chapter{grid-column:1/-1;grid-row:1}
   .viewer-actions #viewer-autoplay{grid-column:1/-1}
 }
+
+
+/* Explicit hidden-state handling: component display rules must not expose hidden controls. */
+#viewer-chapter[hidden],.mood-grid[hidden]{display:none!important}
