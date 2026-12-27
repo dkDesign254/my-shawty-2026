@@ -75,9 +75,13 @@
     $("center-greeting").textContent = event.greeting || "My Shawty";
     $("center-sub").textContent = event.sub || "MY SHAWTY · HASINI🥵";
     $("scene-time-label").textContent = phase === "night" ? "A little magic beneath the stars" : phase === "golden" ? "The village in its golden hour" : phase === "dawn" ? "A soft beginning to the day" : "A bright little winter day";
-    const winterSeason = ["christmas-eve", "christmas", "boxing-day", "holiday", "new-years-eve", "new-year"].includes(event.id);
+    const winterIds = ["christmas-eve", "christmas", "boxing-day", "holiday", "new-years-eve", "new-year"];
+    const winterSeason = seasonOverride !== "auto"
+      ? winterIds.includes(event.id)
+      : ((parts.month === 12 && parts.day >= 24 && parts.day <= 31) || (parts.month === 1 && parts.day >= 1 && parts.day <= 6));
     $("snowman-note").hidden = !winterSeason;
     document.querySelector(".seasonal-art").hidden = !winterSeason;
+    document.querySelector(".village-scene").hidden = !winterSeason;
     $("snowman-note").setAttribute("aria-label", winterSeason ? "Play with the snowman" : "A little winter visitor");
     const next = nextMilestone(parts);
     if (next) {
@@ -141,6 +145,63 @@
       ? 'Read your letter <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>'
       : 'Next chapter <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
   }
+  async function photoCaptureDate(file) {
+    const filenameDate = file.name.match(/(?:IMG[-_])?(20\\d{2})(\\d{2})(\\d{2})/i);
+    const fallback = filenameDate
+      ? new Date(Number(filenameDate[1]), Number(filenameDate[2]) - 1, Number(filenameDate[3]))
+      : new Date(file.lastModified || Date.now());
+    if (!/jpe?g/i.test(file.type || file.name)) return fallback;
+    try {
+      const buffer = await file.slice(0, 262144).arrayBuffer();
+      const view = new DataView(buffer);
+      if (view.getUint16(0) !== 0xffd8) return fallback;
+      const ascii = (start, length) => Array.from(new Uint8Array(buffer, start, length), n => String.fromCharCode(n)).join("");
+      let offset = 2;
+      while (offset + 4 < view.byteLength) {
+        if (view.getUint8(offset) !== 0xff) break;
+        const marker = view.getUint8(offset + 1);
+        const length = view.getUint16(offset + 2);
+        if (marker === 0xe1 && ascii(offset + 4, 6) === "Exif\\0\\0") {
+          const tiff = offset + 10;
+          const little = ascii(tiff, 2) === "II";
+          const u16 = p => view.getUint16(p, little);
+          const u32 = p => view.getUint32(p, little);
+          const ifd0 = tiff + u32(tiff + 4);
+          const count = u16(ifd0);
+          let exifOffset = 0;
+          for (let i = 0; i < count; i++) {
+            const entry = ifd0 + 2 + i * 12;
+            if (u16(entry) === 0x8769) exifOffset = tiff + u32(entry + 8);
+            if (u16(entry) === 0x0132) {
+              const valueOffset = tiff + u32(entry + 8);
+              const value = ascii(valueOffset, 19);
+              if (/^20\\d{2}:/.test(value)) {
+                const d = new Date(value.replace(/^([0-9]{4}):([0-9]{2}):([0-9]{2})/, "$1-$2-$3").replace(" ", "T"));
+                if (!Number.isNaN(d.getTime())) return d;
+              }
+            }
+          }
+          if (exifOffset) {
+            const entries = u16(exifOffset);
+            for (let i = 0; i < entries; i++) {
+              const entry = exifOffset + 2 + i * 12;
+              if (u16(entry) === 0x9003 || u16(entry) === 0x9004) {
+                const valueOffset = tiff + u32(entry + 8);
+                const value = ascii(valueOffset, 19);
+                const d = new Date(value.replace(/^([0-9]{4}):([0-9]{2}):([0-9]{2})/, "$1-$2-$3").replace(" ", "T"));
+                if (!Number.isNaN(d.getTime())) return d;
+              }
+            }
+          }
+          break;
+        }
+        if (length < 2) break;
+        offset += 2 + length;
+      }
+    } catch {}
+    return fallback;
+  }
+
   function renderMoodboard() {
     const grid = $("mood-grid");
     grid.replaceChildren();
@@ -372,8 +433,13 @@
     snowman.classList.remove("is-playing");
     void snowman.offsetWidth;
     snowman.classList.add("is-playing");
+    const village = document.querySelector(".village-scene");
+    village.classList.remove("is-playing");
+    void village.offsetWidth;
+    village.classList.add("is-playing");
     showToast("A little snow dance, just for you.");
     snowman.addEventListener("animationend", () => snowman.classList.remove("is-playing"), { once: true });
+    village.addEventListener("animationend", () => village.classList.remove("is-playing"), { once: true });
   });
 
   const savedTheme = localStorage.getItem("my_shawty_theme_v2") || "light";
@@ -418,8 +484,8 @@
     const base = { id: "memory-" + Date.now(), label: "A new chapter", tag: "", title: "", text: "", file: "" };
     const read = Promise.all(files.map((file, index) => new Promise(resolve => {
       const reader = new FileReader();
-      reader.onload = () => {
-        const taken = new Date(file.lastModified || Date.now());
+      reader.onload = async () => {
+        const taken = await photoCaptureDate(file);
         const dateLabel = new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:timezone}).format(taken);
         const month = new Intl.DateTimeFormat("en-GB",{month:"long",timeZone:timezone}).format(taken);
         const captions = ["A moment worth keeping","A little piece of our story","One for the memory book","A day to hold onto","The little things"];
