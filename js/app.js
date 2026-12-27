@@ -313,7 +313,7 @@
           const id = "memory-" + Date.now() + "-" + index + "-" + Math.random().toString(36).slice(2, 7);
           const memory = {
             id, label: "Memory", tag: meta.date, title: meta.title, text: meta.text,
-            date: meta.date, createdAt: Date.now(), file: "", width: processed.width,
+            date: meta.date, takenAt: taken.getTime(), createdAt: Date.now(), file: "", width: processed.width,
             height: processed.height, originalName: file.name, originalBytes: processed.originalBytes
           };
           await storePhotoRecords([{ id, memory, blob: processed.blob, createdAt: Date.now() }]);
@@ -360,7 +360,7 @@
     }
   }
 
-  function memoryTimestamp(memory) { const parsed=Date.parse(memory.date||memory.tag||""); return Number(memory.createdAt)|| (Number.isFinite(parsed)?parsed:0); }
+  function memoryTimestamp(memory) { const parsed=Date.parse(memory.date||memory.tag||""); return Number(memory.takenAt)||Number(memory.createdAt)||(Number.isFinite(parsed)?parsed:0); }
   function memoryAlbumLabel(memory) { return new Intl.DateTimeFormat("en-GB",{month:"long",year:"numeric",timeZone:timezone}).format(new Date(memoryTimestamp(memory)||Date.now())); }
   function stopAutoplay(){if(autoplayTimer)clearInterval(autoplayTimer);autoplayTimer=null;const b=$("viewer-autoplay");if(b){b.textContent="Play reel";b.setAttribute("aria-pressed","false");}}
   function toggleAutoplay(){if(autoplayTimer){stopAutoplay();return;}if(memories.length<2){showToast("Add another photo to play the reel.");return;}const b=$("viewer-autoplay");b.textContent="Pause reel";b.setAttribute("aria-pressed","true");autoplayTimer=setInterval(()=>{memoryIdx=(memoryIdx+1)%memories.length;renderMemoryViewer();},3200);}
