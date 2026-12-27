@@ -265,9 +265,11 @@
       chapters = chapters.concat(visible);
       if (activeView === "moodboard") renderMoodboard();
       showToast(visible.length + (visible.length === 1 ? " memory added." : " memories added."));
+      return true;
     } catch (error) {
       console.error("Memory upload failed:", error);
       showToast(error && error.message ? error.message : "Photos could not be saved. Check available storage and try again.");
+      return false;
     } finally {
       if (button) { button.disabled = false; button.textContent = "＋ Add memories"; }
     }
@@ -288,8 +290,14 @@
       img.decoding = "async";
       loadImage(img, chapter.file);
       const caption = document.createElement("span");
-      caption.textContent = chapter.title || "A little moment";
-      tile.append(img, caption);
+      const captionTitle = document.createElement("strong");
+      captionTitle.textContent = chapter.title || "A little moment";
+      const captionDate = document.createElement("small");
+      captionDate.textContent = chapter.date || chapter.tag || "";
+      const captionWrap = document.createElement("span");
+      captionWrap.className = "memory-tile-caption";
+      captionWrap.append(captionTitle, captionDate);
+      tile.append(img, captionWrap);
       tile.addEventListener("click", () => openMemory(index, tile));
       grid.appendChild(tile);
     });
@@ -567,9 +575,9 @@
     const files = [...$("mem-files").files];
     if (!files.length) { $("studio-msg").textContent = "Choose at least one photo."; return; }
     $("studio-msg").textContent = "Saving your photos…";
-    await savePhotoFiles(files);
-    event.target.reset();
-    $("studio-msg").textContent = "Your photos have been added to the memories.";
+    const saved = await savePhotoFiles(files);
+    if (saved) { event.target.reset(); $("studio-msg").textContent = "Your photos have been added to the memories."; }
+    else $("studio-msg").textContent = "The photos were not saved. Please try again.";
   });
 
   tickClock();
