@@ -69,3 +69,5 @@ GitHub Pages publishes the repository's configured branch. Changes must be propo
 - New Year, Valentine's Day and birthday use separate lightweight CSS visual treatments. The Christmas scene remains the winter-season presentation.
 - Desktop chapter images use `object-fit: contain` to preserve the full source photograph; mobile framing remains controlled by the existing phone-specific rules.
 - Shared cloud albums, server-side photo interpretation and proactive ChatGPT notifications remain unimplemented until a secure backend and notification channel are configured.
+
+- Desktop chapter captions sit in the open upper-left image area, preserving the subject's face and body; mobile captions remain compact at the lower edge.
