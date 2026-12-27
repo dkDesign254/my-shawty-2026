@@ -40,4 +40,4 @@ All timestamps use Africa/Nairobi (EAT, UTC+3).
 - 14:13:31 — `7f98fa41c8b7cb2010cb07dfa91deb0af105fc8c` — audit regex correction.
 - 14:13:59 — `c71a2dfb0a0fd5727220f5b002d054aae9f74094` — final audit selector and local-asset correction.
 
-**CI status at log update:** GitHub Actions run `52100056091` was still in progress. Browser QA has not been completed. Do not merge until the workflow passes and phone/desktop interactions have been tested.
+**CI status:** GitHub Actions run `52100122699` completed successfully for commit `1f9cc7fb7adbf3f861fc96cfd78759be8fc38b47` at 14:14:45 EAT. A subsequent CSS-only animation-start adjustment was committed as `2a5b7032e2058aa390eda2f5143afe509ec6fb4b` at 14:15:04 EAT; that exact head still needs a fresh CI run. Browser QA has not been completed. Do not merge until the latest head passes CI and phone/desktop interactions have been tested.
