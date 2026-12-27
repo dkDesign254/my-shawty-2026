@@ -457,10 +457,14 @@
       info.append(name, date);
       preview.type = "button";
       preview.className = "mini-link";
-      const arrived=(today.year*10000+event.month*100+event.day)<=todayKey;
+      const monthDay=event.month*100+event.day, todayMonthDay=today.month*100+today.day;
+      const rollsIntoNextYear=["new-year","valentines","birthday"].includes(event.id)&&monthDay<todayMonthDay;
+      const eventYear=today.year+(rollsIntoNextYear?1:0);
+      const eventDate=new Date(Date.UTC(eventYear,event.month-1,event.day));
+      const arrived=eventDate.getTime()<=nairobiDate(today).getTime();
       preview.textContent=arrived?"Explore":"Coming up";preview.disabled=!arrived;preview.classList.toggle("is-upcoming",!arrived);
       if(arrived)preview.addEventListener("click",()=>{seasonOverride=event.id;$("season-override").value=event.id;tickClock();showView("landing");});
-      else{const target=new Date(Date.UTC(today.year,event.month-1,event.day));const days=Math.max(1,Math.ceil((target-nairobiDate(today))/86400000));preview.title="Arriving in "+days+" days";}
+      else{const days=Math.max(1,Math.ceil((eventDate-nairobiDate(today))/86400000));date.textContent=(event.dateLabel||"")+" · In "+days+" days";preview.title="Arriving in "+days+" days";}
       row.append(info, preview);
       list.appendChild(row);
     });
