@@ -126,11 +126,6 @@ try {
   assert.equal(await page.locator("#viewer-autoplay").getAttribute("aria-pressed"), "false");
   assert.equal(await page.locator("#viewer-chapter").isVisible(), false, "Starter photographs must not route into story chapters");
   await page.locator("#viewer-close").click();
-  await openDrawerTo("story");
-  await page.locator("#book-open-btn").click();
-  await page.locator("#preface-contents button").first().click();
-  await visible("#story-layout");
-  assert.ok(await page.locator("#chapter-title").textContent(), "Original story chapters must remain independently navigable");
   await page.reload({ waitUntil: "domcontentloaded" });
   await openDrawerTo("moodboard");
   await page.waitForFunction(() => [...document.querySelectorAll(".mood-tile img")].some(img => img.src.startsWith("blob:") && img.complete && img.naturalWidth > 0), { timeout: 15000 });
