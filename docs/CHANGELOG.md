@@ -142,3 +142,21 @@ The first Playwright screenshots exposed a second viewport offset: the app stage
 
 
 **Final verification:** GitHub Actions run `52111834955` completed successfully for the feature branch. Static syntax and DOM/navigation audits passed; Playwright passed mobile and desktop flows including visible album photo loading, upload persistence, independent chapter routing, autoplay, desktop chapter image fitting and five-column desktop gallery layout. Browser screenshots were reviewed; the desktop caption was moved into the open sky area so it no longer obscures the photographed subject. PR #3 remains the controlled merge path.
+
+
+## 2026-12-27 — Dedicated Neon backend provisioned for shared memories
+
+**Branch:** `feature/shared-memories-neon-backend`
+
+**Infrastructure created:**
+- Created the dedicated Neon project **My Shawty Memories** in `aws-eu-central-1` (Frankfurt), project ID `jolly-dew-95299057`, PostgreSQL 17.
+- Created database `my_shawty_memories` on default branch `main`.
+- Configured a 0.25–0.25 CU compute range and scale-to-zero default to keep the initial footprint small.
+- Created private Neon Object Storage bucket `shawty-memories-private`.
+- Provisioned Neon Managed Better Auth, trusted the GitHub Pages origin, enabled verified email/password and 15-minute magic links, and disabled public sign-up.
+- Created the collection, member allowlist, albums, memories and activity schema. The migration was tested on a temporary branch and then applied to the default branch; the temporary branch was removed.
+- Added the versioned SQL migration and backend operations/security documentation.
+
+**Verification:** Confirmed the production branch contains all five application tables, the collection seed row, the private bucket and the trusted origin. The post-merge site-quality workflow `52115916187` completed successfully, including mobile and desktop Playwright smoke tests.
+
+**Security boundary:** No credentials or server keys were committed. The static site still uses IndexedDB; cloud upload and cross-device sync are not live yet. The authenticated API and frontend integration remain to be implemented. Public sign-up is disabled; the two authorised email identities must be supplied before provisioning accounts and membership.
