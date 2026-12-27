@@ -459,7 +459,31 @@
     }, reduceMotion.matches ? 0 : 130);
   }
 
-  document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
+  // Delegated navigation: works for the drawer, bottom bar and dynamically rendered controls.
+  document.addEventListener("click", event => {
+    const trigger = event.target.closest("[data-view]");
+    if (!trigger || trigger.disabled) return;
+    const destination = trigger.getAttribute("data-view");
+    if (!destination || !$("panel-" + destination)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    showView(destination);
+  }, true);
+  // Keep the drawer's controls interactive even when focus has moved into the panel.
+  $("menu-btn").addEventListener("pointerup", event => {
+    event.preventDefault();
+    event.stopPropagation();
+    if ($("drawer").classList.contains("open")) closeDrawer(false);
+    else openDrawer();
+  }, {capture:true});
+  $("menu-btn").addEventListener("click", event => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, {capture:true});
+  $("drawer-backdrop").addEventListener("pointerup", event => {
+    if (event.target === $("drawer-backdrop")) closeDrawer();
+  }, {capture:true});
+
   $("unwrap-btn").addEventListener("click", () => { chapterIdx = 0; bookStage = "cover"; showView("story"); });
   $("book-open-btn").addEventListener("click", () => setBookStage("preface"));
   $("begin-chapters-btn").addEventListener("click", () => setBookStage("chapters"));
