@@ -3,7 +3,7 @@
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   let w = 0, h = 0, t = 0;
-  let particles = [];
+
   let currentSeason = "christmas";
   let currentPhase = "night";
   const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -19,12 +19,7 @@
   function resize() {
     w = canvas.width = window.innerWidth;
     h = canvas.height = window.innerHeight;
-    const count = Math.min(95, Math.floor(w / 14));
-    particles = Array.from({ length: count }, () => ({
-      x: Math.random() * w, y: Math.random() * h,
-      r: Math.random() * 2.8 + 0.8, vy: Math.random() * 1.1 + 0.45,
-      vx: (Math.random() - 0.5) * 0.65, phase: Math.random() * Math.PI * 2
-    }));
+
   }
 
   function drawVillage(baseY, color, windowsOn) {
@@ -67,15 +62,6 @@
     }
     ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
 
-    ctx.fillStyle = currentSeason === "birthday" ? "rgba(255,220,130,0.85)" : "rgba(255,255,255,0.82)";
-    for (const p of particles) {
-      p.phase += 0.02;
-      p.x += p.vx + Math.sin(p.phase) * 0.4;
-      p.y += p.vy;
-      if (p.y > h) { p.y = -6; p.x = Math.random() * w; }
-      if (p.x > w) p.x = 0; if (p.x < 0) p.x = w;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-    }
     if (!motionPreference.matches && !document.hidden) frameHandle = requestAnimationFrame(render);
   }
 

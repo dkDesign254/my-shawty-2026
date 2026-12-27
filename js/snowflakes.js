@@ -1,41 +1,89 @@
 (() => {
   const canvas = document.getElementById("snow-canvas");
-  if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!canvas) return;
   const ctx = canvas.getContext("2d");
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let flakes = [];
+  let frame = 0;
+
   function drawCrystal(f) {
-    ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot);
-    ctx.strokeStyle = `rgba(255, 255, 255, ${f.alpha})`;
-    ctx.lineWidth = Math.max(1, f.size * 0.11); ctx.lineCap = "round";
-    const r = f.size;
-    for (let i = 0; i < 6; i++) {
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -r);
-      ctx.moveTo(0, -r * 0.55); ctx.lineTo(-r * 0.28, -r * 0.78);
-      ctx.moveTo(0, -r * 0.55); ctx.lineTo(r * 0.28, -r * 0.78);
-      ctx.stroke(); ctx.rotate(Math.PI / 3);
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.rotate(f.rotation);
+    ctx.strokeStyle = `rgba(255,255,255,${f.alpha})`;
+    ctx.lineWidth = Math.max(.8, f.size * .085);
+    ctx.lineCap = "round";
+    ctx.shadowColor = "rgba(226,242,255,.32)";
+    ctx.shadowBlur = f.size * .28;
+    for (let arm = 0; arm < 6; arm++) {
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -f.size);
+      ctx.moveTo(0, -f.size * .48);
+      ctx.lineTo(-f.size * .24, -f.size * .70);
+      ctx.moveTo(0, -f.size * .48);
+      ctx.lineTo(f.size * .24, -f.size * .70);
+      ctx.stroke();
+      ctx.rotate(Math.PI / 3);
     }
     ctx.restore();
   }
+
   function resize() {
-    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-    const count = Math.min(46, Math.floor(window.innerWidth / 26));
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(window.innerWidth * ratio);
+    canvas.height = Math.round(window.innerHeight * ratio);
+    canvas.style.width = "100%";
+    canvas.style.height = "100%";
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const count = Math.min(34, Math.max(9, Math.round(window.innerWidth / 32)));
     flakes = Array.from({ length: count }, () => ({
-      x: Math.random() * canvas.width, y: Math.random() * canvas.height,
-      size: Math.random() * 9 + 6, vy: Math.random() * 0.9 + 0.45,
-      vx: Math.random() * 0.5 - 0.25, rot: Math.random() * Math.PI * 2,
-      vRot: (Math.random() - 0.5) * 0.016, phase: Math.random() * Math.PI * 2,
-      alpha: Math.random() * 0.42 + 0.22
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      size: Math.random() * 7 + 5,
+      speed: Math.random() * .42 + .24,
+      drift: (Math.random() - .5) * .28,
+      rotation: Math.random() * Math.PI * 2,
+      spin: (Math.random() - .5) * .006,
+      phase: Math.random() * Math.PI * 2,
+      alpha: Math.random() * .24 + .16
     }));
+    drawFrame(false);
   }
-  function loop() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  function drawFrame(advance = true) {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     for (const f of flakes) {
-      f.phase += 0.015; f.x += f.vx + Math.sin(f.phase) * 0.35; f.y += f.vy; f.rot += f.vRot;
-      if (f.y > canvas.height + 24) { f.y = -24; f.x = Math.random() * canvas.width; }
-      if (f.x > canvas.width + 24) f.x = -24; if (f.x < -24) f.x = canvas.width + 24;
+      if (advance) {
+        f.phase += .012;
+        f.x += f.drift + Math.sin(f.phase) * .18;
+        f.y += f.speed;
+        f.rotation += f.spin;
+        if (f.y > window.innerHeight + 20) {
+          f.y = -20;
+          f.x = Math.random() * window.innerWidth;
+        }
+        if (f.x > window.innerWidth + 18) f.x = -18;
+        if (f.x < -18) f.x = window.innerWidth + 18;
+      }
       drawCrystal(f);
     }
-    requestAnimationFrame(loop);
+    if (advance && !motion.matches && !document.hidden) frame = requestAnimationFrame(() => drawFrame(true));
   }
-  resize(); window.addEventListener("resize", resize); loop();
+
+  function stop() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    drawFrame(false);
+  }
+  function start() {
+    if (motion.matches || document.hidden || frame) return;
+    frame = requestAnimationFrame(() => { frame = 0; drawFrame(true); });
+  }
+
+  resize();
+  window.addEventListener("resize", resize, { passive: true });
+  document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
+  if (motion.addEventListener) motion.addEventListener("change", () => motion.matches ? stop() : start());
+  if (!motion.matches) start();
 })();

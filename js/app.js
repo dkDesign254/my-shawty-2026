@@ -296,13 +296,18 @@ storyLayout.addEventListener("touchend", event => {
 
 /* Seasonal stock media follows the same live event state as the scene. */
 const snowfallVideo = document.getElementById("snowfall-video");
+const santaImage = document.querySelector(".santa-flight");
+const snowmanImage = document.querySelector(".snowman-cameo");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 function syncSeasonalMedia(season) {
   const winter = season === "christmas" || season === "boxing-day" || season === "new-year";
   document.body.classList.toggle("winter-scene", winter);
+  if (winter && santaImage && !santaImage.hasAttribute("src")) santaImage.src = santaImage.dataset.src;
+  if ((season === "christmas" || season === "boxing-day") && snowmanImage && !snowmanImage.hasAttribute("src")) snowmanImage.src = snowmanImage.dataset.src;
   if (!snowfallVideo) return;
-  if (!winter || reducedMotion.matches || document.hidden) snowfallVideo.pause();
-  else {
+  const shouldPlay = winter && !reducedMotion.matches && !document.hidden;
+  if (!shouldPlay && !snowfallVideo.paused) snowfallVideo.pause();
+  else if (shouldPlay && snowfallVideo.paused) {
     const play = snowfallVideo.play();
     if (play && typeof play.catch === "function") play.catch(() => {});
   }
