@@ -202,6 +202,29 @@
     return fallback;
   }
 
+  function savePhotoFiles(files) {
+    if (!files.length) return;
+    const base = { id: "memory-" + Date.now(), label: "A new chapter", tag: "", title: "", text: "", file: "" };
+    Promise.all(files.map((file, index) => new Promise(resolve => {
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const taken = await photoCaptureDate(file);
+        const dateLabel = new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:timezone}).format(taken);
+        const month = new Intl.DateTimeFormat("en-GB",{month:"long",timeZone:timezone}).format(taken);
+        const captions = ["A moment worth keeping","A little piece of our story","One for the memory book","A day to hold onto","The little things"];
+        resolve({ ...base, id: base.id + "-" + index, title: captions[(chapters.length + index) % captions.length], tag: dateLabel, date: dateLabel, text: "A moment from " + month + " " + taken.getFullYear() + ".", file: reader.result });
+      };
+      reader.readAsDataURL(file);
+    }))).then(items => {
+      let prior = [];
+      try { prior = JSON.parse(localStorage.getItem(EXTRA_MEM_KEY) || "[]"); } catch {}
+      localStorage.setItem(EXTRA_MEM_KEY, JSON.stringify(prior.concat(items)));
+      chapters = chapters.concat(items);
+      if (activeView === "moodboard") renderMoodboard();
+      showToast(items.length + (items.length === 1 ? " memory added." : " memories added."));
+    }).catch(() => showToast("Those photos could not be added. Please try again."));
+  }
+
   function renderMoodboard() {
     const grid = $("mood-grid");
     grid.replaceChildren();
@@ -374,7 +397,11 @@
   $("unwrap-btn").addEventListener("click", () => { chapterIdx = 0; bookStage = "cover"; showView("story"); });
   $("book-open-btn").addEventListener("click", () => setBookStage("preface"));
   $("begin-chapters-btn").addEventListener("click", () => setBookStage("chapters"));
-  $("add-memory-btn").addEventListener("click", () => showView("studio"));
+  $("add-memory-btn").addEventListener("click", () => $("quick-memory-files").click());
+  $("quick-memory-files").addEventListener("change", event => {
+    savePhotoFiles([...event.target.files]);
+    event.target.value = "";
+  });
   $("prev-chapter").addEventListener("click", () => moveChapter(-1));
   $("next-chapter").addEventListener("click", () => moveChapter(1));
   $("menu-btn").addEventListener("click", event => {
