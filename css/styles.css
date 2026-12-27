@@ -393,3 +393,9 @@ body.drawer-open{overflow:hidden}
  .story-shell .story-copy{bottom:92px}
  .story-shell .view-actions{bottom:20px}
 }
+
+.memory-tile-caption{position:absolute;z-index:2;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:3px;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.7)}
+.memory-tile-caption strong{font-size:13px;line-height:1.15}
+.memory-tile-caption small{font-size:10px;line-height:1.2;color:#fff4d5}
+.mood-tile::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(180deg,transparent,rgba(0,0,0,.7))}
+.add-memory-action:disabled{opacity:.65;cursor:wait}
