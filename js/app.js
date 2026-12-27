@@ -703,7 +703,7 @@
   });
 
   restoreStoredPhotos();
-  document.querySelectorAll(".sleigh-art").forEach(sleighImage => {
+  document.querySelectorAll(".sleigh-art,.village-image").forEach(sleighImage => {
     sleighImage.addEventListener("error", () => {
       const fallback = sleighImage.dataset.fallback;
       if (fallback && !sleighImage.dataset.fallbackUsed) {
