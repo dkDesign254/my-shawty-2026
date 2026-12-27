@@ -160,3 +160,13 @@ The first Playwright screenshots exposed a second viewport offset: the app stage
 **Verification:** Confirmed the production branch contains all five application tables, the collection seed row, the private bucket and the trusted origin. The post-merge site-quality workflow `52115916187` completed successfully, including mobile and desktop Playwright smoke tests.
 
 **Security boundary:** No credentials or server keys were committed. The static site still uses IndexedDB; cloud upload and cross-device sync are not live yet. The authenticated API and frontend integration remain to be implemented. Public sign-up is disabled; the two authorised email identities must be supplied before provisioning accounts and membership.
+
+
+## 2026-12-27 — Memory album upload controls and contrast refinement
+
+- Replaced the ambiguous plus glyph embedded in each month accordion with a dedicated, keyboard-accessible photo-add action for that album; the chevron remains a separate expand/collapse control.
+- Added a camera-plus line icon, explicit accessible labels and independent hidden file pickers for each month.
+- Increased text contrast across Memories, album headings, upload guidance, photo captions and empty states, including the dark theme.
+- Added visible keyboard focus states and improved button hit areas on mobile.
+- Photo dates continue to be derived from image metadata or the file-date fallback; albums remain grouped by capture month.
+- Verification required: static audit and mobile/desktop browser interaction tests, especially add-photo controls and album expand/collapse.

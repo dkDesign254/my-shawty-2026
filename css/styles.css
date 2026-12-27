@@ -542,3 +542,51 @@ body[data-season="new-year"] .view-home:before{content:"🏮";position:absolute;
 @media(min-width:701px){.story-shell .story-copy{max-width:560px;padding:12px 15px 10px;bottom:88px}.story-shell .story-copy h2{font-size:clamp(28px,3vw,36px);margin:4px 0}.story-shell .story-copy p{font-size:13px;line-height:1.4}.story-shell .story-progress{margin-top:7px}.story-shell .chapter-contents-btn{margin-top:4px;padding:4px 0}}
 
 @media(min-width:701px){.story-shell .story-copy{top:clamp(118px,14vh,150px);bottom:auto;max-width:520px}}
+
+
+/* 2026-12-27 scrapbook interaction and accessibility refinement */
+.memories-shell{color:#172d22;background:linear-gradient(180deg,#fffdf7 0%,#f6f8f3 100%)}
+.memories-shell .section-intro h2{color:#123d2b;text-shadow:none}
+.memories-shell .section-intro>p:not(.eyebrow-small){color:#40584b;font-size:14px;line-height:1.6}
+.memories-shell .eyebrow-small,.memories-shell .view-overline{color:#75521a;font-weight:800;letter-spacing:.16em}
+.memories-shell .upload-guidance{color:#334b3d;background:#edf4ee;border-left:3px solid #b78b36;padding:10px 12px;border-radius:0 8px 8px 0;line-height:1.55}
+.memory-highlights .eyebrow-small{color:#694816}
+.memory-album{border-top:1px solid #cbd8cd;padding-top:5px}
+.album-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+.album-heading{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;min-height:54px;color:#143d2b}
+.album-title{color:#143d2b;font-weight:800}
+.album-count{color:#40584b;font-weight:650;font-size:12px}
+.album-chevron{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#e8f0e9;color:#175b3a}
+.album-chevron svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.album-add{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:76px;min-height:40px;padding:0 12px;border:1px solid #b78b36;border-radius:999px;background:#fff8e6;color:#62430f;font:750 12px var(--body);cursor:pointer;box-shadow:0 2px 6px rgba(34,54,39,.08);transition:background .18s,transform .18s}
+.album-add:hover,.album-add:focus-visible{background:#ffedc2;transform:translateY(-1px)}
+.album-add:focus-visible,.album-heading:focus-visible{outline:3px solid #1e7650;outline-offset:3px}
+.album-add svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.album-content{padding-top:8px}
+.memory-tile-caption{left:0;right:0;bottom:0;padding:24px 11px 11px;background:linear-gradient(180deg,transparent 0%,rgba(5,20,13,.92) 100%);text-shadow:none}
+.memory-tile-caption strong{color:#fff;font-size:14px;line-height:1.25;text-shadow:0 1px 3px #000}
+.memory-tile-caption small{color:#fff4d2;font-size:11px;font-weight:700;text-shadow:0 1px 3px #000}
+.memory-empty{color:#263f31;background:#edf4ee;border:1px dashed #9ab6a2;border-radius:12px;padding:22px}
+.add-memory-action{background:#155c3d;color:#fff;border:1px solid #155c3d;box-shadow:0 4px 12px rgba(12,65,41,.18)}
+.add-memory-action:hover,.add-memory-action:focus-visible{background:#0d472e}
+.memories-shell .back-link{color:#174a33}
+.memories-shell .album-count,.memories-shell .memory-empty{letter-spacing:.01em}
+@media(max-width:700px){
+ .album-header{gap:7px}
+ .album-heading{grid-template-columns:minmax(0,1fr) auto 28px;gap:7px;padding:10px 0}
+ .album-count{font-size:10px}
+ .album-add{min-width:42px;width:42px;padding:0;border-radius:13px}
+ .album-add span{display:none}
+ .album-add svg{width:20px;height:20px}
+ .memory-tile-caption strong{font-size:12px}
+ .memory-tile-caption small{font-size:10px}
+}
+body[data-theme="dark"] .memories-shell{background:#10251b;color:#f4f8f3}
+body[data-theme="dark"] .memories-shell .section-intro h2,body[data-theme="dark"] .memories-shell .album-title,body[data-theme="dark"] .memories-shell .back-link{color:#f3f8f2}
+body[data-theme="dark"] .memories-shell .section-intro>p:not(.eyebrow-small),body[data-theme="dark"] .memories-shell .album-count{color:#d8e6dc}
+body[data-theme="dark"] .memories-shell .eyebrow-small,body[data-theme="dark"] .memories-shell .view-overline{color:#f2d58c}
+body[data-theme="dark"] .memories-shell .upload-guidance{background:#1b3b2b;color:#f0f7f1;border-left-color:#e4bd61}
+body[data-theme="dark"] .album-heading{color:#f3f8f2}
+body[data-theme="dark"] .album-chevron{background:#234d36;color:#d9f1df}
+body[data-theme="dark"] .album-add{background:#f8e9c2;color:#53370c;border-color:#e4bd61}
+body[data-theme="dark"] .memory-empty{background:#1b3b2b;color:#f0f7f1;border-color:#71977c}
