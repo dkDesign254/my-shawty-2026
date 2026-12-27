@@ -375,29 +375,6 @@
     [...groups.entries()].forEach(([month,items],i)=>{const section=document.createElement("section");section.className="memory-album";const toggle=document.createElement("button");toggle.type="button";toggle.className="album-heading";toggle.setAttribute("aria-expanded",String(i===0));const title=document.createElement("span");title.className="album-title";title.textContent=month;const count=document.createElement("span");count.className="album-count";count.textContent=items.length+" photographs";const mark=document.createElement("span");mark.className="album-chevron";mark.textContent=i===0?"−":"＋";toggle.append(title,count,mark);const content=document.createElement("div");content.className="album-content";content.hidden=i!==0;toggle.addEventListener("click",()=>{const open=toggle.getAttribute("aria-expanded")!=="true";toggle.setAttribute("aria-expanded",String(open));content.hidden=!open;mark.textContent=open?"−":"＋";});items.forEach(m=>{const idx=sorted.findIndex(x=>x.id===m.id);const tile=document.createElement("button");tile.type="button";tile.className="mood-tile";const img=new Image();img.alt="";img.loading="lazy";img.decoding="async";img.style.objectPosition=m.focus||"50% 34%";loadImage(img,m.file);const cap=document.createElement("span");cap.className="memory-tile-caption";const name=document.createElement("strong");name.textContent=m.title||"A little moment";const date=document.createElement("small");date.textContent=m.date||month;cap.append(name,date);tile.append(img,cap);tile.addEventListener("click",()=>openMemory(idx,tile));content.appendChild(tile);});section.append(toggle,content);albums.appendChild(section);});
     if(!sorted.length){const empty=document.createElement("p");empty.className="memory-empty";empty.textContent="The first page of our scrapbook is waiting for a photograph.";albums.appendChild(empty);}grid.hidden=true;
   }
-      const tile = document.createElement("button");
-      tile.type = "button";
-      tile.className = "mood-tile";
-      tile.setAttribute("aria-label", "View memory: " + chapter.title);
-      tile.style.setProperty("--focus", chapter.focus || "50% 34%");
-      const img = new Image();
-      img.alt = "";
-      img.loading = "lazy";
-      img.decoding = "async";
-      loadImage(img, chapter.file);
-      const caption = document.createElement("span");
-      const captionTitle = document.createElement("strong");
-      captionTitle.textContent = chapter.title || "A little moment";
-      const captionDate = document.createElement("small");
-      captionDate.textContent = chapter.date || chapter.tag || "";
-      const captionWrap = document.createElement("span");
-      captionWrap.className = "memory-tile-caption";
-      captionWrap.append(captionTitle, captionDate);
-      tile.append(img, captionWrap);
-      tile.addEventListener("click", () => openMemory(index, tile));
-      grid.appendChild(tile);
-    });
-  }
   function renderMemoryViewer() {
     const chapter = memories[memoryIdx];
     if (!chapter) return;
@@ -582,7 +559,7 @@
   function moveChapter(direction) {
     const next = chapterIdx + direction;
     if (next < 0) { showView("landing"); return; }
-    if (next >= memories.length) { showView("letter"); return; }
+    if (next >= chapters.length) { showView("letter"); return; }
     const layout = $("story-layout");
     layout.classList.add("is-changing");
     setTimeout(() => {
