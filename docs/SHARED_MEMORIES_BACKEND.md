@@ -31,6 +31,14 @@ The initial migration is `db/migrations/001_initial_schema.sql`.
 
 The migration was tested on a temporary Neon branch before being applied to the default branch. The temporary branch was then deleted.
 
+## Account provisioning
+
+- Two Neon Auth identities have been created for the owner and partner.
+- Both identities have corresponding `memory_members` allowlist rows with their intended owner/member roles.
+- Both membership rows remain in `invited` status until email verification and first successful sign-in are completed.
+- The exact email addresses are intentionally not copied into repository documentation.
+- No invitation or sign-in email has been sent by this provisioning step. The frontend sign-in flow must initiate the magic-link request, then the membership can be activated after successful verification.
+
 ## Security model and current boundary
 
 - Photo objects are stored in a **private** bucket. Do not switch this bucket to public-read.
@@ -39,17 +47,15 @@ The migration was tested on a temporary Neon branch before being applied to the 
 - Membership checks are required on every read and mutation. Knowing a memory UUID or storage key is not authorisation.
 - Public account creation is disabled. User accounts and active collection membership must be provisioned deliberately.
 - The GitHub Pages app is static. A server-side API layer is still required to mediate database queries and private object storage. Do not use the Neon owner connection string in browser JavaScript.
-- No user accounts have been allowlisted yet. Do not assume the partner's email or create a member record until the owner supplies the exact email addresses to invite.
 - The current Memories page still uses browser IndexedDB. Cross-device sync is **not live** until the API and frontend integration have been implemented and verified.
 
 ## Deployment and next steps
 
-1. Confirm the two intended sign-in email addresses.
-2. Create the owner and partner Neon Auth users; add their IDs to `memory_members` with active membership.
-3. Deploy a small authenticated API (Neon Function or a protected app-host function) for list/create/update/delete metadata and presigned private-object transfers.
-4. Integrate the static site with Managed Better Auth and the API. Preserve the existing IndexedDB fallback until cloud upload, list, download, and cross-device restoration pass browser tests.
-5. Verify unauthenticated denial, unknown-user denial, cross-collection denial, private object access, upload size/type limits, session restore, sign-out and two-device synchronisation.
-6. Replace shared SMTP with a branded custom SMTP sender before production use.
+1. Deploy a small authenticated API (Neon Function) for list/create/update/delete metadata and private-object transfers.
+2. Integrate the static site with Managed Better Auth and the API. Preserve the existing IndexedDB fallback until cloud upload, list, download, and cross-device restoration pass browser tests.
+3. Add a verified sign-in flow for both provisioned accounts; activate membership only after successful verification.
+4. Verify unauthenticated denial, unknown-user denial, cross-collection denial, private object access, upload size/type limits, session restore, sign-out and two-device synchronisation.
+5. Replace shared SMTP with a branded custom SMTP sender before production use.
 
 ## Operational notes
 
