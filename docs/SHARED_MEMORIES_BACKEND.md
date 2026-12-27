@@ -63,3 +63,12 @@ The migration was tested on a temporary Neon branch before being applied to the 
 - Prefer pooled Postgres connections for the API; use a direct connection for schema migrations.
 - Keep schema changes in versioned SQL migrations and test them on temporary branches before applying.
 - Object storage is private and branch-scoped. Keep preview/test branches isolated from the production branch.
+
+
+## Authentication interface — 2026-12-27
+
+- Replaced the browser-local password gate for Memory Studio with Neon Managed Better Auth magic-link sign-in.
+- The sign-in UI only accepts the two provisioned email identities; Neon Auth independently enforces disabled public sign-up.
+- Session restoration and sign-out are wired to the app. A successful session unlocks the Memory Studio.
+- The cloud API validates the signed JWT and the matching active `memory_members` row before returning data or upload URLs.
+- Magic links expire after 15 minutes. Shared SMTP is currently used for onboarding; branded SMTP is a later production-hardening step.
