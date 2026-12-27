@@ -562,32 +562,14 @@
     } else $("auth-msg").textContent = "Those details don't match.";
   });
   $("lock-studio").addEventListener("click", () => { sessionStorage.removeItem(AUTH_FLAG); showView("landing"); });
-  $("studio-form").addEventListener("submit", event => {
+  $("studio-form").addEventListener("submit", async event => {
     event.preventDefault();
     const files = [...$("mem-files").files];
     if (!files.length) { $("studio-msg").textContent = "Choose at least one photo."; return; }
-    const base = { id: "memory-" + Date.now(), label: "A new chapter", tag: "", title: "", text: "", file: "" };
-    const read = Promise.all(files.map((file, index) => new Promise(resolve => {
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const taken = await photoCaptureDate(file);
-        const dateLabel = new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:timezone}).format(taken);
-        const month = new Intl.DateTimeFormat("en-GB",{month:"long",timeZone:timezone}).format(taken);
-        const captions = ["A moment worth keeping","A little piece of our story","One for the memory book","A day to hold onto","The little things"];
-        const generatedTitle = captions[(chapters.length + index) % captions.length];
-        resolve({ ...base, id: base.id + "-" + index, title: generatedTitle, tag: dateLabel, date: dateLabel, text: "A moment from " + month + " " + taken.getFullYear() + ".", file: reader.result });
-      };
-      reader.readAsDataURL(file);
-    })));
-    read.then(items => {
-      let prior = [];
-      try { prior = JSON.parse(localStorage.getItem(EXTRA_MEM_KEY) || "[]"); } catch {}
-      localStorage.setItem(EXTRA_MEM_KEY, JSON.stringify(prior.concat(items)));
-      chapters = chapters.concat(items);
-      event.target.reset();
-      $("studio-msg").textContent = "Saved " + items.length + " memory item(s).";
-      showToast("A new moment, kept close.");
-    });
+    $("studio-msg").textContent = "Saving your photos…";
+    await savePhotoFiles(files);
+    event.target.reset();
+    $("studio-msg").textContent = "Your photos have been added to the memories.";
   });
 
   tickClock();
