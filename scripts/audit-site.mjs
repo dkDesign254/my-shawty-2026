@@ -8,6 +8,15 @@ const html = read("index.html");
 const css = read("css/styles.css");
 const app = read("js/app.js");
 const schedule = read("data/schedule.js");
+const memoryManifest = JSON.parse(read("data/memories.json"));
+const scheduleContext = { window: {} };
+vm.runInNewContext(schedule, scheduleContext);
+const liveChapters = scheduleContext.window.HASINI_SCHEDULE.chapters || [];
+const mirroredChapters = memoryManifest.chapters || [];
+const fields = ["id", "label", "tag", "title", "text", "file", "date"];
+if (liveChapters.length !== mirroredChapters.length || liveChapters.some((chapter, index) => fields.some((field) => chapter[field] !== mirroredChapters[index]?.[field]))) {
+  errors.push("data/memories.json is out of sync with the live chapter data in data/schedule.js.");
+}
 for (const [file, source] of [["js/app.js", app], ["data/schedule.js", schedule]]) { try { new vm.Script(source, { filename: file }); } catch (error) { errors.push(file + ": " + error.message); } }
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 const idSet = new Set(ids);
