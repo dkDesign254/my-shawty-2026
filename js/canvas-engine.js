@@ -125,15 +125,8 @@
     ctx.fill();
 
     const base = height * (mobile ? .85 : .84);
-    const spacing = mobile ? Math.max(102, width / 3.2) : 150;
-    const count = Math.ceil(width / spacing) + 1;
-    for (let i = 0; i < count; i++) {
-      const x = i * spacing + (mobile ? 8 : 28);
-      const size = mobile ? Math.min(83, spacing * .78) : 62 + (i % 3) * 13;
-      house(x, base, size, i, night || phase === "golden");
-      if (mobile || i % 2 === 0) tree(x + size * .75, base + 13, mobile ? 54 : 42 + (i % 3) * 9, i);
-    }
-
+    // Photographic village artwork is layered in the page above this atmospheric canvas.
+    // Keep the canvas responsible for sky, distant hills and snowfall only.
     ctx.fillStyle = "#fff";
     ctx.beginPath();
     ctx.moveTo(0, height * .87);
