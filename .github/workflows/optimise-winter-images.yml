@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - feature/complete-memory-book-and-responsive-experience
-    paths:
-      - .github/workflows/optimise-winter-images.yml
   workflow_dispatch:
 
 permissions:
