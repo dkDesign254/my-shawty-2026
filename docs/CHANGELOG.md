@@ -170,3 +170,11 @@ The first Playwright screenshots exposed a second viewport offset: the app stage
 - Added visible keyboard focus states and improved button hit areas on mobile.
 - Photo dates continue to be derived from image metadata or the file-date fallback; albums remain grouped by capture month.
 - Verification required: static audit and mobile/desktop browser interaction tests, especially add-photo controls and album expand/collapse.
+
+
+## 2026-12-27T14:12:52.157Z — Memories navigation, local access and sign-in feedback
+- Made the Memories panel independently scrollable so month albums below the fold can be reached on mobile and desktop.
+- Prevented unauthenticated cloud refresh attempts from surfacing a misleading shared-memory failure toast; local albums remain usable without sign-in.
+- Kept story chapters out of the photo highlights and month albums while retaining the existing chapter navigation separately.
+- Added a persistent, readable cloud-sync status and explicit magic-link request feedback that distinguishes service acceptance from confirmed email delivery.
+- Cloud photo sync remains unavailable until the Neon function deployment is repaired and verified; the site must not imply otherwise.
