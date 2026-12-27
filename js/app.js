@@ -679,22 +679,15 @@
   updateThemeControl();
 
 
-  $("auth-form").addEventListener("submit", event => {
-    event.preventDefault();
-    const email = $("auth-email").value.trim().toLowerCase();
-    const password = $("auth-pass").value;
-    let saved = null;
-    try { saved = JSON.parse(localStorage.getItem(CREDS_KEY) || "null"); } catch {}
-    if (!saved) {
-      localStorage.setItem(CREDS_KEY, JSON.stringify({ email, pass: password }));
-      sessionStorage.setItem(AUTH_FLAG, "ok");
-      showView("studio");
-    } else if (saved.email === email && saved.pass === password) {
-      sessionStorage.setItem(AUTH_FLAG, "ok");
-      showView("studio");
-    } else $("auth-msg").textContent = "Those details don't match.";
+  window.addEventListener("my-shawty:session", () => {
+    sessionStorage.setItem(AUTH_FLAG, "ok");
+    showView("studio");
   });
-  $("lock-studio").addEventListener("click", () => { sessionStorage.removeItem(AUTH_FLAG); showView("landing"); });
+  window.addEventListener("my-shawty:signed-out", () => showView("landing"));
+  $("lock-studio").addEventListener("click", async () => {
+    if (window.MyShawtyAuth) await window.MyShawtyAuth.signOut();
+    else { sessionStorage.removeItem(AUTH_FLAG); showView("landing"); }
+  });
   $("studio-form").addEventListener("submit", async event => {
     event.preventDefault();
     const files = [...$("mem-files").files];
