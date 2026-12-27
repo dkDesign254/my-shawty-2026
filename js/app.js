@@ -107,7 +107,7 @@
   }
   function imageSources(file) {
     if (!file) return [];
-    if (file.startsWith("data:") || file.startsWith("http")) return [file];
+    if (file.startsWith("data:") || file.startsWith("http") || file.startsWith("blob:")) return [file];
     return ["./assets/images/" + file, "./" + file, "https://raw.githubusercontent.com/dkDesign254/my-shawty-2026/main/" + file];
   }
   function loadImage(img, file) {
@@ -241,37 +241,116 @@
       request.onerror = () => { db.close(); reject(request.error || new Error("Could not read saved photos.")); };
     });
   }
-  async function savePhotoFiles(files) {
-    if (!files.length) return;
-    const button = $("add-memory-btn");
-    if (button) { button.disabled = true; button.textContent = "Adding your photos…"; }
+  async function compressMemoryImage(file) {
+    const maxEdge = 1920;
+    const quality = 0.82;
+    let bitmap;
     try {
-      const records = await Promise.all(files.map(async (file, index) => {
-        if (!file.type.startsWith("image/")) throw new Error(file.name + " is not an image.");
-        const taken = await photoCaptureDate(file);
-        const dateLabel = new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:timezone}).format(taken);
-        const month = new Intl.DateTimeFormat("en-GB",{month:"long",timeZone:timezone}).format(taken);
-        const captions = ["A moment worth keeping","A little piece of our story","One for the memory book","A day to hold onto","The little things"];
-        const id = "memory-" + Date.now() + "-" + index + "-" + Math.random().toString(36).slice(2,7);
-        const memory = {
-          id, label:"Memory", tag:dateLabel, title:captions[(chapters.length + index) % captions.length],
-          text:"A moment from " + month + " " + taken.getFullYear() + ".",
-          date:dateLabel, createdAt:Date.now(), file:""
-        };
-        return { id, memory, blob:file, createdAt:Date.now() };
-      }));
-      await storePhotoRecords(records);
-      const visible = records.map(record => ({...record.memory,file:URL.createObjectURL(record.blob)}));
-      chapters = chapters.concat(visible);
-      if (activeView === "moodboard") renderMoodboard();
-      showToast(visible.length + (visible.length === 1 ? " memory added." : " memories added."));
-      return true;
+      if ("createImageBitmap" in window) bitmap = await createImageBitmap(file);
+      else {
+        const url = URL.createObjectURL(file);
+        try {
+          bitmap = await new Promise((resolve, reject) => {
+            const image = new Image();
+            image.onload = () => resolve(image);
+            image.onerror = () => reject(new Error("This photo format could not be opened. Try a JPEG or PNG."));
+            image.src = url;
+          });
+        } finally { URL.revokeObjectURL(url); }
+      }
+      const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d", { alpha: false });
+      if (!context) throw new Error("Photo processing is unavailable in this browser.");
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(result => result ? resolve(result) : reject(new Error("This photo could not be compressed.")), "image/webp", quality);
+      });
+      return { blob, width: canvas.width, height: canvas.height, originalBytes: file.size };
+    } finally {
+      if (bitmap && typeof bitmap.close === "function") bitmap.close();
+    }
+  }
+
+  function describeMemoryMoment(taken, index, filename) {
+    const month = new Intl.DateTimeFormat("en-GB", { month: "long", timeZone: timezone }).format(taken);
+    const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: timezone }).format(taken);
+    const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: timezone }).format(taken));
+    const part = hour < 11 ? "morning" : hour < 16 ? "afternoon" : hour < 19 ? "evening" : "night";
+    const titles = ["A little moment to keep", "One for the memory book", "A day worth remembering", "A frame from our story", "A favourite little detail"];
+    const cleanName = (filename || "").replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+    return {
+      date,
+      title: titles[index % titles.length],
+      text: "A " + part + " moment, captured on " + date + ". Some memories deserve a place of their own.",
+      sourceName: cleanName
+    };
+  }
+
+  async function savePhotoFiles(files) {
+    if (!files.length) return false;
+    const button = $("add-memory-btn");
+    const originalLabel = button ? button.textContent : "";
+    if (button) { button.disabled = true; button.textContent = "Preparing your photos…"; }
+    const saved = [];
+    const failures = [];
+    try {
+      const existing = new Set(chapters.map(item => item.id));
+      for (let index = 0; index < files.length; index += 1) {
+        const file = files[index];
+        try {
+          if (!file.type.startsWith("image/")) throw new Error("This file is not an image.");
+          const taken = await photoCaptureDate(file);
+          const meta = describeMemoryMoment(taken, chapters.length + index, file.name);
+          const processed = await compressMemoryImage(file);
+          const id = "memory-" + Date.now() + "-" + index + "-" + Math.random().toString(36).slice(2, 7);
+          const memory = {
+            id, label: "Memory", tag: meta.date, title: meta.title, text: meta.text,
+            date: meta.date, createdAt: Date.now(), file: "", width: processed.width,
+            height: processed.height, originalName: file.name, originalBytes: processed.originalBytes
+          };
+          await storePhotoRecords([{ id, memory, blob: processed.blob, createdAt: Date.now() }]);
+          const visible = { ...memory, file: URL.createObjectURL(processed.blob) };
+          if (!existing.has(id)) { chapters.push(visible); existing.add(id); }
+          saved.push(visible);
+          if (button) button.textContent = "Added " + saved.length + " of " + files.length + "…";
+        } catch (error) {
+          failures.push((file.name || "Photo") + ": " + (error && error.message ? error.message : "could not be saved"));
+        }
+      }
+      if (saved.length) {
+        if (activeView === "moodboard") renderMoodboard();
+        if (activeView === "story" && bookStage === "chapters") renderChapter();
+        const message = saved.length + (saved.length === 1 ? " memory added." : " memories added.");
+        showToast(failures.length ? message + " " + failures.length + " could not be added." : message);
+      }
+      if (failures.length) console.warn("Some memory photos could not be saved:", failures);
+      if (!saved.length && failures.length) showToast(failures[0]);
+      return saved.length > 0;
     } catch (error) {
       console.error("Memory upload failed:", error);
       showToast(error && error.message ? error.message : "Photos could not be saved. Check available storage and try again.");
       return false;
     } finally {
-      if (button) { button.disabled = false; button.textContent = "＋ Add memories"; }
+      if (button) { button.disabled = false; button.textContent = originalLabel || "＋ Add memories"; }
+    }
+  }
+
+  async function restoreStoredPhotos() {
+    try {
+      const stored = await readStoredPhotos();
+      const existing = new Set(chapters.map(item => item.id));
+      const restored = stored.filter(item => !existing.has(item.id));
+      if (restored.length) chapters = chapters.concat(restored);
+      if (activeView === "moodboard") renderMoodboard();
+      return restored.length;
+    } catch (error) {
+      console.error("Could not restore saved memory photos:", error);
+      return 0;
     }
   }
 
@@ -589,6 +668,7 @@
     else $("studio-msg").textContent = "The photos were not saved. Please try again.";
   });
 
+  restoreStoredPhotos();
   tickClock();
   setInterval(tickClock, 30000);
 })();
