@@ -299,6 +299,7 @@ const snowfallVideo = document.getElementById("snowfall-video");
 const santaImage = document.querySelector(".santa-flight");
 const snowmanImage = document.querySelector(".snowman-cameo");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let snowfallPlaybackBlocked = false;
 function syncSeasonalMedia(season) {
   const winter = season === "christmas" || season === "boxing-day" || season === "new-year";
   document.body.classList.toggle("winter-scene", winter);
@@ -307,9 +308,9 @@ function syncSeasonalMedia(season) {
   if (!snowfallVideo) return;
   const shouldPlay = winter && !reducedMotion.matches && !document.hidden;
   if (!shouldPlay && !snowfallVideo.paused) snowfallVideo.pause();
-  else if (shouldPlay && snowfallVideo.paused) {
+  else if (shouldPlay && snowfallVideo.paused && !snowfallPlaybackBlocked) {
     const play = snowfallVideo.play();
-    if (play && typeof play.catch === "function") play.catch(() => {});
+    if (play && typeof play.catch === "function") play.catch(() => { snowfallPlaybackBlocked = true; });
   }
 }
 document.addEventListener("visibilitychange", () => syncSeasonalMedia(document.body.getAttribute("data-season")));
