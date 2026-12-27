@@ -35,9 +35,9 @@ The migration was tested on a temporary Neon branch before being applied to the 
 
 - Two Neon Auth identities have been created for the owner and partner.
 - Both identities have corresponding `memory_members` allowlist rows with their intended owner/member roles.
-- Both membership rows remain in `invited` status until email verification and first successful sign-in are completed.
+- Both membership rows are `active` in the allowlist. Neon Auth email addresses remain unverified until the recipients complete the email-verification / magic-link flow.
 - The exact email addresses are intentionally not copied into repository documentation.
-- No invitation or sign-in email has been sent by this provisioning step. The frontend sign-in flow must initiate the magic-link request, then the membership can be activated after successful verification.
+- Neon Auth magic-link delivery is enabled and the frontend now exposes a request-link form. The actual invitation emails are sent after the deployed sign-in route is verified.
 
 ## Security model and current boundary
 
