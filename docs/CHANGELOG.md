@@ -41,3 +41,47 @@ All timestamps use Africa/Nairobi (EAT, UTC+3).
 - 14:13:59 — `c71a2dfb0a0fd5727220f5b002d054aae9f74094` — final audit selector and local-asset correction.
 
 **CI status:** GitHub Actions run `52100122699` completed successfully for commit `1f9cc7fb7adbf3f861fc96cfd78759be8fc38b47` at 14:14:45 EAT. A subsequent CSS-only animation-start adjustment was committed as `2a5b7032e2058aa390eda2f5143afe509ec6fb4b` at 14:15:04 EAT; that exact head still needs a fresh CI run. Browser QA has not been completed. Do not merge until the latest head passes CI and phone/desktop interactions have been tested.
+
+## 2026-12-27 — End-to-end experience and asset pass
+
+**Branch:** `feature/complete-memory-book-and-responsive-experience`
+
+**Implementation:**
+- Removed the Santa/reindeer background with the image cut-out workflow. The resulting transparent PNG and cropped transparent WebP are committed under `assets/sleigh/`; runtime now references the repository-hosted WebP.
+- Added two staggered, continuous left-to-right sleigh passes with subtle vertical motion and a reduced-motion fallback.
+- Optimised the snowman/village image from 3.91 MB JPEG to a 127.7 KB WebP derivative. Optimised the flattened Santa fallback from 10.54 MB JPEG to a 150.1 KB WebP derivative. Original source photographs remain in the repository.
+- Reworked the landing composition to fit the app viewport beneath the fixed top bar. The image is the main visual; the copy is a compact, legible footnote. The snowman hotspot now triggers a small snow-play animation.
+- Repaired the memory image pipeline. Root cause: generated `blob:` URLs were not treated as valid image sources, and IndexedDB photos were not restored into the gallery on a fresh visit.
+- Memory uploads now resize to a 1920px maximum edge and encode WebP before saving. JPEG EXIF capture date is used when available; file modification date is the fallback. Photos are added without requiring a text entry and are immediately attached to a memory record.
+- The same chapter record drives the gallery card, image viewer and story chapter, preventing title/date/photo drift.
+- Rebuilt the storybook progression: cover → animated preface → live contents list → chapters. Added return-to-cover and Contents controls. The memory viewer now opens the selected chapter directly.
+- Synchronized `data/memories.json` with `data/schedule.js` and extended the audit to detect future drift.
+- Updated architecture and asset documentation and expanded the automated audit.
+
+**Asset verification:**
+- Transparent cut-out workflow run: `52103410141` — success.
+- Winter WebP optimisation runs: `52103751081` and `52103735081` — success.
+- The first optimisation run (`52103605876`) generated the assets but its push was rejected because the branch advanced concurrently. The workflow was corrected to fetch/rebase before pushing; the subsequent runs completed successfully.
+
+**Known boundaries:**
+- Memory photos are stored in IndexedDB in the current browser profile. This is not a GitHub upload and does not synchronise across devices. A protected server-side upload endpoint and authentication are required for shared/cloud memory storage; no GitHub token is embedded in the public site.
+- Automatically generated memory captions use capture date and time-of-day. They do not claim to understand the visual contents of the photo.
+- Static syntax and repository checks can be run in CI, but actual touch/mouse interaction and visual checks at phone and desktop sizes still require a real browser session.
+
+**Key commits (2026-12-27, EAT):**
+- 14:43:05 — `42152d03b6abdccaeab257f84b3fc367215516e0` — fix blob URL loading, restore IndexedDB memories and compress uploads.
+- 14:43:38 — `2c0ac0c47eba241de4e1514be7de509a074f76aa` — add book contents navigation and wire the transparent cut-out path.
+- 14:43:45 — `4ab6f2871e1c09e7325b6ad8786ceef523656eab` — add transparent artwork pipeline.
+- 14:43:56 — `12a7f2267dbfb61ef5104ae79cccc6911c8655cf` — animated book pages and contents navigation.
+- 14:44:20 — `6bd62c234030fbc81447255c71313b75f0e2e63b` — commit verified transparent Santa/reindeer cut-out.
+- 14:44:26 — `e63b34518ee9e1e4df2c3285aa35fe682944f3be` — consolidate landing, book and memory styling.
+- 14:44:33 — `0d2a86808d481ba039ce343f3324becdc8c55170` — staggered sleigh flights.
+- 14:44:43 — `ba0c8a4e959b7f100b725a34693e14284f790606` — memory-to-chapter route and image fallback.
+- 14:45:22 — `e7f2153c21a74f135088d3ecf271770e55df4763` — landing viewport and snow-play interaction.
+- 14:45:28 — `6e6c831e5d480aa874f58bd54a49d13a67d93fa1` — responsive image optimisation workflow.
+- 14:46:56 — `a8e85a0eca7edafb0a7ee30d659b4b7d87cbee67` — generated and committed optimised WebP scene assets.
+- 14:47:26 — `f5031d0de943a5e3d07ad90b0d027bea198e9e53` — synchronise the memory manifest.
+- 14:47:35 — `633f8632fb970758f77c47ee9f14805a9d42eed6` — document sleigh assets.
+- 14:47:41 — `909b7328a98093b3fd2762a3d251f2417b5e5f30` — add chapter-manifest parity audit.
+
+**Release status:** Feature branch only. Do not merge until the updated Site Quality workflow passes and browser QA has been completed.
