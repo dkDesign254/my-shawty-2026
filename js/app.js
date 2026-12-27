@@ -83,6 +83,7 @@
       ? winterIds.includes(event.id)
       : ((parts.month === 12 && parts.day >= 24 && parts.day <= 31) || (parts.month === 1 && parts.day >= 1 && parts.day <= 6));
     $("snowman-note").hidden = !winterSeason;
+    $("snow-canvas").style.opacity = winterSeason ? ".7" : "0";
     document.querySelector(".seasonal-art").hidden = !winterSeason;
     document.querySelector(".village-scene").hidden = !winterSeason;
     $("snowman-note").setAttribute("aria-label", winterSeason ? "Play with the snowman" : "A little winter visitor");
