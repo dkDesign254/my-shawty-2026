@@ -136,7 +136,7 @@
 
     <section class="view view-studio" id="panel-studio-auth" aria-label="Studio sign in" aria-hidden="true" inert>
       <div class="view-shell form-shell"><div class="view-topline"><button class="back-link" data-view="landing" type="button">Home</button><span class="view-overline">PRIVATE SPACE</span></div><div class="section-intro"><p class="eyebrow-small">A PLACE TO KEEP ADDING TO THE STORY</p><h2>Memory Studio.</h2><p>A quiet place to keep adding to the story.</p></div>
-        <form id="auth-form"><label>Email<input id="auth-email" type="email" required placeholder="you@example.com"></label><label>Password<input id="auth-pass" type="password" required placeholder="Your password"></label><button class="primary-action compact" type="submit">Unlock studio <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><div id="auth-msg" class="status-msg"></div></form>
+        <form id="auth-form"><label>Your invited email address<input id="auth-email" type="email" required autocomplete="email" placeholder="you@example.com"></label><button class="primary-action compact" type="submit">Send me a sign-in link <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><p class="upload-guidance">Access is limited to the two invited accounts. We will email you a private sign-in link.</p><div id="auth-msg" class="status-msg" role="status" aria-live="polite"></div></form>
       </div>
     </section>
 
@@ -170,5 +170,6 @@
   <script src="./js/canvas-engine.js"></script>
   <script src="./js/snowflakes.js"></script>
   <script src="./js/app.js"></script>
+  <script type="module" src="./js/neon-auth.js"></script>
 </body>
 </html>

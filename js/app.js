@@ -295,6 +295,47 @@
     };
   }
 
+  const MEMORY_API = "https://br-floral-sound-bgomqa6e-memoriesapi.compute.c-9.eu-central-1.aws.neon.tech";
+  async function memoryApi(path, options = {}) {
+    if (!window.MyShawtyAuth) throw new Error("Please sign in before using shared memories.");
+    const token = await window.MyShawtyAuth.getToken();
+    if (!token) throw new Error("Your private session has expired. Please sign in again.");
+    const response = await fetch(MEMORY_API + path, {
+      ...options,
+      headers: { ...(options.headers || {}), Authorization: "Bearer " + token }
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "The shared memories service is unavailable.");
+    return data;
+  }
+
+  async function refreshCloudMemories() {
+    try {
+      const data = await memoryApi("/memories");
+      const cloudItems = (data.memories || []).map(item => {
+        const captured = item.captured_at ? new Date(item.captured_at) : new Date(item.created_at);
+        const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: timezone }).format(captured);
+        return {
+          id: "cloud-" + item.id, cloudId: item.id, label: "Memory", tag: date,
+          title: item.caption || item.original_filename || "A little moment to keep",
+          text: item.caption || "A moment from our shared scrapbook.",
+          date, takenAt: captured.getTime(), createdAt: Date.parse(item.created_at) || Date.now(),
+          file: item.url, width: item.width || 0, height: item.height || 0,
+          originalName: item.original_filename, cloud: true
+        };
+      });
+      const local = memories.filter(item => !item.cloud && !String(item.id).startsWith("cloud-"));
+      memories = [...baseChapters, ...local, ...cloudItems];
+      memories.sort((a,b) => memoryTimestamp(b) - memoryTimestamp(a));
+      if (activeView === "moodboard") renderMoodboard();
+      return cloudItems.length;
+    } catch (error) {
+      console.warn("Shared memories could not be refreshed:", error);
+      if (activeView === "moodboard") showToast("Shared memories are temporarily unavailable.");
+      return 0;
+    }
+  }
+
   async function savePhotoFiles(files) {
     if (!files.length) return false;
     const button = $("add-memory-btn");
@@ -311,9 +352,33 @@
           const taken = await photoCaptureDate(file);
           const meta = describeMemoryMoment(taken, memories.length + index, file.name);
           const processed = await compressMemoryImage(file);
-          const id = "memory-" + Date.now() + "-" + index + "-" + Math.random().toString(36).slice(2, 7);
+          let id = "memory-" + Date.now() + "-" + index + "-" + Math.random().toString(36).slice(2, 7);
+          let cloudId = null;
+          const signedInUser = window.MyShawtyAuth ? await window.MyShawtyAuth.getUser().catch(() => null) : null;
+          if (signedInUser) {
+            const token = await window.MyShawtyAuth.getToken();
+            const presignResponse = await fetch(MEMORY_API + "/uploads/presign", {
+              method: "POST",
+              headers: { "content-type": "application/json", Authorization: "Bearer " + token },
+              body: JSON.stringify({
+                filename: file.name, mimeType: file.type, size: file.size,
+                capturedAt: taken.toISOString(), capturedTimezone: timezone,
+                width: processed.width, height: processed.height, exif: {}
+              })
+            });
+            const presign = await presignResponse.json().catch(() => ({}));
+            if (!presignResponse.ok) throw new Error(presign.error || "Could not prepare this photo for upload.");
+            const put = await fetch(presign.uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
+            if (!put.ok) throw new Error("The photo could not be uploaded to private storage.");
+            const completed = await memoryApi("/uploads/complete", {
+              method: "POST", headers: { "content-type": "application/json" },
+              body: JSON.stringify({ memoryId: presign.memoryId })
+            });
+            cloudId = completed.memoryId;
+            id = "cloud-" + cloudId;
+          }
           const memory = {
-            id, label: "Memory", tag: meta.date, title: meta.title, text: meta.text,
+            id, cloudId, cloud: Boolean(cloudId), label: "Memory", tag: meta.date, title: meta.title, text: meta.text,
             date: meta.date, takenAt: taken.getTime(), createdAt: Date.now(), file: "", width: processed.width,
             height: processed.height, originalName: file.name, originalBytes: processed.originalBytes
           };
@@ -548,7 +613,7 @@
     document.body.dataset.view = target;
     document.querySelectorAll(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.view === target || (target.startsWith("studio") && button.dataset.view === "moodboard")));
     if (target === "story") setBookStage(bookStage);
-    if (target === "moodboard") renderMoodboard();
+    if (target === "moodboard") { renderMoodboard(); if (window.MyShawtyAuth) refreshCloudMemories(); }
     if (target === "calendar") renderSchedule();
     if (target === "letter") $("panel-letter").querySelector(".letter-body").scrollTop = 0;
     const focus = panel.querySelector("h1,h2,button");
@@ -679,22 +744,16 @@
   updateThemeControl();
 
 
-  $("auth-form").addEventListener("submit", event => {
-    event.preventDefault();
-    const email = $("auth-email").value.trim().toLowerCase();
-    const password = $("auth-pass").value;
-    let saved = null;
-    try { saved = JSON.parse(localStorage.getItem(CREDS_KEY) || "null"); } catch {}
-    if (!saved) {
-      localStorage.setItem(CREDS_KEY, JSON.stringify({ email, pass: password }));
-      sessionStorage.setItem(AUTH_FLAG, "ok");
-      showView("studio");
-    } else if (saved.email === email && saved.pass === password) {
-      sessionStorage.setItem(AUTH_FLAG, "ok");
-      showView("studio");
-    } else $("auth-msg").textContent = "Those details don't match.";
+  window.addEventListener("my-shawty:session", () => {
+    sessionStorage.setItem(AUTH_FLAG, "ok");
+    refreshCloudMemories();
+    showView("studio");
   });
-  $("lock-studio").addEventListener("click", () => { sessionStorage.removeItem(AUTH_FLAG); showView("landing"); });
+  window.addEventListener("my-shawty:signed-out", () => showView("landing"));
+  $("lock-studio").addEventListener("click", async () => {
+    if (window.MyShawtyAuth) await window.MyShawtyAuth.signOut();
+    else { sessionStorage.removeItem(AUTH_FLAG); showView("landing"); }
+  });
   $("studio-form").addEventListener("submit", async event => {
     event.preventDefault();
     const files = [...$("mem-files").files];
