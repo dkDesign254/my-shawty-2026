@@ -3,6 +3,8 @@
   const events = schedule.events || [];
   const baseChapters = schedule.chapters || [];
   let chapters = [...baseChapters];
+  let memories = [...baseChapters];
+  let autoplayTimer = null;
   let chapterIdx = 0;
   let memoryIdx = 0;
   let seasonOverride = "auto";
@@ -14,6 +16,7 @@
   const AUTH_FLAG = "hasini_studio_auth_v4";
   const CREDS_KEY = "hasini_studio_creds_v4";
   const EXTRA_MEM_KEY = "hasini_extra_memories_v4";
+  const MEMORY_UPDATE_EVENT = "hasini:memories-updated";
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const timezone = "Africa/Nairobi";
 
@@ -299,13 +302,13 @@
     const saved = [];
     const failures = [];
     try {
-      const existing = new Set(chapters.map(item => item.id));
+      const existing = new Set(memories.map(item => item.id));
       for (let index = 0; index < files.length; index += 1) {
         const file = files[index];
         try {
           if (!file.type.startsWith("image/")) throw new Error("This file is not an image.");
           const taken = await photoCaptureDate(file);
-          const meta = describeMemoryMoment(taken, chapters.length + index, file.name);
+          const meta = describeMemoryMoment(taken, memories.length + index, file.name);
           const processed = await compressMemoryImage(file);
           const id = "memory-" + Date.now() + "-" + index + "-" + Math.random().toString(36).slice(2, 7);
           const memory = {
@@ -315,7 +318,7 @@
           };
           await storePhotoRecords([{ id, memory, blob: processed.blob, createdAt: Date.now() }]);
           const visible = { ...memory, file: URL.createObjectURL(processed.blob) };
-          if (!existing.has(id)) { chapters.push(visible); existing.add(id); }
+          if (!existing.has(id)) { memories.push(visible); existing.add(id); }
           saved.push(visible);
           if (button) button.textContent = "Added " + saved.length + " of " + files.length + "…";
         } catch (error) {
@@ -323,6 +326,8 @@
         }
       }
       if (saved.length) {
+        memories.sort((a,b) => memoryTimestamp(b) - memoryTimestamp(a));
+        window.dispatchEvent(new CustomEvent(MEMORY_UPDATE_EVENT, { detail: { count: saved.length } }));
         if (activeView === "moodboard") renderMoodboard();
         if (activeView === "story" && bookStage === "chapters") renderChapter();
         const message = saved.length + (saved.length === 1 ? " memory added." : " memories added.");
@@ -343,9 +348,10 @@
   async function restoreStoredPhotos() {
     try {
       const stored = await readStoredPhotos();
-      const existing = new Set(chapters.map(item => item.id));
+      const existing = new Set(memories.map(item => item.id));
       const restored = stored.filter(item => !existing.has(item.id));
-      if (restored.length) chapters = chapters.concat(restored);
+      if (restored.length) memories = memories.concat(restored);
+      memories.sort((a,b) => memoryTimestamp(b) - memoryTimestamp(a));
       if (activeView === "moodboard") renderMoodboard();
       return restored.length;
     } catch (error) {
@@ -354,10 +360,21 @@
     }
   }
 
+  function memoryTimestamp(memory) { const parsed=Date.parse(memory.date||memory.tag||""); return Number(memory.createdAt)|| (Number.isFinite(parsed)?parsed:0); }
+  function memoryAlbumLabel(memory) { return new Intl.DateTimeFormat("en-GB",{month:"long",year:"numeric",timeZone:timezone}).format(new Date(memoryTimestamp(memory)||Date.now())); }
+  function stopAutoplay(){if(autoplayTimer)clearInterval(autoplayTimer);autoplayTimer=null;const b=$("viewer-autoplay");if(b){b.textContent="Play reel";b.setAttribute("aria-pressed","false");}}
+  function toggleAutoplay(){if(autoplayTimer){stopAutoplay();return;}if(memories.length<2){showToast("Add another photo to play the reel.");return;}const b=$("viewer-autoplay");b.textContent="Pause reel";b.setAttribute("aria-pressed","true");autoplayTimer=setInterval(()=>{memoryIdx=(memoryIdx+1)%memories.length;renderMemoryViewer();},3200);}
   function renderMoodboard() {
-    const grid = $("mood-grid");
-    grid.replaceChildren();
-    chapters.forEach((chapter, index) => {
+    const grid=$("mood-grid"), albums=$("memory-albums"), highlights=$("memory-highlights");
+    grid.replaceChildren();albums.replaceChildren();highlights.replaceChildren();
+    const sorted=[...memories].sort((a,b)=>memoryTimestamp(b)-memoryTimestamp(a));
+    const kicker=document.createElement("p");kicker.className="eyebrow-small";kicker.textContent="RECENT HIGHLIGHTS";highlights.appendChild(kicker);
+    const reel=document.createElement("div");reel.className="highlight-reel";
+    sorted.slice(0,12).forEach(memory=>{const b=document.createElement("button");b.type="button";b.className="highlight-thumb";const im=new Image();im.alt="";im.loading="lazy";im.decoding="async";loadImage(im,memory.file);b.appendChild(im);b.addEventListener("click",()=>openMemory(sorted.findIndex(x=>x.id===memory.id),b));reel.appendChild(b);});highlights.appendChild(reel);
+    const groups=new Map();sorted.forEach(m=>{const k=memoryAlbumLabel(m);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m);});
+    [...groups.entries()].forEach(([month,items],i)=>{const section=document.createElement("section");section.className="memory-album";const toggle=document.createElement("button");toggle.type="button";toggle.className="album-heading";toggle.setAttribute("aria-expanded",String(i===0));const title=document.createElement("span");title.className="album-title";title.textContent=month;const count=document.createElement("span");count.className="album-count";count.textContent=items.length+" photographs";const mark=document.createElement("span");mark.className="album-chevron";mark.textContent=i===0?"−":"＋";toggle.append(title,count,mark);const content=document.createElement("div");content.className="album-content";content.hidden=i!==0;toggle.addEventListener("click",()=>{const open=toggle.getAttribute("aria-expanded")!=="true";toggle.setAttribute("aria-expanded",String(open));content.hidden=!open;mark.textContent=open?"−":"＋";});items.forEach(m=>{const idx=sorted.findIndex(x=>x.id===m.id);const tile=document.createElement("button");tile.type="button";tile.className="mood-tile";const img=new Image();img.alt="";img.loading="lazy";img.decoding="async";img.style.objectPosition=m.focus||"50% 34%";loadImage(img,m.file);const cap=document.createElement("span");cap.className="memory-tile-caption";const name=document.createElement("strong");name.textContent=m.title||"A little moment";const date=document.createElement("small");date.textContent=m.date||month;cap.append(name,date);tile.append(img,cap);tile.addEventListener("click",()=>openMemory(idx,tile));content.appendChild(tile);});section.append(toggle,content);albums.appendChild(section);});
+    if(!sorted.length){const empty=document.createElement("p");empty.className="memory-empty";empty.textContent="The first page of our scrapbook is waiting for a photograph.";albums.appendChild(empty);}grid.hidden=true;
+  }
       const tile = document.createElement("button");
       tile.type = "button";
       tile.className = "mood-tile";
@@ -382,9 +399,10 @@
     });
   }
   function renderMemoryViewer() {
-    const chapter = chapters[memoryIdx];
+    const chapter = memories[memoryIdx];
     if (!chapter) return;
-    $("viewer-index").textContent = "MEMORY " + String(memoryIdx + 1).padStart(2, "0") + " / " + String(chapters.length).padStart(2, "0");
+    $("viewer-chapter").hidden=!baseChapters.some(item=>item.id===chapter.id);
+    $("viewer-index").textContent = "MEMORY " + String(memoryIdx + 1).padStart(2, "0") + " / " + String(memories.length).padStart(2, "0");
     $("viewer-tag").textContent = [chapter.date, chapter.tag].filter(Boolean).join(" · ");
     $("viewer-title").textContent = chapter.title || "A moment worth keeping";
     $("viewer-text").textContent = chapter.text || "";
@@ -394,11 +412,12 @@
     img.onload = () => img.classList.add("is-ready");
     loadImage(img, chapter.file);
     $("viewer-prev").disabled = memoryIdx === 0;
-    $("viewer-next").disabled = memoryIdx === chapters.length - 1;
+    $("viewer-next").disabled = memoryIdx === memories.length - 1;
     $("viewer-prev").style.opacity = memoryIdx === 0 ? ".35" : "1";
-    $("viewer-next").style.opacity = memoryIdx === chapters.length - 1 ? ".35" : "1";
+    $("viewer-next").style.opacity = memoryIdx === memories.length - 1 ? ".35" : "1";
   }
   function openMemory(index, returnFocus) {
+    stopAutoplay();
     memoryIdx = index;
     viewerReturnFocus = returnFocus || document.activeElement;
     renderMemoryViewer();
@@ -409,6 +428,7 @@
     $("viewer-close").focus();
   }
   function closeMemory() {
+    stopAutoplay();
     const viewer = $("memory-viewer");
     viewer.classList.remove("open");
     viewer.setAttribute("aria-hidden", "true");
@@ -417,12 +437,13 @@
   }
   function changeMemory(direction) {
     const next = memoryIdx + direction;
-    if (next < 0 || next >= chapters.length) return;
+    if (next < 0 || next >= memories.length) return;
     memoryIdx = next;
     renderMemoryViewer();
   }
   function renderSchedule() {
     const list = $("schedule-list");
+    const today=nairobiParts();const todayKey=today.year*10000+today.month*100+today.day;
     list.replaceChildren();
     events.forEach(event => {
       const row = document.createElement("div");
@@ -436,13 +457,10 @@
       info.append(name, date);
       preview.type = "button";
       preview.className = "mini-link";
-      preview.textContent = "Preview";
-      preview.addEventListener("click", () => {
-        seasonOverride = event.id;
-        $("season-override").value = event.id;
-        tickClock();
-        showView("landing");
-      });
+      const arrived=(today.year*10000+event.month*100+event.day)<=todayKey;
+      preview.textContent=arrived?"Explore":"Coming up";preview.disabled=!arrived;preview.classList.toggle("is-upcoming",!arrived);
+      if(arrived)preview.addEventListener("click",()=>{seasonOverride=event.id;$("season-override").value=event.id;tickClock();showView("landing");});
+      else{const target=new Date(Date.UTC(today.year,event.month-1,event.day));const days=Math.max(1,Math.ceil((target-nairobiDate(today))/86400000));preview.title="Arriving in "+days+" days";}
       row.append(info, preview);
       list.appendChild(row);
     });
@@ -560,7 +578,7 @@
   function moveChapter(direction) {
     const next = chapterIdx + direction;
     if (next < 0) { showView("landing"); return; }
-    if (next >= chapters.length) { showView("letter"); return; }
+    if (next >= memories.length) { showView("letter"); return; }
     const layout = $("story-layout");
     layout.classList.add("is-changing");
     setTimeout(() => {
@@ -610,7 +628,8 @@
   $("viewer-backdrop").addEventListener("click", closeMemory);
   $("viewer-prev").addEventListener("click", () => changeMemory(-1));
   $("viewer-next").addEventListener("click", () => changeMemory(1));
-  $("viewer-chapter").addEventListener("click", () => { chapterIdx = memoryIdx; bookStage = "chapters"; closeMemory(); showView("story"); });
+  $("viewer-autoplay").addEventListener("click", toggleAutoplay);
+  $("viewer-chapter").addEventListener("click", () => { const selected=memories[memoryIdx];const idx=baseChapters.findIndex(x=>x.id===selected?.id);if(idx<0)return;chapterIdx=idx;bookStage="chapters";closeMemory();showView("story"); });
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
       if ($("memory-viewer").classList.contains("open")) { closeMemory(); return; }
@@ -677,9 +696,7 @@
   });
   updateThemeControl();
 
-  let extra = [];
-  try { extra = JSON.parse(localStorage.getItem(EXTRA_MEM_KEY) || "[]"); } catch {}
-  chapters = chapters.concat(extra);
+
   $("auth-form").addEventListener("submit", event => {
     event.preventDefault();
     const email = $("auth-email").value.trim().toLowerCase();
@@ -706,7 +723,6 @@
     else $("studio-msg").textContent = "The photos were not saved. Please try again.";
   });
 
-  restoreStoredPhotos();
   document.querySelectorAll(".sleigh-art,.village-image").forEach(sleighImage => {
     sleighImage.addEventListener("error", () => {
       const fallback = sleighImage.dataset.fallback;
