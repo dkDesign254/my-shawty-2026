@@ -58,6 +58,7 @@ try {
   await page.screenshot({ path: out + "/mobile-book-preface.png", fullPage: true });
   await page.locator("#preface-contents button").first().click();
   await visible("#story-layout");
+  await page.waitForFunction(() => { const img = document.querySelector(".story-image-wrap img"); return img && img.complete && img.naturalWidth > 0; }, { timeout: 15000 });
   assert.match(await page.locator("#chapter-title").textContent(), /Brighter than the afternoon sun/);
   await page.screenshot({ path: out + "/mobile-story-chapter.png", fullPage: true });
   await page.locator("#chapter-contents-btn").click();
@@ -72,9 +73,17 @@ try {
   await openDrawerTo("moodboard");
   const before = await page.locator(".mood-tile").count();
   assert.ok(before >= 6, "Base memories should render");
-  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/j7sAAAAASUVORK5CYII=", "base64");
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAKAAAABkCAIAAACO1KzYAAACT0lEQVR4nO3dwU0DMRRFUYMoISVQBpWwpixKowSKYGFpFoYZT4I9vu/pnXVEvv+No1mFp9v7Wwlfz6sHiLkS2FwCm0tgcwlsLoHNJbC5BDaXwOYS2FwCm3tZPcB0Xx+34xe8fn5fM8kShoG7RY9fb9bbKvC9aQ/+iE1mh8BDuu79TfXS2oFnpP3zLXQzCz9FX1B3yXuNJXmDl6xb9Crr3eC1l0nuKosFJuyXMMN5SoE5m+VM0iUTmLZT2jx7NAIzt8mcqiEQmLxH8mwVPTB/g/AJ0YHhu9uQ5+QGJm/tN+y03MAxBDQw9kIcYM5MDMzc1BnAyYmBYyBcYOAluAttflzgGCuBzbEC077fHoM6BStwDAcKjPrg/xPnLKDAMUMCm0tgcwlsjhKY81QyCuRElMAxSQKbS2BzCWwugc0lsLkENpfA5hLYXAKbowSW+2mELsiJKIFjkgQ2l8DmEtgcKDDkqWQIzllAgWMGVmDOB/8/UKdgBY7hEtgcLjDq++0BtPlxgWMsYmDaJTgPODkxcEFuqos5MzRwjMINzLwQe7DTcgMX8NYa5DnRgQt7dxV8Qnrgwt4gebZKIHCh7pE5VUMjcOFtkzbPHpnAhbRTziRdSoELY7OEGc4TC1xW71erbhH913Z1yxf/RoJc2krvBm+u3Lho3SJ6gzcXXGXdtJV24GprMLC0eteNQ+DNkAttk7ayClw1hbq9zYo2DAM3vPt1CT9FxxkJbC6BzSWwuQQ2l8DmEthcAptLYHMJbC6BzSWwuQQ2l8DmEthcApv7AY7BkzZM30IfAAAAAElFTkSuQmCC", "base64");
   await page.locator("#quick-memory-files").setInputFiles({ name: "IMG-20261227-WA0001.png", mimeType: "image/png", buffer: png });
-  await page.waitForFunction(count => document.querySelectorAll(".mood-tile").length > count, before, { timeout: 15000 });
+  await page.waitForFunction(count => document.querySelectorAll(".mood-tile").length > count, before, { timeout: 15000 }).catch(async error => {
+    const details = await page.evaluate(() => ({
+      toast: document.querySelector("#toast")?.textContent,
+      button: document.querySelector("#add-memory-btn")?.textContent,
+      tileCount: document.querySelectorAll(".mood-tile").length,
+      db: indexedDB.databases ? indexedDB.databases().then(x => x.map(y => y.name)) : "unavailable"
+    }));
+    throw new Error("Memory upload did not add a tile: " + JSON.stringify({ details, errors, consoleErrors, original: error.message }));
+  });
   const lastImage = page.locator(".mood-tile img").last();
   await lastImage.waitFor({ state: "attached" });
   await page.waitForFunction(() => {
