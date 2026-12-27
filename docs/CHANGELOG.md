@@ -131,3 +131,11 @@ The first Playwright screenshots exposed a second viewport offset: the app stage
 **Limitations retained deliberately:** Photos remain local to the browser profile. The event dispatched after upload is not a cloud webhook and cannot notify ChatGPT. Cross-device albums and AI visual interpretation require a protected backend and an authenticated processing service.
 
 **Validation:** GitHub Actions CI and Playwright browser checks are required before merge. No merge is authorised by this log entry alone.
+
+
+## 2026-12-27 — Visual QA refinement
+
+- Latest Playwright run before this refinement: `52111516230` — success on mobile and desktop navigation, storybook, memory upload and restore, autoplay, desktop chapter image fit, and album grid.
+- Screenshot review confirmed the mobile chapter banner is now smaller and the mobile mood board renders uploaded and original photos. It also showed that the desktop caption could overlap the subject in the portrait composition.
+- Moved the desktop caption to the open upper-left image area and prioritised visible album thumbnails for eager loading. Added a browser assertion that visible album photographs load and a desktop gallery-grid check.
+- This refinement is on the feature branch; a fresh CI run is required before merge.
