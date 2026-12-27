@@ -124,11 +124,8 @@ try {
   await page.waitForTimeout(3300);
   await page.locator("#viewer-autoplay").click();
   assert.equal(await page.locator("#viewer-autoplay").getAttribute("aria-pressed"), "false");
-  const selectedTitle = await page.locator("#viewer-title").textContent();
-  await page.locator("#viewer-chapter").click();
-  await visible("#panel-story.active");
-  await visible("#story-layout");
-  assert.equal(await page.locator("#chapter-title").textContent(), selectedTitle, "Explore this chapter should open the matching original chapter");
+  assert.equal(await page.locator("#viewer-chapter").isVisible(), false, "Starter photographs must not route into story chapters");
+  await page.locator("#viewer-close").click();
   await page.reload({ waitUntil: "domcontentloaded" });
   await openDrawerTo("moodboard");
   await page.waitForFunction(() => [...document.querySelectorAll(".mood-tile img")].some(img => img.src.startsWith("blob:") && img.complete && img.naturalWidth > 0), { timeout: 15000 });
@@ -158,7 +155,7 @@ try {
   await page.screenshot({ path: out + "/desktop-calendar.png", fullPage: true });
 
   assert.deepEqual(errors, [], "Browser runtime should not throw uncaught errors: " + consoleErrors.join(" | "));
-  console.log("BROWSER SMOKE TESTS PASSED: mobile landing, drawer navigation, storybook, letter, upload, IndexedDB restore, memory-to-chapter routing and desktop navigation.");
+  console.log("BROWSER SMOKE TESTS PASSED: mobile landing, drawer navigation, storybook, letter, upload, IndexedDB restore, independent memory and story navigation and desktop navigation.");
 } finally {
   await browser.close();
 }
