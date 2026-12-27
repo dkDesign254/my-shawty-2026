@@ -19,7 +19,6 @@ const drawer=$("drawer"),backdrop=$("drawer-backdrop"),menu=$("menu-btn");let dr
 function openDrawer(){drawerReturnFocus=document.activeElement;drawer.classList.add("open");backdrop.classList.add("open");drawer.setAttribute("aria-hidden","false");menu.setAttribute("aria-expanded","true");drawer.querySelector("button,select").focus()}
 function closeDrawer(restore=true){drawer.classList.remove("open");backdrop.classList.remove("open");drawer.setAttribute("aria-hidden","true");menu.setAttribute("aria-expanded","false");if(restore&&drawerReturnFocus)drawerReturnFocus.focus()}
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
-$("open-dates-btn")?.addEventListener("click",()=>showView("calendar"));
 $("unwrap-btn").addEventListener("click",()=>{chapterIdx=0;showView("story")});
 $("prev-chapter").addEventListener("click",()=>moveChapter(-1));$("next-chapter").addEventListener("click",()=>moveChapter(1));
 menu.addEventListener("click",openDrawer);$("close-drawer").addEventListener("click",()=>closeDrawer());backdrop.addEventListener("click",()=>closeDrawer());
