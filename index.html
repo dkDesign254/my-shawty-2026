@@ -66,13 +66,11 @@
         <p class="hero-note">A little world, and a few moments I wanted to keep close.</p>
         <button class="primary-action" id="unwrap-btn" type="button"><span>Come a little closer</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
       </div>
+      <div class="village-scene" aria-hidden="true"><img src="./assets/images/beautiful-snowman-winter-landscape.jpg" alt=""></div>
       <div class="seasonal-art" aria-hidden="true">
         <img class="sleigh-art" src="./assets/images/santa-claus-reindeer-flying-through-starry-christmas-night.jpg" alt="" fetchpriority="high">
       </div>
-      <button class="snowman-character" id="snowman-note" type="button" aria-label="Play with the snowman" title="A little winter surprise">
-        <img src="./assets/images/beautiful-snowman-winter-landscape.jpg" alt="">
-        <span class="snowman-spark" aria-hidden="true">✦</span>
-      </button>
+      <button class="snowman-character" id="snowman-note" type="button" aria-label="Play with the snowman" title="A little winter surprise"><span class="snowman-spark" aria-hidden="true">✦</span></button>
       <div class="home-footer"><span>MADE JUST FOR YOU</span><span class="footer-rule"></span><span id="scene-time-label">A little winter magic</span></div>
       <div class="countdown-chip"><span id="countdown-caption">Until the next little moment</span><strong id="countdown-timer">--</strong></div>
     </section>
@@ -80,7 +78,23 @@
     <section class="view view-story" id="panel-story" aria-label="Memory chapters" aria-hidden="true" inert>
       <div class="view-shell story-shell">
         <div class="view-topline"><button class="back-link" data-view="landing" type="button"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Home</button><span class="view-overline">THE TWO OF US</span></div>
-        <div class="story-layout" id="story-layout" aria-live="polite">
+        <div class="book-cover-stage" id="book-cover-stage">
+          <div class="book-cover" id="book-cover">
+            <span class="book-cover-kicker">A LITTLE BOOK, JUST FOR YOU</span>
+            <div class="book-cover-ornament" aria-hidden="true"><span>✦</span><i></i><span>✦</span></div>
+            <h2>Our little<br><em>story</em></h2>
+            <p>Collected moments. Favourite details. A few things I never want to forget.</p>
+            <span class="book-cover-edition">HASINI · 2026 / 2027</span>
+            <button class="primary-action compact book-open-btn" id="book-open-btn" type="button">Open the book <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+          </div>
+          <div class="book-preface" id="book-preface" hidden>
+            <p class="eyebrow-small">BEFORE THE FIRST CHAPTER</p><h2>A note before we begin.</h2>
+            <p>Some stories are made of grand gestures. Ours is also made of little moments: a smile, a detour, a conversation, and the simple joy of getting to know you.</p>
+            <p>This is a small collection of the moments I wanted to keep close. Turn the page whenever you're ready.</p>
+            <button class="primary-action compact" id="begin-chapters-btn" type="button">Open chapter one <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <div class="story-layout" id="story-layout" aria-live="polite" hidden>
           <div class="story-image-wrap" id="chapter-media"></div>
           <div class="story-copy"><div class="chapter-label" id="chapter-label"></div><h2 id="chapter-title"></h2><p id="chapter-text"></p><div class="story-progress" id="story-progress"></div></div>
         </div>
@@ -91,7 +105,7 @@
     <section class="view view-memories" id="panel-moodboard" aria-label="Our memories" aria-hidden="true" inert>
       <div class="view-shell memories-shell">
         <div class="view-topline"><button class="back-link" data-view="landing" type="button"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Home</button><span class="view-overline">KEPT CLOSE</span></div>
-        <div class="section-intro"><p class="eyebrow-small">A FEW FAVOURITE FRAMES</p><h2>Our year, in moments.</h2><p>Little pieces of time I wanted to keep.</p></div>
+        <div class="section-intro"><p class="eyebrow-small">A FEW FAVOURITE FRAMES</p><h2>Our year, in moments.</h2><p>Little pieces of time I wanted to keep.</p><button class="add-memory-action" id="add-memory-btn" type="button">＋ Add memories</button></div>
         <div class="mood-grid" id="mood-grid"></div>
       </div>
     </section>
@@ -106,7 +120,7 @@
           <p>I am thankful for the connection we are building and for the opportunity to know you more, appreciate you more and share life with you. I do not take your presence for granted. I hope you always see the beauty in yourself that I see in you, both in the way you look and, even more, in <em>the person you are becoming</em>.</p>
           <p>As you step into 2027, I pray that God blesses you with good health, peace of mind, happiness, growth, fulfilment and beautiful opportunities. May He protect you wherever you go, guide your decisions, strengthen you through every challenge and place the right people and possibilities along your path. May this new year bring you reasons to smile, dreams worth pursuing and the grace to enjoy every good thing that comes your way.</p>
           <p>I hope we keep growing together, learning each other, creating meaningful memories and building something that is <em>sincere, steady and lasting</em>. I look forward to seeing where life takes us, and I hope that, with time and God's guidance, the future we build together may be one worth being proud of. I want to keep choosing you, appreciating you and showing you through the little things that you matter to me.</p>
-          <div class="signature"><p><em>Merry Christmas, my Shawty🥵</em>, and may your New Year be every bit as beautiful as you deserve.</p><span>With love, Stine.</span></div>
+          <div class="signature"><p><em>Merry Christmas, my Shawty🥵</em>, and may your New Year be every bit as beautiful as you deserve.</p><span>With love, Bear 🐻</span></div>
         </div>
       </article>
     </section>
@@ -127,7 +141,7 @@
 
     <section class="view view-studio" id="panel-studio" aria-label="Memory Studio" aria-hidden="true" inert>
       <div class="view-shell form-shell"><div class="view-topline"><button class="back-link" data-view="landing" type="button">Home</button><button class="text-action" id="lock-studio" type="button">Lock studio</button></div><div class="section-intro"><p class="eyebrow-small">PRIVATE SPACE</p><h2>Add a memory.</h2></div>
-        <form id="studio-form"><label>Title<input id="mem-title" type="text" required placeholder="A moment worth keeping"></label><label>Little detail<input id="mem-tag" type="text" placeholder="Golden hour"></label><label>A note<textarea id="mem-text" rows="3" required placeholder="Write a note for Hasini"></textarea></label><label>Photos<input id="mem-files" type="file" accept="image/*" multiple></label><button class="primary-action compact" type="submit">Save memory <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><div id="studio-msg" class="status-msg"></div></form>
+        <form id="studio-form"><p class="upload-guidance">Choose the photos. The date and details will be gathered from each image where available, then given a thoughtful caption.</p><label>Photos<input id="mem-files" type="file" accept="image/*" multiple required></label><button class="primary-action compact" type="submit">Save memory <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><div id="studio-msg" class="status-msg"></div></form>
       </div>
     </section>
   </main>
