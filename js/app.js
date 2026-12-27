@@ -660,7 +660,10 @@
   $("preface-back-btn").addEventListener("click", () => setBookStage("cover"));
   $("chapter-contents-btn").addEventListener("click", () => setBookStage("preface"));
   $("begin-chapters-btn").addEventListener("click", () => setBookStage("chapters"));
-  $("add-memory-btn").addEventListener("click", () => $("quick-memory-files").click());
+  $("add-memory-btn").addEventListener("click", () => {
+    if (sessionStorage.getItem(AUTH_FLAG) !== "ok") showView("studio");
+    else $("quick-memory-files").click();
+  });
   $("quick-memory-files").addEventListener("change", event => {
     savePhotoFiles([...event.target.files]);
     event.target.value = "";
