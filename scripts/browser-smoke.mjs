@@ -91,6 +91,7 @@ try {
   await page.screenshot({ path: out + "/mobile-letter.png", fullPage: true });
 
   await openDrawerTo("moodboard");
+  await page.waitForFunction(() => { const imgs=[...document.querySelectorAll(".album-content:not([hidden]) .mood-tile img")]; return imgs.length>0 && imgs.every(img=>img.complete && img.naturalWidth>0); }, { timeout: 15000 });
   const before = await page.locator(".mood-tile").count();
   assert.ok(before >= 6, "Base memories should render");
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAKAAAABkCAIAAACO1KzYAAACT0lEQVR4nO3dwU0DMRRFUYMoISVQBpWwpixKowSKYGFpFoYZT4I9vu/pnXVEvv+No1mFp9v7Wwlfz6sHiLkS2FwCm0tgcwlsLoHNJbC5BDaXwOYS2FwCm3tZPcB0Xx+34xe8fn5fM8kShoG7RY9fb9bbKvC9aQ/+iE1mh8BDuu79TfXS2oFnpP3zLXQzCz9FX1B3yXuNJXmDl6xb9Crr3eC1l0nuKosFJuyXMMN5SoE5m+VM0iUTmLZT2jx7NAIzt8mcqiEQmLxH8mwVPTB/g/AJ0YHhu9uQ5+QGJm/tN+y03MAxBDQw9kIcYM5MDMzc1BnAyYmBYyBcYOAluAttflzgGCuBzbEC077fHoM6BStwDAcKjPrg/xPnLKDAMUMCm0tgcwlsjhKY81QyCuRElMAxSQKbS2BzCWwugc0lsLkENpfA5hLYXAKbowSW+2mELsiJKIFjkgQ2l8DmEtgcKDDkqWQIzllAgWMGVmDOB/8/UKdgBY7hEtgcLjDq++0BtPlxgWMsYmDaJTgPODkxcEFuqos5MzRwjMINzLwQe7DTcgMX8NYa5DnRgQt7dxV8Qnrgwt4gebZKIHCh7pE5VUMjcOFtkzbPHpnAhbRTziRdSoELY7OEGc4TC1xW71erbhH913Z1yxf/RoJc2krvBm+u3Lho3SJ6gzcXXGXdtJV24GprMLC0eteNQ+DNkAttk7ayClw1hbq9zYo2DAM3vPt1CT9FxxkJbC6BzSWwuQQ2l8DmEthcAptLYHMJbC6BzSWwuQQ2l8DmEthcApv7AY7BkzZM30IfAAAAAElFTkSuQmCC", "base64");
@@ -145,6 +146,10 @@ try {
   await page.waitForFunction(() => { const img=document.querySelector(".story-image-wrap img"); return img && img.complete && img.naturalWidth>0; });
   assert.equal(await page.locator(".story-image-wrap img").evaluate(img => getComputedStyle(img).objectFit), "contain", "Desktop chapters should preserve the full photograph");
   await page.screenshot({ path: out + "/desktop-story-chapter.png", fullPage: true });
+  await openDrawerTo("moodboard");
+  const desktopColumns=await page.locator(".album-content:not([hidden])").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  assert.ok(desktopColumns>=5,"Desktop mood board should use a wide gallery grid");
+  await page.screenshot({ path: out + "/desktop-memories.png", fullPage: true });
   await openDrawerTo("calendar");
   await visible("#panel-calendar.active");
   await page.screenshot({ path: out + "/desktop-calendar.png", fullPage: true });
