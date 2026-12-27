@@ -1,0 +1,59 @@
+# Shared memories backend
+
+_Last updated: 2026-12-27 (Africa/Nairobi)_
+
+## Provisioned infrastructure
+
+- Neon project: **My Shawty Memories**
+- Project ID: `jolly-dew-95299057`
+- Region: `aws-eu-central-1` (Frankfurt)
+- Default branch: `main` (`br-floral-sound-bgomqa6e`)
+- Database: `my_shawty_memories`
+- PostgreSQL: 17
+- Compute: 0.25 CU minimum / 0.25 CU maximum; scale-to-zero enabled by the plan default.
+- Private object bucket: `shawty-memories-private`
+- Neon Auth: Managed Better Auth provisioned.
+- Trusted frontend origin: `https://dkdesign254.github.io`
+- Email/password sign-in requires verification; public sign-up is disabled.
+- Magic-link authentication is enabled with 15-minute expiry; public sign-up remains disabled.
+
+No connection string, role password, storage secret, Neon Auth server key or API token belongs in this repository or browser code.
+
+## Database model
+
+The initial migration is `db/migrations/001_initial_schema.sql`.
+
+- `memory_collections`: one collection record for My Shawty 2026, using Africa/Nairobi for date grouping.
+- `memory_members`: allowlisted identity-to-collection membership, with owner/member roles and invited/active/suspended states.
+- `memory_albums`: independently curated albums and cover-photo references.
+- `memories`: original filename, private object key, MIME type, size, capture date, image dimensions, EXIF JSON, caption, tags and lifecycle status.
+- `memory_activity`: auditable upload and curation events.
+
+The migration was tested on a temporary Neon branch before being applied to the default branch. The temporary branch was then deleted.
+
+## Security model and current boundary
+
+- Photo objects are stored in a **private** bucket. Do not switch this bucket to public-read.
+- The frontend must never receive Postgres owner credentials, S3 secret access keys, Neon Auth server keys or service credentials.
+- The intended API must verify the Managed Better Auth JWT against the branch JWKS, then check that the authenticated user has an active `memory_members` row for this collection before reading metadata or issuing short-lived object upload/download URLs.
+- Membership checks are required on every read and mutation. Knowing a memory UUID or storage key is not authorisation.
+- Public account creation is disabled. User accounts and active collection membership must be provisioned deliberately.
+- The GitHub Pages app is static. A server-side API layer is still required to mediate database queries and private object storage. Do not use the Neon owner connection string in browser JavaScript.
+- No user accounts have been allowlisted yet. Do not assume the partner's email or create a member record until the owner supplies the exact email addresses to invite.
+- The current Memories page still uses browser IndexedDB. Cross-device sync is **not live** until the API and frontend integration have been implemented and verified.
+
+## Deployment and next steps
+
+1. Confirm the two intended sign-in email addresses.
+2. Create the owner and partner Neon Auth users; add their IDs to `memory_members` with active membership.
+3. Deploy a small authenticated API (Neon Function or a protected app-host function) for list/create/update/delete metadata and presigned private-object transfers.
+4. Integrate the static site with Managed Better Auth and the API. Preserve the existing IndexedDB fallback until cloud upload, list, download, and cross-device restoration pass browser tests.
+5. Verify unauthenticated denial, unknown-user denial, cross-collection denial, private object access, upload size/type limits, session restore, sign-out and two-device synchronisation.
+6. Replace shared SMTP with a branded custom SMTP sender before production use.
+
+## Operational notes
+
+- Keep the Neon project independent from Kinora, Nuruvan and Lucrebag databases.
+- Prefer pooled Postgres connections for the API; use a direct connection for schema migrations.
+- Keep schema changes in versioned SQL migrations and test them on temporary branches before applying.
+- Object storage is private and branch-scoped. Keep preview/test branches isolated from the production branch.
