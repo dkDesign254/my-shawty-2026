@@ -6,39 +6,53 @@ _Last reviewed: 2026-12-27 (Africa/Nairobi)_
 
 The project is a static, mobile-first website served through GitHub Pages. The main entry point is `index.html`; presentation lives in `css/styles.css`; client-side interaction lives in `js/app.js`; seasonal and chapter content is maintained in `data/schedule.js`.
 
-The browser is the runtime. There is currently no first-party application server or authenticated upload API configured for this GitHub Pages deployment.
+The browser is the runtime. There is no first-party application server or authenticated upload API configured for this GitHub Pages deployment.
 
 ## Navigation and views
 
 - The site uses view panels identified by `panel-<view-name>`.
 - Navigation controls declare their destination with `data-view`.
 - `showView(name)` is the single view-transition function and manages active state, inert panels, accessibility attributes and view-specific rendering.
-- The drawer uses `#menu-btn`, `#drawer` and `#drawer-backdrop`. Keep the menu trigger above the backdrop in the stacking order so it remains operable.
+- The drawer uses `#menu-btn`, `#drawer` and `#drawer-backdrop`. The top bar remains above the backdrop in the stacking order.
 - Do not add competing pointer, click and inline handlers for the same control. Use one deliberate event path.
 
 ## Seasonal landing artwork
 
-- The landing scene and its artwork must use repository-hosted assets, not temporary third-party CDN URLs.
-- The current Santa/reindeer artwork is a JPEG at `assets/images/santa-claus-reindeer-flying-through-starry-christmas-night.jpg`.
-- This is a flattened image, not a verified transparent character layer. Its background has not been separated in this stabilisation change.
-- Motion must not hide the image at initial load. Respect `prefers-reduced-motion`.
-- A true transparent cut-out should be introduced only after the generated file is committed to the repository and its alpha channel, dimensions, file size and rendered appearance have been checked.
+- The Santa/reindeer foreground was extracted from the original JPEG with a background-removal workflow.
+- Runtime source: `assets/sleigh/santa-reindeer-cutout.webp`; transparent archival source: `assets/sleigh/santa-reindeer-cutout.png`.
+- The GitHub Actions workflow `.github/workflows/sync-sleigh-cutout.yml` downloads the generated image, verifies that it contains transparent pixels, crops transparent margins, caps the longest edge and commits PNG/WebP derivatives to the feature branch.
+- Two staggered instances of the transparent cut-out create a continuous left-to-right procession. Each instance has a subtle independent vertical bob. Motion is disabled for reduced-motion preferences.
+- The village/snowman photo is `assets/images/beautiful-snowman-winter-landscape.webp`, with the original JPEG retained as a local fallback.
+- `.github/workflows/optimise-winter-images.yml` generates responsive WebP derivatives from the original source photos.
+- Runtime images are repository-hosted; the Picsart CDN is not a runtime dependency.
+
+## Storybook
+
+- The landing call-to-action opens the book cover.
+- `Open the book` turns to the preface, which builds a live contents list from the chapter data.
+- Each contents item opens its matching chapter. The chapter view has a separate Contents action and a page-turn entrance.
+- Memory viewer's `Explore this chapter` action opens the corresponding chapter directly.
+- Chapter image, title, date and caption are read from the same chapter object so they remain associated.
 
 ## Memories and persistence
 
-- The current static-site memory upload path uses browser IndexedDB. This is local to that browser profile and is not GitHub repository storage.
-- It does not provide cross-device synchronisation or publish photos to the repository.
-- Do not imply otherwise in the UI or release notes.
-- A shared memory library requires a server-side upload endpoint and protected credentials. Never place a GitHub token in browser JavaScript or static HTML.
-- Until that backend exists, label the local-only behaviour accurately.
+- The `Add memories` action accepts images without requiring a text form.
+- JPEG EXIF capture date is used when available; otherwise the file's last-modified date is the fallback.
+- Browser-side canvas processing resizes photos to a maximum 1920px long edge and encodes WebP before storage.
+- The processed Blob and its metadata are stored in IndexedDB. Blob URLs are explicitly supported by the image loader.
+- Stored photos are restored from IndexedDB when the app starts. The same chapter object drives the gallery tile, full-screen viewer and chapter page.
+- Auto-generated captions are editorial date/time-based placeholders. This static client does not perform AI visual recognition of photo contents.
+- **Persistence boundary:** IndexedDB is local to the browser profile. It is not GitHub repository storage and does not synchronise across devices. Do not claim that an uploaded photo is published to GitHub.
+- A shared memory library requires a protected server-side upload endpoint and authentication. Never place a GitHub token or service-role key in browser JavaScript or static HTML.
 
 ## Performance
 
-- Avoid adding large image files without measuring their dimensions and byte size.
-- Prefer responsive AVIF/WebP derivatives with a JPEG fallback where practical, explicit dimensions, lazy loading for off-screen content, and eager loading only for the primary hero.
-- Avoid third-party image CDNs as a runtime dependency unless availability, caching and fallback behaviour are verified.
+- The two original winter photographs are retained as source assets; runtime WebP derivatives are generated by the image workflow.
+- The transparent sleigh is shipped as a cropped, lossless WebP with a PNG archival copy.
+- User-added photos are resized and compressed before local persistence.
+- Off-screen memory thumbnails use lazy loading and asynchronous decoding.
 - Keep animation compositor-friendly (transform/opacity), avoid layout-thrashing and provide a reduced-motion state.
 
 ## Deployment
 
-GitHub Pages publishes the repository's configured branch. Changes must be proposed on a branch and reviewed through a pull request. A successful Git commit is not proof of a successful deployment or browser interaction test.
+GitHub Pages publishes the repository's configured branch. Changes must be proposed on a branch and reviewed through a pull request. CI must pass before merge. A successful Git commit is not proof of successful browser interaction; phone and desktop visual QA remains a release requirement.
