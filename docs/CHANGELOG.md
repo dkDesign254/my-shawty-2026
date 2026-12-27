@@ -111,3 +111,34 @@ The first Playwright screenshots exposed a second viewport offset: the app stage
 **Latest static and browser CI:** `52105886855` — success.
 
 **Release status:** Pull request #2 is ready for merge after review of its complete diff. Browser smoke tests passed; this is headless Chromium QA, not a substitute for final handset-specific testing on the actual phone.
+
+
+## 2026-12-27 — Six-chapter storybook and independent scrapbook mood board
+
+**Branch:** `feature/moodboard-albums-seasonal-experiences`
+
+**Implementation:**
+- Preserved exactly six authored chapters in the storybook. User-added photographs now belong to a separate memory collection and cannot accidentally become chapters.
+- Added a responsive mood-board experience with a recent-photo reel and collapsible month/year album groups.
+- Added manual previous/next, touch swipe, keyboard navigation and optional autoplay to the full-screen photo viewer.
+- Albums use capture date metadata where available and fall back to the photo file date. Uploads remain compressed and stored in browser IndexedDB.
+- Added a local `hasini:memories-updated` event after a successful save so in-page modules can respond to a memory addition.
+- Updated the Dates & Moments page to distinguish arrived events from upcoming teasers; upcoming annual New Year, Valentine's and birthday milestones are assigned to the next calendar year when appropriate.
+- Added separate New Year fireworks-inspired, Valentine's and birthday colour treatments.
+- Desktop chapter photographs are fitted to preserve their full composition; existing mobile-specific framing is retained.
+- Updated the browser smoke test to distinguish user-added photos from authored chapter photographs and updated the static audit to enforce the six-chapter boundary.
+
+**Limitations retained deliberately:** Photos remain local to the browser profile. The event dispatched after upload is not a cloud webhook and cannot notify ChatGPT. Cross-device albums and AI visual interpretation require a protected backend and an authenticated processing service.
+
+**Validation:** GitHub Actions CI and Playwright browser checks are required before merge. No merge is authorised by this log entry alone.
+
+
+## 2026-12-27 — Visual QA refinement
+
+- Latest Playwright run before this refinement: `52111516230` — success on mobile and desktop navigation, storybook, memory upload and restore, autoplay, desktop chapter image fit, and album grid.
+- Screenshot review confirmed the mobile chapter banner is now smaller and the mobile mood board renders uploaded and original photos. It also showed that the desktop caption could overlap the subject in the portrait composition.
+- Moved the desktop caption to the open upper-left image area and prioritised visible album thumbnails for eager loading. Added a browser assertion that visible album photographs load and a desktop gallery-grid check.
+- This refinement is on the feature branch; a fresh CI run is required before merge.
+
+
+**Final verification:** GitHub Actions run `52111834955` completed successfully for the feature branch. Static syntax and DOM/navigation audits passed; Playwright passed mobile and desktop flows including visible album photo loading, upload persistence, independent chapter routing, autoplay, desktop chapter image fitting and five-column desktop gallery layout. Browser screenshots were reviewed; the desktop caption was moved into the open sky area so it no longer obscures the photographed subject. PR #3 remains the controlled merge path.

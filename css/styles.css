@@ -312,10 +312,11 @@ body[data-theme="dark"] .add-memory-action{background:#123927;color:#d8ffe3;bord
 .hero-note{max-width:52ch;margin:5px auto 10px;color:#fff;font-size:clamp(12px,1.35vw,15px);line-height:1.45;text-shadow:0 2px 8px rgba(0,0,0,.55)}
 .hero-copy .primary-action{min-height:42px;margin-top:2px}
 .seasonal-art{position:absolute;z-index:4;inset:12% 0 25%;overflow:visible;pointer-events:none}
-.sleigh-flight{position:absolute;top:4%;left:0;width:min(78vw,980px);height:66%;display:block;animation:sleigh-crossing 25s linear infinite;will-change:transform}
-.sleigh-flight--second{top:19%;width:min(64vw,790px);height:56%;animation-delay:-12.5s;animation-duration:25s}
+.sleigh-flight{position:absolute;top:4%;left:0;width:min(78vw,980px);height:66%;display:block;animation:sleigh-crossing 23s linear infinite;will-change:transform}
+.sleigh-flight--second{top:19%;width:min(64vw,790px);height:56%;animation:sleigh-crossing-alt 27s linear infinite;animation-delay:-13.5s}
 .sleigh-art{display:block;width:100%;height:100%;object-fit:contain;object-position:center;mix-blend-mode:normal;filter:drop-shadow(0 10px 18px rgba(0,23,19,.2));animation:sleigh-bob 3.8s ease-in-out infinite;will-change:transform}
-@keyframes sleigh-crossing{0%{transform:translate3d(-110vw,0,0)}100%{transform:translate3d(115vw,0,0)}}
+@keyframes sleigh-crossing{0%{transform:translate3d(-112vw,25vh,0) rotate(-8deg) scale(.82)}14%{transform:translate3d(-64vw,16vh,0) rotate(-2deg) scale(.88)}30%{transform:translate3d(-18vw,7vh,0) rotate(5deg) scale(.94)}47%{transform:translate3d(22vw,-3vh,0) rotate(-3deg) scale(.98)}65%{transform:translate3d(60vw,-15vh,0) rotate(4deg) scale(1)}82%{transform:translate3d(92vw,-26vh,0) rotate(-3deg) scale(.96)}100%{transform:translate3d(126vw,-37vh,0) rotate(5deg) scale(.88)}}
+@keyframes sleigh-crossing-alt{0%{transform:translate3d(-118vw,13vh,0) rotate(-4deg) scale(.72)}16%{transform:translate3d(-70vw,7vh,0) rotate(5deg) scale(.78)}34%{transform:translate3d(-25vw,-1vh,0) rotate(-4deg) scale(.84)}53%{transform:translate3d(30vw,-13vh,0) rotate(4deg) scale(.9)}73%{transform:translate3d(76vw,-25vh,0) rotate(-3deg) scale(.86)}100%{transform:translate3d(128vw,-39vh,0) rotate(4deg) scale(.78)}}
 @keyframes sleigh-bob{0%,100%{transform:translateY(0) rotate(-.4deg)}50%{transform:translateY(-9px) rotate(.4deg)}}
 .village-scene{position:absolute;z-index:2;left:0;right:0;bottom:0;height:60%;overflow:hidden;pointer-events:none}
 .village-scene img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 52%;filter:saturate(1.08) contrast(1.04)}
@@ -465,3 +466,79 @@ body[data-theme="dark"] .viewer-caption p{color:#d6e6da}
 @media(prefers-reduced-motion:reduce){
   .sleigh-flight,.sleigh-art,.snowman-character.is-playing,.village-scene.is-playing img,.book-cover-stage.is-turning,.story-layout.page-arrive{animation:none!important;transform:none!important}
 }
+
+
+/* Scrapbook albums: responsive mood board with a compact animated highlight reel. */
+.memories-shell{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.memory-highlights{margin:0 0 18px;flex-shrink:0}
+.highlight-reel{display:flex;gap:9px;overflow-x:auto;padding:7px 2px 12px;scroll-snap-type:x mandatory}
+.highlight-thumb{flex:0 0 clamp(62px,9vw,104px);height:clamp(62px,9vw,104px);padding:0;border:2px solid #fff;border-radius:50%;overflow:hidden;background:#dce7df;box-shadow:0 5px 16px rgba(8,48,28,.13);cursor:pointer;scroll-snap-align:start;transition:transform .2s}
+.highlight-thumb:nth-child(3n){transform:translateY(4px)}
+.highlight-thumb:hover{transform:translateY(-4px) rotate(3deg)}
+.highlight-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.memory-albums{display:grid;grid-template-columns:1fr;gap:12px;padding-bottom:28px}
+.memory-album{min-width:0;border-top:1px solid rgba(8,122,72,.22)}
+.album-heading{width:100%;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:14px;padding:14px 2px;border:0;background:transparent;color:#12452e;text-align:left;cursor:pointer}
+.album-title{font-family:var(--display);font-size:clamp(20px,2.5vw,28px);font-weight:800}
+.album-count{font-size:11px;color:#65776c}
+.album-chevron{font-size:21px;color:#b11d38}
+.album-content{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0 0 16px}
+.album-content[hidden]{display:none}
+.album-content .mood-tile{aspect-ratio:4/5;min-height:0;border:0;background:#e5ece7;box-shadow:0 5px 18px rgba(10,45,28,.12);cursor:pointer}
+.memory-empty{padding:26px 0;color:#496354}
+.autoplay-toggle[aria-pressed="true"]{color:#b21c38}
+.viewer-actions{flex-wrap:wrap}
+.mini-link.is-upcoming{opacity:.55;cursor:default}
+
+/* Each milestone has its own visual language rather than inheriting Christmas snow. */
+body[data-season="new-years-eve"],body[data-season="new-year"]{background:#101d43}
+body[data-season="new-years-eve"] .topbar,body[data-season="new-year"] .topbar{background:#172a60}
+body[data-season="new-years-eve"] .view-home,body[data-season="new-year"] .view-home{background:radial-gradient(ellipse at 72% 18%,rgba(255,207,83,.28),transparent 36%),linear-gradient(150deg,#111b43,#243d76 58%,#101b3a)}
+body[data-season="new-years-eve"] .view-home:before,body[data-season="new-year"] .view-home:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 28%,rgba(255,220,116,.85) 0 1px,transparent 3px),radial-gradient(circle at 74% 20%,rgba(255,255,255,.8) 0 1px,transparent 3px),radial-gradient(circle at 85% 48%,rgba(255,125,87,.8) 0 2px,transparent 4px);background-size:180px 150px,230px 190px,260px 210px;animation:firework-glow 4s ease-in-out infinite alternate}
+@keyframes firework-glow{from{opacity:.35;transform:scale(.98)}to{opacity:1;transform:scale(1.04)}}
+body[data-season="new-years-eve"] .hero-sub,body[data-season="new-year"] .hero-sub{color:#ffe28a}
+body[data-season="valentines"]{background:#7d183e}
+body[data-season="valentines"] .topbar{background:#9d1747}
+body[data-season="valentines"] .view-home{background:radial-gradient(circle at 20% 24%,rgba(255,194,213,.28),transparent 28%),linear-gradient(145deg,#7d183e,#c42c63 58%,#601433)}
+body[data-season="valentines"] .view-home:before{content:"♡  ♥  ♡";position:absolute;inset:18% 0 auto;text-align:center;color:rgba(255,228,238,.38);font-size:clamp(38px,7vw,86px);letter-spacing:clamp(20px,7vw,90px);animation:heart-drift 9s ease-in-out infinite;pointer-events:none}
+@keyframes heart-drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+body[data-season="valentines"] .hero-sub{color:#ffe1ec}
+body[data-season="birthday"]{background:#63277e}
+body[data-season="birthday"] .topbar{background:#71308d}
+body[data-season="birthday"] .view-home{background:radial-gradient(ellipse at 20% 18%,rgba(255,196,93,.3),transparent 28%),radial-gradient(ellipse at 80% 70%,rgba(255,124,177,.3),transparent 35%),linear-gradient(145deg,#50206e,#8b3caa 55%,#54216d)}
+body[data-season="birthday"] .view-home:before{content:"✦  ✧  ✦  ✧  ✦";position:absolute;inset:22% 0 auto;text-align:center;color:rgba(255,226,148,.72);font-size:clamp(24px,4vw,52px);letter-spacing:clamp(12px,3vw,40px);animation:heart-drift 8s ease-in-out infinite;pointer-events:none}
+body[data-season="birthday"] .hero-sub{color:#ffe3a0}
+@media(min-width:701px){
+  .story-shell .story-image-wrap img{object-fit:contain;object-position:center;background:#14251c}
+  .story-shell .story-copy{max-width:650px;bottom:86px;padding:14px 18px}
+  .album-content{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+  .memories-shell{padding-left:clamp(28px,5vw,72px);padding-right:clamp(28px,5vw,72px)}
+}
+@media(max-width:700px){
+  .memories-shell{padding:14px 14px 24px}
+  .memory-highlights{margin-bottom:8px}
+  .album-content{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .album-heading{padding:11px 2px;gap:8px}
+  .album-title{font-size:20px}
+  .album-count{font-size:10px}
+  .highlight-thumb{flex-basis:64px;height:64px}
+  .viewer-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .viewer-actions #viewer-chapter{grid-column:1/-1;grid-row:1}
+  .viewer-actions #viewer-autoplay{grid-column:1/-1}
+}
+
+
+/* Explicit hidden-state handling: component display rules must not expose hidden controls. */
+#viewer-chapter[hidden],.mood-grid[hidden]{display:none!important}
+
+
+/* Refine the story caption so the photograph remains the dominant page element. */
+@media(max-width:700px){.story-shell .story-copy{padding:8px 10px;bottom:clamp(72px,10vh,96px)}.story-shell .story-copy h2{font-size:clamp(20px,5.9vw,29px);margin:3px 0}.story-shell .story-copy p{font-size:11px;line-height:1.32}.story-shell .chapter-label{font-size:8px}.story-shell .story-progress{margin-top:5px}.story-shell .chapter-contents-btn{margin-top:3px;padding:4px 0}}
+body[data-season="new-year"] .view-home:after{content:"🏮";position:absolute;z-index:3;top:16%;left:12%;font-size:clamp(34px,7vw,76px);filter:drop-shadow(0 8px 12px rgba(0,0,0,.25));animation:lantern-float 5s ease-in-out infinite}
+body[data-season="new-year"] .view-home:before{content:"🏮";position:absolute;z-index:3;top:23%;right:13%;font-size:clamp(28px,5vw,60px);animation:lantern-float 6s ease-in-out -2s infinite}
+@keyframes lantern-float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-18px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.sleigh-flight,.sleigh-flight--second{animation:none!important;transform:translate3d(0,0,0)!important}}
+
+@media(min-width:701px){.story-shell .story-copy{max-width:560px;padding:12px 15px 10px;bottom:88px}.story-shell .story-copy h2{font-size:clamp(28px,3vw,36px);margin:4px 0}.story-shell .story-copy p{font-size:13px;line-height:1.4}.story-shell .story-progress{margin-top:7px}.story-shell .chapter-contents-btn{margin-top:4px;padding:4px 0}}
+
+@media(min-width:701px){.story-shell .story-copy{top:clamp(118px,14vh,150px);bottom:auto;max-width:520px}}
