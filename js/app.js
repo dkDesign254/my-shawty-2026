@@ -311,6 +311,8 @@
 
   async function refreshCloudMemories() {
     try {
+      const user = window.MyShawtyAuth ? await window.MyShawtyAuth.getUser().catch(() => null) : null;
+      if (!user) return 0;
       const data = await memoryApi("/memories");
       const cloudItems = (data.memories || []).map(item => {
         const captured = item.captured_at ? new Date(item.captured_at) : new Date(item.created_at);
@@ -331,7 +333,10 @@
       return cloudItems.length;
     } catch (error) {
       console.warn("Shared memories could not be refreshed:", error);
-      if (activeView === "moodboard") showToast("Shared memories are temporarily unavailable.");
+      if (activeView === "moodboard") {
+        const status = $("memory-sync-status");
+        if (status) status.textContent = "Cloud sync is unavailable right now. Photos saved on this device remain available.";
+      }
       return 0;
     }
   }
@@ -433,10 +438,11 @@
   function renderMoodboard() {
     const grid=$("mood-grid"), albums=$("memory-albums"), highlights=$("memory-highlights");
     grid.replaceChildren();albums.replaceChildren();highlights.replaceChildren();
-    const sorted=[...memories].sort((a,b)=>memoryTimestamp(b)-memoryTimestamp(a));
+    const allSorted=[...memories].sort((a,b)=>memoryTimestamp(b)-memoryTimestamp(a));
+    const sorted=allSorted.filter(memory=>!baseChapters.some(chapter=>chapter.id===memory.id));
     const kicker=document.createElement("p");kicker.className="eyebrow-small";kicker.textContent="RECENT HIGHLIGHTS";highlights.appendChild(kicker);
     const reel=document.createElement("div");reel.className="highlight-reel";
-    sorted.slice(0,12).forEach((memory,index)=>{const b=document.createElement("button");b.type="button";b.className="highlight-thumb";const im=new Image();im.alt="";im.loading=index<5?"eager":"lazy";im.decoding="async";loadImage(im,memory.file);b.appendChild(im);b.addEventListener("click",()=>openMemory(sorted.findIndex(x=>x.id===memory.id),b));reel.appendChild(b);});highlights.appendChild(reel);
+    sorted.slice(0,12).forEach((memory,index)=>{const b=document.createElement("button");b.type="button";b.className="highlight-thumb";const im=new Image();im.alt="";im.loading=index<5?"eager":"lazy";im.decoding="async";loadImage(im,memory.file);b.appendChild(im);b.addEventListener("click",()=>openMemory(allSorted.findIndex(x=>x.id===memory.id),b));reel.appendChild(b);});highlights.appendChild(reel);
     const groups=new Map();sorted.forEach(m=>{const k=memoryAlbumLabel(m);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m);});
     [...groups.entries()].forEach(([month,items],i)=>{
       const section=document.createElement("section");section.className="memory-album";
@@ -453,7 +459,7 @@
       picker.addEventListener("change",()=>{const chosen=[...picker.files];picker.value="";if(chosen.length)savePhotoFiles(chosen);});
       const content=document.createElement("div");content.className="album-content";content.id="album-content-"+i;content.hidden=i!==0;
       toggle.addEventListener("click",()=>{const open=toggle.getAttribute("aria-expanded")!=="true";toggle.setAttribute("aria-expanded",String(open));content.hidden=!open;mark.innerHTML=open?'<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>':'<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';});
-      items.forEach(m=>{const idx=sorted.findIndex(x=>x.id===m.id);const tile=document.createElement("button");tile.type="button";tile.className="mood-tile";const img=new Image();img.alt="";img.loading=i===0?"eager":"lazy";img.decoding="async";img.style.objectPosition=m.focus||"50% 34%";loadImage(img,m.file);const cap=document.createElement("span");cap.className="memory-tile-caption";const name=document.createElement("strong");name.textContent=m.title||"A little moment";const date=document.createElement("small");date.textContent=m.date||month;cap.append(name,date);tile.append(img,cap);tile.addEventListener("click",()=>openMemory(idx,tile));content.appendChild(tile);});
+      items.forEach(m=>{const idx=allSorted.findIndex(x=>x.id===m.id);const tile=document.createElement("button");tile.type="button";tile.className="mood-tile";const img=new Image();img.alt="";img.loading=i===0?"eager":"lazy";img.decoding="async";img.style.objectPosition=m.focus||"50% 34%";loadImage(img,m.file);const cap=document.createElement("span");cap.className="memory-tile-caption";const name=document.createElement("strong");name.textContent=m.title||"A little moment";const date=document.createElement("small");date.textContent=m.date||month;cap.append(name,date);tile.append(img,cap);tile.addEventListener("click",()=>openMemory(idx,tile));content.appendChild(tile);});
       header.append(toggle,add,picker);section.append(header,content);albums.appendChild(section);
     });
     if(!sorted.length){const empty=document.createElement("p");empty.className="memory-empty";empty.textContent="The first page of our scrapbook is waiting for a photograph.";albums.appendChild(empty);}grid.hidden=true;
