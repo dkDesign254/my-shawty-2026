@@ -606,7 +606,7 @@
   $("viewer-backdrop").addEventListener("click", closeMemory);
   $("viewer-prev").addEventListener("click", () => changeMemory(-1));
   $("viewer-next").addEventListener("click", () => changeMemory(1));
-  $("viewer-chapter").addEventListener("click", () => { chapterIdx = memoryIdx; closeMemory(); showView("story"); });
+  $("viewer-chapter").addEventListener("click", () => { chapterIdx = memoryIdx; bookStage = "chapters"; closeMemory(); showView("story"); });
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
       if ($("memory-viewer").classList.contains("open")) { closeMemory(); return; }
@@ -703,12 +703,14 @@
   });
 
   restoreStoredPhotos();
-  const sleighImage = document.querySelector(".sleigh-art");
-  if (sleighImage) sleighImage.addEventListener("error", () => {
-    const fallback = sleighImage.dataset.fallback;
-    if (fallback && sleighImage.src !== new URL(fallback, location.href).href) {
-      sleighImage.src = fallback;
-    }
+  document.querySelectorAll(".sleigh-art").forEach(sleighImage => {
+    sleighImage.addEventListener("error", () => {
+      const fallback = sleighImage.dataset.fallback;
+      if (fallback && !sleighImage.dataset.fallbackUsed) {
+        sleighImage.dataset.fallbackUsed = "true";
+        sleighImage.src = fallback;
+      }
+    });
   });
   restoreStoredPhotos();
   tickClock();
