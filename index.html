@@ -66,9 +66,10 @@
         <p class="hero-note">A little world, and a few moments I wanted to keep close.</p>
         <button class="primary-action" id="unwrap-btn" type="button"><span>Come a little closer</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
       </div>
-      <div class="village-scene" aria-hidden="true"><img src="./assets/images/beautiful-snowman-winter-landscape.jpg" alt=""></div>
+      <div class="village-scene" aria-hidden="true"><img class="village-image" src="./assets/images/beautiful-snowman-winter-landscape.webp" data-fallback="./assets/images/beautiful-snowman-winter-landscape.jpg" alt="" decoding="async"></div>
       <div class="seasonal-art" aria-hidden="true">
-        <img class="sleigh-art" src="./assets/images/santa-claus-reindeer-flying-through-starry-christmas-night.jpg" alt="" fetchpriority="high">
+        <span class="sleigh-flight"><img class="sleigh-art" src="./assets/sleigh/santa-reindeer-cutout.webp" data-fallback="./assets/sleigh/santa-reindeer-fallback.webp" alt="" fetchpriority="high" decoding="async"></span>
+        <span class="sleigh-flight sleigh-flight--second"><img class="sleigh-art" src="./assets/sleigh/santa-reindeer-cutout.webp" data-fallback="./assets/sleigh/santa-reindeer-fallback.webp" alt="" loading="lazy" decoding="async"></span>
       </div>
       <button class="snowman-character" id="snowman-note" type="button" aria-label="Play with the snowman" title="A little winter surprise"><span class="snowman-spark" aria-hidden="true">✦</span></button>
       <div class="home-footer"><span>MADE JUST FOR YOU</span><span class="footer-rule"></span><span id="scene-time-label">A little winter magic</span></div>
@@ -90,13 +91,13 @@
           <div class="book-preface" id="book-preface" hidden>
             <p class="eyebrow-small">BEFORE THE FIRST CHAPTER</p><h2>A note before we begin.</h2>
             <p>Some stories are made of grand gestures. Ours is also made of little moments: a smile, a detour, a conversation, and the simple joy of getting to know you.</p>
-            <p>This is a small collection of the moments I wanted to keep close. Turn the page whenever you're ready.</p>
+            <p>This is a small collection of the moments I wanted to keep close. Turn the page whenever you're ready.</p><ol class="preface-contents" id="preface-contents" aria-label="Inside this book"></ol><button class="text-action book-back-btn" id="preface-back-btn" type="button">Back to the cover</button>
             <button class="primary-action compact" id="begin-chapters-btn" type="button">Open chapter one <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
           </div>
         </div>
         <div class="story-layout" id="story-layout" aria-live="polite" hidden>
           <div class="story-image-wrap" id="chapter-media"></div>
-          <div class="story-copy"><div class="chapter-label" id="chapter-label"></div><h2 id="chapter-title"></h2><p id="chapter-text"></p><div class="story-progress" id="story-progress"></div></div>
+          <div class="story-copy"><div class="chapter-label" id="chapter-label"></div><h2 id="chapter-title"></h2><p id="chapter-text"></p><div class="story-progress" id="story-progress"></div><button class="text-action chapter-contents-btn" id="chapter-contents-btn" type="button">Contents</button></div>
         </div>
         <div class="view-actions"><button class="text-action" id="prev-chapter" type="button">Previous</button><button class="primary-action compact" id="next-chapter" type="button">Next chapter <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
       </div>
@@ -105,7 +106,7 @@
     <section class="view view-memories" id="panel-moodboard" aria-label="Our memories" aria-hidden="true" inert>
       <div class="view-shell memories-shell">
         <div class="view-topline"><button class="back-link" data-view="landing" type="button"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Home</button><span class="view-overline">KEPT CLOSE</span></div>
-        <div class="section-intro"><p class="eyebrow-small">A FEW FAVOURITE FRAMES</p><h2>Our year, in moments.</h2><p>Little pieces of time I wanted to keep.</p><button class="add-memory-action" id="add-memory-btn" type="button">＋ Add memories</button><input id="quick-memory-files" class="visually-hidden-file" type="file" accept="image/*" multiple></div>
+        <div class="section-intro"><p class="eyebrow-small">A FEW FAVOURITE FRAMES</p><h2>Our year, in moments.</h2><p>Little pieces of time I wanted to keep.</p><button class="add-memory-action" id="add-memory-btn" type="button">＋ Add memories</button><p class="upload-guidance" id="memory-upload-guidance">No caption needed. We keep the photo date when available. Photos are saved in this browser for now; GitHub/cloud sync is not connected yet.</p><input id="quick-memory-files" class="visually-hidden-file" type="file" accept="image/*" multiple></div>
         <div class="mood-grid" id="mood-grid"></div>
       </div>
     </section>

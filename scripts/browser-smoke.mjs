@@ -1,0 +1,145 @@
+import { chromium } from "playwright";
+import fs from "node:fs";
+import assert from "node:assert/strict";
+
+const base = "http://127.0.0.1:4173/";
+const out = "test-results";
+fs.mkdirSync(out, { recursive: true });
+const browser = await chromium.launch({ headless: true });
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+const page = await context.newPage();
+const errors = [];
+const consoleErrors = [];
+page.on("pageerror", error => errors.push(error.message));
+page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+
+async function visible(selector) {
+  await page.locator(selector).waitFor({ state: "visible", timeout: 10000 });
+}
+async function openDrawerTo(view) {
+  await page.locator("#menu-btn").click();
+  await page.locator("#drawer.open").waitFor({ state: "visible" });
+  await page.locator('.drawer-link[data-view="' + view + '"]').click();
+  await page.locator("#panel-" + view + ".active").waitFor({ state: "visible" });
+}
+try {
+  await page.goto(base, { waitUntil: "domcontentloaded" });
+  await visible("#panel-landing.active");
+  await page.waitForFunction(() => {
+    const a = document.querySelector(".sleigh-art");
+    const v = document.querySelector(".village-image");
+    return a && a.complete && a.naturalWidth > 0 && v && v.complete && v.naturalWidth > 0;
+  }, { timeout: 15000 });
+  const landingMetrics = await page.evaluate(() => {
+    const rect = selector => {
+      const element = document.querySelector(selector);
+      if (!element) return null;
+      const r = element.getBoundingClientRect();
+      return { top:r.top, bottom:r.bottom, height:r.height, display:getComputedStyle(element).display };
+    };
+    return {
+      innerHeight: window.innerHeight,
+      documentHeight: document.documentElement.scrollHeight,
+      appStage: rect(".app-stage"),
+      landing: rect("#panel-landing"),
+      heroCopy: rect(".hero-copy"),
+      callToAction: rect("#unwrap-btn"),
+      bottomNav: rect(".bottom-nav")
+    };
+  });
+  console.log("MOBILE LANDING LAYOUT " + JSON.stringify(landingMetrics));
+  assert.ok(landingMetrics.documentHeight <= landingMetrics.innerHeight + 2, "Mobile landing should fit the viewport without vertical scrolling: " + JSON.stringify(landingMetrics));
+  assert.ok(landingMetrics.landing && landingMetrics.landing.bottom >= landingMetrics.innerHeight - 2, "Landing panel must reach the viewport bottom: " + JSON.stringify(landingMetrics));
+  assert.ok(landingMetrics.callToAction && landingMetrics.callToAction.bottom <= landingMetrics.innerHeight - 8, "Landing call-to-action must remain fully visible: " + JSON.stringify(landingMetrics));
+  assert.equal(landingMetrics.bottomNav.display, "none", "Bottom navigation must be hidden on the landing view.");
+  await page.screenshot({ path: out + "/mobile-landing.png", fullPage: false });
+
+  await page.locator("#menu-btn").click();
+  await page.waitForTimeout(250);
+  const drawerState = await page.evaluate(() => {
+    const button = document.querySelector("#menu-btn");
+    const drawer = document.querySelector("#drawer");
+    return {
+      button: !!button, expanded: button?.getAttribute("aria-expanded"),
+      drawerClass: drawer?.className, drawerHidden: drawer?.getAttribute("aria-hidden"),
+      drawerStyle: drawer ? { visibility: getComputedStyle(drawer).visibility, pointerEvents: getComputedStyle(drawer).pointerEvents, transform: getComputedStyle(drawer).transform } : null,
+      buttonRect: button ? (() => { const r = button.getBoundingClientRect(); return { x:r.x,y:r.y,width:r.width,height:r.height }; })() : null
+    };
+  });
+  if (!drawerState.drawerClass.includes("open")) throw new Error("Hamburger did not open the drawer: " + JSON.stringify({ drawerState, errors, consoleErrors }));
+  await page.locator("#drawer.open").waitFor({ state: "visible" });
+  assert.equal(await page.locator("#drawer").getAttribute("aria-hidden"), "false");
+  await page.locator('.drawer-link[data-view="story"]').click();
+  await visible("#panel-story.active");
+  await visible("#book-cover");
+  await page.locator("#book-open-btn").click();
+  await visible("#book-preface");
+  assert.ok(await page.locator("#preface-contents button").count() >= 6, "Preface should list every chapter");
+  await page.screenshot({ path: out + "/mobile-book-preface.png", fullPage: true });
+  await page.locator("#preface-contents button").first().click();
+  await visible("#story-layout");
+  await page.waitForFunction(() => { const img = document.querySelector(".story-image-wrap img"); return img && img.complete && img.naturalWidth > 0; }, { timeout: 15000 });
+  assert.match(await page.locator("#chapter-title").textContent(), /Brighter than the afternoon sun/);
+  await page.screenshot({ path: out + "/mobile-story-chapter.png", fullPage: true });
+  await page.locator("#chapter-contents-btn").click();
+  await visible("#book-preface");
+  await page.locator("#begin-chapters-btn").click();
+  await visible("#story-layout");
+
+  await openDrawerTo("letter");
+  assert.ok(await page.locator(".signature").textContent().then(t => t.includes("With love, Bear 🐻")), "Letter sign-off should be present");
+  await page.screenshot({ path: out + "/mobile-letter.png", fullPage: true });
+
+  await openDrawerTo("moodboard");
+  const before = await page.locator(".mood-tile").count();
+  assert.ok(before >= 6, "Base memories should render");
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAKAAAABkCAIAAACO1KzYAAACT0lEQVR4nO3dwU0DMRRFUYMoISVQBpWwpixKowSKYGFpFoYZT4I9vu/pnXVEvv+No1mFp9v7Wwlfz6sHiLkS2FwCm0tgcwlsLoHNJbC5BDaXwOYS2FwCm3tZPcB0Xx+34xe8fn5fM8kShoG7RY9fb9bbKvC9aQ/+iE1mh8BDuu79TfXS2oFnpP3zLXQzCz9FX1B3yXuNJXmDl6xb9Crr3eC1l0nuKosFJuyXMMN5SoE5m+VM0iUTmLZT2jx7NAIzt8mcqiEQmLxH8mwVPTB/g/AJ0YHhu9uQ5+QGJm/tN+y03MAxBDQw9kIcYM5MDMzc1BnAyYmBYyBcYOAluAttflzgGCuBzbEC077fHoM6BStwDAcKjPrg/xPnLKDAMUMCm0tgcwlsjhKY81QyCuRElMAxSQKbS2BzCWwugc0lsLkENpfA5hLYXAKbowSW+2mELsiJKIFjkgQ2l8DmEtgcKDDkqWQIzllAgWMGVmDOB/8/UKdgBY7hEtgcLjDq++0BtPlxgWMsYmDaJTgPODkxcEFuqos5MzRwjMINzLwQe7DTcgMX8NYa5DnRgQt7dxV8Qnrgwt4gebZKIHCh7pE5VUMjcOFtkzbPHpnAhbRTziRdSoELY7OEGc4TC1xW71erbhH913Z1yxf/RoJc2krvBm+u3Lho3SJ6gzcXXGXdtJV24GprMLC0eteNQ+DNkAttk7ayClw1hbq9zYo2DAM3vPt1CT9FxxkJbC6BzSWwuQQ2l8DmEthcAptLYHMJbC6BzSWwuQQ2l8DmEthcApv7AY7BkzZM30IfAAAAAElFTkSuQmCC", "base64");
+  await page.locator("#quick-memory-files").setInputFiles({ name: "IMG-20261227-WA0001.png", mimeType: "image/png", buffer: png });
+  await page.waitForFunction(count => document.querySelectorAll(".mood-tile").length > count, before, { timeout: 15000 }).catch(async error => {
+    const details = await page.evaluate(() => ({
+      toast: document.querySelector("#toast")?.textContent,
+      button: document.querySelector("#add-memory-btn")?.textContent,
+      tileCount: document.querySelectorAll(".mood-tile").length,
+      db: indexedDB.databases ? indexedDB.databases().then(x => x.map(y => y.name)) : "unavailable"
+    }));
+    throw new Error("Memory upload did not add a tile: " + JSON.stringify({ details, errors, consoleErrors, original: error.message }));
+  });
+  const lastImage = page.locator(".mood-tile img").last();
+  await lastImage.waitFor({ state: "attached" });
+  await page.waitForFunction(() => {
+    const img = document.querySelector(".mood-tile:last-child img");
+    return img && img.complete && img.naturalWidth > 0 && img.src.startsWith("blob:");
+  });
+  await page.screenshot({ path: out + "/mobile-memories.png", fullPage: true });
+  await page.locator(".mood-tile").last().click();
+  await visible("#memory-viewer.open");
+  assert.ok((await page.locator("#viewer-image").getAttribute("src")).startsWith("blob:"));
+  const selectedTitle = await page.locator("#viewer-title").textContent();
+  await page.locator("#viewer-chapter").click();
+  await visible("#panel-story.active");
+  await visible("#story-layout");
+  assert.equal(await page.locator("#chapter-title").textContent(), selectedTitle, "Explore this chapter should open the same memory");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await openDrawerTo("moodboard");
+  await page.waitForFunction(count => document.querySelectorAll(".mood-tile").length > count, before, { timeout: 15000 });
+  assert.ok(await page.locator(".mood-tile").count() > before, "IndexedDB memory should survive reload");
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(base, { waitUntil: "domcontentloaded" });
+  await visible("#panel-landing.active");
+  await page.waitForFunction(() => {
+    const a = document.querySelector(".sleigh-art");
+    const v = document.querySelector(".village-image");
+    return a && a.complete && a.naturalWidth > 0 && v && v.complete && v.naturalWidth > 0;
+  });
+  await page.locator("#menu-btn").click();
+  await page.locator("#drawer.open").waitFor({ state: "visible" });
+  await page.locator('.drawer-link[data-view="calendar"]').click();
+  await visible("#panel-calendar.active");
+  await page.screenshot({ path: out + "/desktop-calendar.png", fullPage: true });
+
+  assert.deepEqual(errors, [], "Browser runtime should not throw uncaught errors: " + consoleErrors.join(" | "));
+  console.log("BROWSER SMOKE TESTS PASSED: mobile landing, drawer navigation, storybook, letter, upload, IndexedDB restore, memory-to-chapter routing and desktop navigation.");
+} finally {
+  await browser.close();
+}

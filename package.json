@@ -1,0 +1,11 @@
+{
+  "name": "my-shawty-2026",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:browser": "node scripts/browser-smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.57.0"
+  }
+}
