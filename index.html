@@ -11,6 +11,11 @@
 </head>
 <body data-season="christmas" data-mode="cinematic">
   <canvas id="scene-canvas" aria-hidden="true"></canvas>
+  <video id="snowfall-video" class="snowfall-film" muted autoplay loop playsinline preload="metadata" aria-hidden="true">
+    <source src="./assets/0_Snow_Winter_1280x720.mp4" type="video/mp4" />
+  </video>
+  <img class="santa-flight" src="./assets/sleigh/santa-claus-reindeer-flying-through-starry-christmas-night.jpg" alt="" aria-hidden="true" decoding="async" />
+  <img class="snowman-cameo" src="./assets/images/beautiful-snowman-winter-landscape.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async" />
   <div class="lighting-vignette" aria-hidden="true"></div>
 
   <header class="topbar">
@@ -22,15 +27,16 @@
       <button class="pill-btn" id="open-dates-btn" type="button">Dates &amp; Times</button>
       <button class="pill-btn" id="open-story-btn" type="button">Chapters</button>
       <button class="pill-btn" id="open-letter-btn" type="button">Letter</button>
-      <button class="icon-btn" id="menu-btn" type="button" aria-label="Menu">☰</button>
+      <button class="icon-btn mode-btn" id="mode-btn" type="button" aria-label="Switch appearance">◐</button>
+      <button class="icon-btn" id="menu-btn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="drawer">☰</button>
     </div>
   </header>
 
   <div id="drawer-backdrop" class="drawer-backdrop"></div>
-  <aside id="drawer" class="drawer" aria-label="Navigation">
+  <aside id="drawer" class="drawer" aria-label="Navigation" aria-hidden="true">
     <div class="drawer-head">
       <strong>Hasini · My Shawty🥵</strong>
-      <button id="close-drawer" class="icon-btn" type="button">✕</button>
+      <button id="close-drawer" class="icon-btn" type="button" aria-label="Close navigation">✕</button>
     </div>
     <button class="drawer-link" data-view="landing">Living Landing</button>
     <button class="drawer-link" data-view="story">Memory Chapters</button>
@@ -106,7 +112,7 @@
           <span id="chapter-counter">1 / 6</span>
           <button class="mini-btn" id="story-to-letter" type="button">Letter →</button>
         </div>
-        <div class="story-layout">
+        <div class="story-layout" id="story-layout" aria-live="polite">
           <div class="ken-burns-frame" id="chapter-media"></div>
           <div class="story-copy">
             <div class="kicker" id="chapter-label"></div>

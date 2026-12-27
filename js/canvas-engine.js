@@ -6,6 +6,8 @@
   let particles = [];
   let currentSeason = "christmas";
   let currentPhase = "night";
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let frameHandle = 0;
 
   const palettes = {
     dawn: { skyTop: "#273759", skyMid: "#7d5a68", skyBot: "#e39d72", glow: "rgba(255,196,130,0.35)" },
@@ -46,21 +48,6 @@
     }
   }
 
-  function drawSleigh(x, y) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(Math.sin(t * 2.2) * 0.03);
-    ctx.strokeStyle = "#f4cb4e"; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(-40, 18); ctx.quadraticCurveTo(10, 22, 46, 12); ctx.stroke();
-    ctx.fillStyle = "#c91c3a";
-    ctx.beginPath(); ctx.moveTo(-34, -4); ctx.lineTo(30, -4); ctx.lineTo(24, 14); ctx.lineTo(-26, 14); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#8d572a";
-    ctx.beginPath(); ctx.ellipse(78, 4, 14, 7, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#e11d48";
-    ctx.beginPath(); ctx.arc(93, 2, 3, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
-
   function render() {
     t += 0.012;
     const pal = palettes[currentPhase] || palettes.night;
@@ -80,10 +67,6 @@
     }
     ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
 
-    const sx = ((t * 58) % (w + 260)) - 130;
-    const sy = h * 0.24 + Math.sin(t * 1.4) * 18;
-    drawSleigh(sx, sy);
-
     ctx.fillStyle = currentSeason === "birthday" ? "rgba(255,220,130,0.85)" : "rgba(255,255,255,0.82)";
     for (const p of particles) {
       p.phase += 0.02;
@@ -93,11 +76,21 @@
       if (p.x > w) p.x = 0; if (p.x < 0) p.x = w;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
     }
-    requestAnimationFrame(render);
+    if (!motionPreference.matches && !document.hidden) frameHandle = requestAnimationFrame(render);
   }
 
   window.HASINI_CANVAS = {
     setState(season, phase) { currentSeason = season; currentPhase = phase; }
   };
-  resize(); window.addEventListener("resize", resize); render();
+  resize();
+  window.addEventListener("resize", () => { resize(); if (!frameHandle) render(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && frameHandle) { cancelAnimationFrame(frameHandle); frameHandle = 0; }
+    else if (!document.hidden && !motionPreference.matches && !frameHandle) render();
+  });
+  if (motionPreference.addEventListener) motionPreference.addEventListener("change", () => {
+    if (motionPreference.matches && frameHandle) { cancelAnimationFrame(frameHandle); frameHandle = 0; render(); }
+    else if (!motionPreference.matches && !document.hidden && !frameHandle) render();
+  });
+  render();
 })();
