@@ -13,6 +13,9 @@ const scheduleContext = { window: {} };
 vm.runInNewContext(schedule, scheduleContext);
 const liveChapters = scheduleContext.window.HASINI_SCHEDULE.chapters || [];
 const mirroredChapters = memoryManifest.chapters || [];
+if (liveChapters.length !== 6) errors.push("The storybook must contain exactly six authored chapters.");
+if (!app.includes("let memories = [...baseChapters]") || app.includes("chapters.push(visible)")) errors.push("User-added photographs must remain separate from the six authored chapters.");
+if (!html.includes("id=\"memory-albums\"") || !html.includes("id=\"memory-highlights\"") || !html.includes("id=\"viewer-autoplay\"")) errors.push("Scrapbook albums, highlights or autoplay controls are missing.");
 const fields = ["id", "label", "tag", "title", "text", "file", "date"];
 if (liveChapters.length !== mirroredChapters.length || liveChapters.some((chapter, index) => fields.some((field) => chapter[field] !== mirroredChapters[index]?.[field]))) {
   errors.push("data/memories.json is out of sync with the live chapter data in data/schedule.js.");
