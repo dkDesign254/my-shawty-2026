@@ -538,3 +538,5 @@ body[data-season="new-year"] .view-home:after{content:"🏮";position:absolute;z
 body[data-season="new-year"] .view-home:before{content:"🏮";position:absolute;z-index:3;top:23%;right:13%;font-size:clamp(28px,5vw,60px);animation:lantern-float 6s ease-in-out -2s infinite}
 @keyframes lantern-float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-18px) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){.sleigh-flight,.sleigh-flight--second{animation:none!important;transform:translate3d(0,0,0)!important}}
+
+@media(min-width:701px){.story-shell .story-copy{max-width:560px;padding:12px 15px 10px;bottom:88px}.story-shell .story-copy h2{font-size:clamp(28px,3vw,36px);margin:4px 0}.story-shell .story-copy p{font-size:13px;line-height:1.4}.story-shell .story-progress{margin-top:7px}.story-shell .chapter-contents-btn{margin-top:4px;padding:4px 0}}
