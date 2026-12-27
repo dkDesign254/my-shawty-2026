@@ -1,0 +1,50 @@
+name: Optimise winter scene images
+
+on:
+  push:
+    branches:
+      - feature/complete-memory-book-and-responsive-experience
+    paths:
+      - .github/workflows/optimise-winter-images.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  optimise:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Create responsive WebP scene assets
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          jobs = [
+              ("assets/images/beautiful-snowman-winter-landscape.jpg", "assets/images/beautiful-snowman-winter-landscape.webp", 1600, 82),
+              ("assets/images/santa-claus-reindeer-flying-through-starry-christmas-night.jpg", "assets/sleigh/santa-reindeer-fallback.webp", 1800, 80),
+          ]
+          for source, target, edge, quality in jobs:
+              image = Image.open(source).convert("RGB")
+              scale = min(1, edge / max(image.size))
+              if scale < 1:
+                  image = image.resize((round(image.width * scale), round(image.height * scale)), Image.Resampling.LANCZOS)
+              image.save(target, "WEBP", quality=quality, method=6)
+              print(f"{target}: {image.width}x{image.height}, {Path(target).stat().st_size} bytes")
+          PY
+      - name: Commit optimised assets to this feature branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/images/beautiful-snowman-winter-landscape.webp assets/sleigh/santa-reindeer-fallback.webp
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Add optimised winter scene WebP assets"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
