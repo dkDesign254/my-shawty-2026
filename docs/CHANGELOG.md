@@ -25,7 +25,19 @@ All timestamps use Africa/Nairobi (EAT, UTC+3).
 
 **Verification status:** Static audit to be run on this branch and via GitHub Actions. No claim of completed live browser QA is made in this entry.
 
-**Commits in this branch:**
-- `5b765e4f9d7ca876ffd80dc0a18e3c1015b2e30b` — stabilise section navigation.
-- `2ac5ef76fc80f3801c9de2a2ab40ba6a5aa36ea0` — restore repository-hosted artwork.
-- `3232a1192e61f35f0eb6ead3f11a5b8bf08ecba3` — remove conflicting overrides and restore drawer/artwork layers.
+**Pull request:** [#1 — Stabilise navigation, restore landing artwork and add release audits](https://github.com/dkDesign254/my-shawty-2026/pull/1)
+
+**Commits recorded (2026-12-27, EAT):**
+- 14:11:52 — `5b765e4f9d7ca876ffd80dc0a18e3c1015b2e30b` — single bubble-phase navigation handler.
+- 14:11:59 — `2ac5ef76fc80f3801c9de2a2ab40ba6a5aa36ea0` — restore repository-hosted artwork.
+- 14:12:13 — `3232a1192e61f35f0eb6ead3f11a5b8bf08ecba3` — remove conflicting overrides and restore drawer/artwork layers.
+- 14:12:48 — `852d89d0457ae0651367b8970bcdbb575ccb099e` — documentation index.
+- 14:12:50 — `9393d60803e34ba6f77544f77a26a4ce0cdc6a7f` — architecture record.
+- 14:12:52 — `757edce3c2852c158796b4c83d50a9529da4e49a` — engineering changelog.
+- 14:12:55 — `d82b51f400e70c4c99d470d07ff96bc4f34aca28` — release checklist.
+- 14:13:10 — `cd5c7ac82f843f4edaaffa0dcf07e6ba6353fbef` — static audit script.
+- 14:13:12 — `e4d82369fe0ac1cbdf7faa8623a80795808dcf13` — GitHub Actions quality workflow.
+- 14:13:31 — `7f98fa41c8b7cb2010cb07dfa91deb0af105fc8c` — audit regex correction.
+- 14:13:59 — `c71a2dfb0a0fd5727220f5b002d054aae9f74094` — final audit selector and local-asset correction.
+
+**CI status at log update:** GitHub Actions run `52100056091` was still in progress. Browser QA has not been completed. Do not merge until the workflow passes and phone/desktop interactions have been tested.
