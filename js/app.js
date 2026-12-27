@@ -363,11 +363,16 @@
   function closeDrawer(restore = true) {
     const drawer = $("drawer");
     drawer.classList.remove("open");
-    drawer.style.transform = "translateX(102%)";
+    drawer.setAttribute("inert", "");
+    drawer.style.transform = "translate3d(105%,0,0)";
     drawer.style.visibility = "hidden";
-    $("drawer-backdrop").classList.remove("open");
-    $("drawer-backdrop").style.opacity = "0";
-    $("drawer-backdrop").style.visibility = "hidden";
+    drawer.style.pointerEvents = "none";
+    const backdrop = $("drawer-backdrop");
+    backdrop.classList.remove("open");
+    backdrop.style.opacity = "0";
+    backdrop.style.visibility = "hidden";
+    backdrop.style.pointerEvents = "none";
+    document.body.classList.remove("drawer-open");
     drawer.setAttribute("aria-hidden", "true");
     $("menu-btn").setAttribute("aria-expanded", "false");
     if (restore && drawerReturnFocus && drawerReturnFocus.isConnected) drawerReturnFocus.focus();
