@@ -60,7 +60,7 @@ All timestamps use Africa/Nairobi (EAT, UTC+3).
 
 **Asset verification:**
 - Transparent cut-out workflow run: `52103410141` — success.
-- Winter WebP optimisation runs: `52103751081` and `52103735081` — success.
+- Winter WebP optimisation completed successfully in runs `52105307648`, `52105701742`, `52105741165` and `52105881767`. Final run `52105881767` corresponds to the latest feature head.
 - The first optimisation run (`52103605876`) generated the assets but its push was rejected because the branch advanced concurrently. The workflow was corrected to fetch/rebase before pushing; the subsequent runs completed successfully.
 
 **Known boundaries:**
@@ -84,4 +84,30 @@ All timestamps use Africa/Nairobi (EAT, UTC+3).
 - 14:47:35 — `633f8632fb970758f77c47ee9f14805a9d42eed6` — document sleigh assets.
 - 14:47:41 — `909b7328a98093b3fd2762a3d251f2417b5e5f30` — add chapter-manifest parity audit.
 
-**Release status:** Feature branch only. Do not merge until the updated Site Quality workflow passes and browser QA has been completed.
+## 2026-12-27 — Browser QA and viewport correction
+
+**Browser test run:** `52105886855` — success on commit `bd5a0c89628b3688abb68d9f33856b8398ba8b8f`.
+
+The first Playwright screenshots exposed a second viewport offset: the app stage already began below the fixed header, but each view added the header offset again. This left the hero CTA below the visible area. The app stage now has a single viewport-height contract and each view fills it from `inset:0`.
+
+**Measured mobile layout (390 × 844 CSS px):**
+- App stage: top 52, bottom 844, height 792.
+- Landing panel: top 52, bottom 844, height 792.
+- Hero copy: top 652, bottom 822.9.
+- Primary action: top 773.9, bottom 813.9 — fully visible.
+- Document height: 844; no vertical page overflow.
+- Bottom navigation: display none on landing.
+
+**Headless browser smoke coverage passed:**
+- Mobile landing artwork loads and CTA remains visible.
+- Hamburger opens the drawer; drawer navigation changes views.
+- Book cover, preface, generated contents and chapter navigation.
+- Letter sign-off.
+- Memory photo upload, immediate Blob URL rendering, IndexedDB persistence after reload.
+- Memory viewer's Explore this chapter opens the matching chapter.
+- Desktop drawer and calendar navigation.
+- Screenshots were uploaded as GitHub Actions artifact `17974248417`.
+
+**Latest static and browser CI:** `52105886855` — success.
+
+**Release status:** Pull request #2 is ready for merge after review of its complete diff. Browser smoke tests passed; this is headless Chromium QA, not a substitute for final handset-specific testing on the actual phone.
