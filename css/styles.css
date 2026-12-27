@@ -341,3 +341,5 @@ body[data-theme="dark"] .book-preface>p:not(.eyebrow-small),body[data-theme="dar
 
 .village-scene.is-playing img{animation:village-snowman-play 1.1s ease-in-out 2;transform-origin:50% 100%}
 @keyframes village-snowman-play{0%,100%{transform:scale(1) translateY(0)}25%{transform:scale(1.015) translateY(-5px)}50%{transform:scale(1) translateY(0)}75%{transform:scale(1.01) translateY(-3px)}}
+
+.sleigh-art{mix-blend-mode:screen}
