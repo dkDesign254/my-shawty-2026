@@ -47,4 +47,6 @@ jobs:
           git add assets/images/beautiful-snowman-winter-landscape.webp assets/sleigh/santa-reindeer-fallback.webp
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Add optimised winter scene WebP assets"
+          git fetch origin "${GITHUB_REF_NAME}"
+          git rebase "origin/${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
