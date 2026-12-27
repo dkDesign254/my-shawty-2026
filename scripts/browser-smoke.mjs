@@ -114,8 +114,11 @@ try {
   assert.ok((await page.locator("#viewer-image").getAttribute("src")).startsWith("blob:"));
   assert.equal(await page.locator("#viewer-chapter").isVisible(), false, "User-added memories must not become story chapters");
   await page.locator("#viewer-close").click();
-  await page.locator('.mood-tile:not(:has(img[src^="blob:"]))').first().click();
+  const starterPhotoTiles = page.locator('.mood-tile:not(:has(img[src^="blob:"]))');
+  assert.ok(await starterPhotoTiles.count() >= 6, "Six starter photographs should appear independently in the Memories albums");
+  await starterPhotoTiles.first().click();
   await visible("#memory-viewer.open");
+  assert.equal(await page.locator("#viewer-chapter").isVisible(), false, "Starter photographs must remain separate from story chapters");
   await page.locator("#viewer-autoplay").click();
   assert.equal(await page.locator("#viewer-autoplay").getAttribute("aria-pressed"), "true");
   await page.waitForTimeout(3300);

@@ -3,7 +3,10 @@
   const events = schedule.events || [];
   const baseChapters = schedule.chapters || [];
   let chapters = [...baseChapters];
-  let memories = [...baseChapters];
+  // The six authored story chapters also seed the scrapbook as independent photo records.
+  // Separate IDs keep photo viewing distinct from chapter navigation and prevent the album filter
+  // from accidentally removing every starter photograph.
+  let memories = baseChapters.map(chapter => ({ ...chapter, id: "photo-" + chapter.id, text: "" }));
   let autoplayTimer = null;
   let chapterIdx = 0;
   let memoryIdx = 0;
