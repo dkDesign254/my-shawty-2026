@@ -9,7 +9,9 @@ const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
 const page = await context.newPage();
 const errors = [];
+const consoleErrors = [];
 page.on("pageerror", error => errors.push(error.message));
+page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
 
 async function visible(selector) {
   await page.locator(selector).waitFor({ state: "visible", timeout: 10000 });
@@ -33,6 +35,18 @@ try {
   await page.screenshot({ path: out + "/mobile-landing.png", fullPage: true });
 
   await page.locator("#menu-btn").click();
+  await page.waitForTimeout(250);
+  const drawerState = await page.evaluate(() => {
+    const button = document.querySelector("#menu-btn");
+    const drawer = document.querySelector("#drawer");
+    return {
+      button: !!button, expanded: button?.getAttribute("aria-expanded"),
+      drawerClass: drawer?.className, drawerHidden: drawer?.getAttribute("aria-hidden"),
+      drawerStyle: drawer ? { visibility: getComputedStyle(drawer).visibility, pointerEvents: getComputedStyle(drawer).pointerEvents, transform: getComputedStyle(drawer).transform } : null,
+      buttonRect: button ? (() => { const r = button.getBoundingClientRect(); return { x:r.x,y:r.y,width:r.width,height:r.height }; })() : null
+    };
+  });
+  if (!drawerState.drawerClass.includes("open")) throw new Error("Hamburger did not open the drawer: " + JSON.stringify({ drawerState, errors, consoleErrors }));
   await page.locator("#drawer.open").waitFor({ state: "visible" });
   assert.equal(await page.locator("#drawer").getAttribute("aria-hidden"), "false");
   await page.locator('.drawer-link[data-view="story"]').click();
@@ -95,7 +109,7 @@ try {
   await visible("#panel-calendar.active");
   await page.screenshot({ path: out + "/desktop-calendar.png", fullPage: true });
 
-  assert.deepEqual(errors, [], "Browser runtime should not throw uncaught errors");
+  assert.deepEqual(errors, [], "Browser runtime should not throw uncaught errors: " + consoleErrors.join(" | "));
   console.log("BROWSER SMOKE TESTS PASSED: mobile landing, drawer navigation, storybook, letter, upload, IndexedDB restore, memory-to-chapter routing and desktop navigation.");
 } finally {
   await browser.close();
