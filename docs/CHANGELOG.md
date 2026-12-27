@@ -139,3 +139,6 @@ The first Playwright screenshots exposed a second viewport offset: the app stage
 - Screenshot review confirmed the mobile chapter banner is now smaller and the mobile mood board renders uploaded and original photos. It also showed that the desktop caption could overlap the subject in the portrait composition.
 - Moved the desktop caption to the open upper-left image area and prioritised visible album thumbnails for eager loading. Added a browser assertion that visible album photographs load and a desktop gallery-grid check.
 - This refinement is on the feature branch; a fresh CI run is required before merge.
+
+
+**Final verification:** GitHub Actions run `52111834955` completed successfully for the feature branch. Static syntax and DOM/navigation audits passed; Playwright passed mobile and desktop flows including visible album photo loading, upload persistence, independent chapter routing, autoplay, desktop chapter image fitting and five-column desktop gallery layout. Browser screenshots were reviewed; the desktop caption was moved into the open sky area so it no longer obscures the photographed subject. PR #3 remains the controlled merge path.
