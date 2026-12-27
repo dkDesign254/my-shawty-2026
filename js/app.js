@@ -52,7 +52,7 @@
   }
   function nextMilestone(parts) {
     const now = nairobiDate(parts);
-    return events.map(event => {
+    return events.filter(event => event.milestone !== false).map(event => {
       const year = parts.year + ((event.month < parts.month || (event.month === parts.month && event.day <= parts.day)) ? 1 : 0);
       const target = new Date(Date.UTC(year, event.month - 1, event.day, event.hour || 0, event.minute || 0));
       return { event, diff: target - now };
@@ -77,6 +77,7 @@
     $("scene-time-label").textContent = phase === "night" ? "A little magic beneath the stars" : phase === "golden" ? "The village in its golden hour" : phase === "dawn" ? "A soft beginning to the day" : "A bright little winter day";
     const winterSeason = ["christmas-eve", "christmas", "boxing-day", "holiday", "new-years-eve", "new-year"].includes(event.id);
     $("snowman-note").hidden = !winterSeason;
+    document.querySelector(".seasonal-art").hidden = !winterSeason;
     $("snowman-note").setAttribute("aria-label", winterSeason ? "Play with the snowman" : "A little winter visitor");
     const next = nextMilestone(parts);
     if (next) {
