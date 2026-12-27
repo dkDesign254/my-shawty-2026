@@ -1,17 +1,20 @@
 window.HASINI_SCHEDULE = {
   events: [
-    { id: "christmas", name: "Christmas", month: 12, day: 25, hour: 0, minute: 0, kicker: "MERRY", greeting: "Christmas", sub: "& HAPPY NEW YEAR · HASINI🥵", badge: "Christmas · Live" },
-    { id: "boxing-day", name: "Boxing Day", month: 12, day: 26, hour: 9, minute: 0, kicker: "WARM", greeting: "Boxing Day", sub: "SLOW MORNINGS · HASINI🥵", badge: "Boxing Day" },
-    { id: "new-year", name: "New Year's Day", month: 1, day: 1, hour: 0, minute: 0, kicker: "WELCOME", greeting: "2027", sub: "SIDE BY SIDE · HASINI🥵", badge: "New Year 2027" },
-    { id: "valentines", name: "Valentine's Day", month: 2, day: 14, hour: 0, minute: 0, kicker: "ALWAYS", greeting: "Valentine's", sub: "STILL CHOOSING YOU · HASINI🥵", badge: "Valentine's" },
-    { id: "birthday", name: "Hasini's Birthday", month: 7, day: 20, hour: 0, minute: 0, kicker: "JULY 20", greeting: "Happy Birthday", sub: "CELEBRATING MY SHAWTY🥵", badge: "Birthday · Jul 20" }
+    { id: "christmas-eve", name: "Christmas Eve", month: 12, day: 24, hour: 18, minute: 0, kicker: "THE NIGHT BEFORE", greeting: "Christmas Eve", sub: "A LITTLE MAGIC FOR MY SHAWTY🥵", badge: "Christmas Eve", dateLabel: "24 December 2026", edition: "CHRISTMAS EVE · 2026" },
+    { id: "christmas", name: "Christmas Day", month: 12, day: 25, hour: 0, minute: 0, kicker: "MERRY", greeting: "Merry Christmas", sub: "TO MY FAVOURITE PERSON · HASINI🥵", badge: "Christmas Day", dateLabel: "25 December 2026", edition: "CHRISTMAS DAY · 2026" },
+    { id: "boxing-day", name: "Boxing Day", month: 12, day: 26, hour: 9, minute: 0, kicker: "A LITTLE MORE JOY", greeting: "Happy Boxing Day", sub: "SLOW MORNINGS · GOOD COMPANY · HASINI🥵", badge: "Boxing Day", dateLabel: "26 December 2026", edition: "BOXING DAY · 2026" },
+    { id: "holiday", name: "The Holiday Season", month: 12, day: 27, hour: 0, minute: 0, kicker: "STILL IN THE MAGIC", greeting: "The holidays, with you", sub: "A FEW MORE DAYS OF WONDER · MY SHAWTY🥵", badge: "Holiday season", dateLabel: "27–30 December 2026 · 2–6 January 2027", edition: "THE HOLIDAY SEASON · 2026/27", milestone: false },
+    { id: "new-years-eve", name: "New Year's Eve", month: 12, day: 31, hour: 18, minute: 0, kicker: "ONE MORE BEAUTIFUL NIGHT", greeting: "Hello, 2027", sub: "HERE'S TO THE MOMENTS STILL AHEAD · HASINI🥵", badge: "New Year's Eve", dateLabel: "31 December 2026", edition: "NEW YEAR'S EVE · 2026" },
+    { id: "new-year", name: "New Year's Day", month: 1, day: 1, hour: 0, minute: 0, kicker: "A BEAUTIFUL BEGINNING", greeting: "Happy New Year", sub: "STEPPING INTO 2027 WITH HOPE · HASINI🥵", badge: "New Year 2027", dateLabel: "1 January 2027", edition: "NEW YEAR · 2027" },
+    { id: "valentines", name: "Valentine's Day", month: 2, day: 14, hour: 0, minute: 0, kicker: "ALWAYS", greeting: "A little love, always", sub: "STILL CHOOSING YOU IN THE LITTLE THINGS · HASINI🥵", badge: "Valentine's Day", dateLabel: "14 February", edition: "A LITTLE LOVE · FEBRUARY" },
+    { id: "birthday", name: "Hasini's Birthday", month: 7, day: 20, hour: 0, minute: 0, kicker: "YOUR DAY", greeting: "Happy Birthday", sub: "CELEBRATING MY SHAWTY🥵", badge: "Birthday", dateLabel: "20 July", edition: "YOUR DAY · JULY 20" }
   ],
   chapters: [
-    { id: "ch-1", label: "Chapter 01", tag: "Coast Embrace", title: "Brighter than the afternoon sun", text: "Palm breezes, effortless confidence, and the kind of warmth that stays long after the day ends.", file: "IMG-20261017-WA0039.jpg" },
-    { id: "ch-2", label: "Chapter 02", tag: "Stepping Into the Frame", title: "Effortless presence", text: "Easy poise and unmistakable warmth. Every snapshot with Hasini feels like a keepsake.", file: "IMG-20261017-WA0009.jpg" },
-    { id: "ch-3", label: "Chapter 03", tag: "Banter & Sparks", title: "The red booth detour", text: "Playful stops, big smiles, and how naturally our energy turns an ordinary afternoon into a story.", file: "IMG-20261128-WA0009.jpg" },
-    { id: "ch-4", label: "Chapter 04", tag: "Side by Side", title: "Quiet certainty", text: "Close laughs and genuine appreciation. Having you in my life is never something I take lightly.", file: "IMG-20261010-WA0011.jpg" },
-    { id: "ch-5", label: "Chapter 05", tag: "December Joy", title: "Bold, festive, unmistakably Hasini", text: "Bright looks, holiday headbands, and real joy brought straight into the season.", file: "IMG-20261225-WA0008.jpg" },
-    { id: "ch-6", label: "Chapter 06", tag: "Into 2027", title: "What we are building next", text: "More tables, more shared stories, and a future worth being proud of.", file: "IMG-20261216-WA0000.jpg" }
+    { id: "ch-1", label: "Chapter 01", tag: "Coast & Grace", title: "Brighter than the afternoon sun", text: "Palm breezes, effortless confidence, and the kind of warmth that stays long after the day ends.", file: "IMG-20261017-WA0039.jpg", date: "October 2026" },
+    { id: "ch-2", label: "Chapter 02", tag: "Stepping Into the Frame", title: "Effortless presence", text: "Easy poise and unmistakable warmth. Every snapshot with Hasini feels like a keepsake.", file: "IMG-20261017-WA0009.jpg", date: "October 2026" },
+    { id: "ch-3", label: "Chapter 03", tag: "Banter & Sparks", title: "The red booth detour", text: "Playful stops, big smiles, and how naturally our energy turns an ordinary afternoon into a story.", file: "IMG-20261128-WA0009.jpg", date: "November 2026" },
+    { id: "ch-4", label: "Chapter 04", tag: "Side by Side", title: "Quiet certainty", text: "Close laughs and genuine appreciation. Having you in my life is never something I take lightly.", file: "IMG-20261010-WA0011.jpg", date: "October 2026" },
+    { id: "ch-5", label: "Chapter 05", tag: "December Joy", title: "Bold, festive, unmistakably Hasini", text: "Bright looks, holiday headbands, and real joy brought straight into the season.", file: "IMG-20261225-WA0008.jpg", date: "December 2026" },
+    { id: "ch-6", label: "Chapter 06", tag: "Into 2027", title: "What we are building next", text: "More tables, more shared stories, and a future worth being proud of.", file: "IMG-20261216-WA0000.jpg", date: "December 2026" }
   ]
 };
