@@ -590,3 +590,12 @@ body[data-theme="dark"] .album-heading{color:#f3f8f2}
 body[data-theme="dark"] .album-chevron{background:#234d36;color:#d9f1df}
 body[data-theme="dark"] .album-add{background:#f8e9c2;color:#53370c;border-color:#e4bd61}
 body[data-theme="dark"] .memory-empty{background:#1b3b2b;color:#f0f7f1;border-color:#71977c}
+
+/* Memories page: allow the albums to scroll inside the fixed mobile app shell. */
+.view-memories{overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.memories-shell{height:auto!important;min-height:100%;overflow:visible!important;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.memory-sync-status{margin:8px 0 14px;padding:10px 12px;border-left:3px solid #b58a35;background:#f1f5f1;color:#244d37;font-size:12px;line-height:1.5}
+body[data-theme="dark"] .memory-sync-status{background:#183526;color:#f2f8f1;border-left-color:#e1bd68}
+.status-msg{display:block;margin-top:12px;min-height:0;padding:0;color:#164d32;font-size:13px;line-height:1.55}
+.status-msg[data-state="success"],.status-msg[data-state="error"]{padding:12px 14px;border-radius:8px;background:#edf5ef;border:1px solid #b8d2bf;color:#174b30}
+.status-msg[data-state="error"]{background:#fff0ef;border-color:#e7b9b4;color:#8b2520}
