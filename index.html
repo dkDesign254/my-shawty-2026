@@ -3,121 +3,152 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101b2a">
+  <meta name="theme-color" content="#087a48">
   <meta name="description" content="A little Christmas world, made just for you.">
   <title>My Shawty · A little world for Hasini</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./css/styles.css">
 </head>
-<body data-season="christmas" data-mode="cinematic">
+<body data-season="holiday" data-theme="light" data-view="landing">
   <canvas id="scene-canvas" aria-hidden="true"></canvas>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
-  <div class="scene-wash" aria-hidden="true"></div>
+  <div class="scene-vignette" aria-hidden="true"></div>
 
   <header class="topbar">
     <a class="wordmark" href="#" data-view="landing" aria-label="My Shawty home">
-      <span class="wordmark-mark">✳</span><span>my shawty<span class="wordmark-year"> · 2026</span></span>
+      <span class="wordmark-flower" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3.5c2.7 4.2 4.2 6 8.5 4.5-1.5 4.3.3 5.8 4.5 8.5-4.2 2.7-6 4.2-4.5 8.5-4.3-1.5-5.8.3-8.5 4.5-2.7-4.2-4.2-6-8.5-4.5 1.5-4.3-.3-5.8-4.5-8.5 4.2-2.7 6-4.2 4.5-8.5 4.3 1.5 5.8-.3 8.5-4.5Z"/><circle cx="16" cy="16.5" r="3.1"/></svg></span>
+      <span>my shawty<span class="wordmark-year"> / 2026</span></span>
     </a>
     <div class="header-actions">
-      <span class="season-label" id="live-season-pill">Christmas · Live</span>
-      <button class="utility-button" id="mode-btn" type="button" aria-label="Switch appearance" title="Switch appearance">◐</button>
-      <button class="utility-button menu-trigger" id="menu-btn" type="button" aria-label="Open more options" aria-expanded="false" aria-controls="drawer"><span></span><span></span></button>
+      <span class="season-label" id="live-season-pill">Holiday season</span>
+      <button class="utility-button" id="mode-btn" type="button" aria-label="Switch to dark mode" title="Change appearance">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.6 8.6 0 0 1 8.9 3.8 8.8 8.8 0 1 0 20.2 15.1Z"/></svg>
+      </button>
+      <button class="utility-button menu-trigger" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
     </div>
   </header>
 
   <div class="drawer-backdrop" id="drawer-backdrop"></div>
-  <aside class="drawer" id="drawer" aria-label="More options" aria-hidden="true">
-    <div class="drawer-head"><span>Little details</span><button class="drawer-close" id="close-drawer" type="button" aria-label="Close menu">×</button></div>
-    <button class="drawer-link" data-view="story"><span>Little chapters</span><span>✧</span></button>\n    <button class="drawer-link" data-view="letter"><span>Your Christmas letter</span><span>♡</span></button>\n    <button class="drawer-link" data-view="moodboard"><span>Our memories</span><span>▧</span></button>\n    <button class="drawer-link" data-view="calendar"><span>Dates &amp; moments</span><span>↗</span></button>
-    <button class="drawer-link" data-view="studio"><span>Memory Studio</span><span>⌑</span></button>
-    <div class="drawer-divider"></div>
-    <label class="drawer-label" for="season-override">Explore a season</label>
-    <select id="season-override">
-      <option value="auto">Follow the calendar</option><option value="christmas">Christmas</option><option value="boxing-day">Boxing Day</option><option value="new-year">New Year's Day</option><option value="valentines">Valentine's Day</option><option value="birthday">Your birthday · July 20</option>
-    </select>
-    <label class="drawer-label" for="time-sim">Light in the village</label>
-    <select id="time-sim"><option value="auto">Follow local time</option><option value="dawn">First light</option><option value="day">Daylight</option><option value="golden">Golden hour</option><option value="night">Starlight</option></select>
-    <p class="drawer-note">A small world, made with love.</p>
+  <aside class="drawer" id="drawer" aria-label="Explore the experience" aria-hidden="true">
+    <div class="drawer-head">
+      <div><span class="drawer-kicker">A LITTLE MORE TO EXPLORE</span><h2>For you, always.</h2></div>
+      <button class="drawer-close" id="close-drawer" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <nav class="drawer-navigation" aria-label="Experience sections">
+      <button class="drawer-link" data-view="story" type="button"><span class="drawer-link-index">01</span><span>Little chapters</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+      <button class="drawer-link" data-view="moodboard" type="button"><span class="drawer-link-index">02</span><span>Our memories</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+      <button class="drawer-link" data-view="letter" type="button"><span class="drawer-link-index">03</span><span>Your letter</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+      <button class="drawer-link" data-view="calendar" type="button"><span class="drawer-link-index">04</span><span>Dates &amp; moments</span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+    </nav>
+    <div class="drawer-controls">
+      <label class="drawer-label" for="season-override">Explore a season</label>
+      <div class="select-wrap"><select id="season-override"><option value="auto">Follow the calendar</option><option value="christmas">Christmas Day</option><option value="boxing-day">Boxing Day</option><option value="holiday">Holiday season</option><option value="new-years-eve">New Year's Eve</option><option value="new-year">New Year's Day</option><option value="valentines">Valentine's Day</option><option value="birthday">Your birthday · July 20</option></select><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></div>
+      <label class="drawer-label" for="time-sim">Light in the village</label>
+      <div class="select-wrap"><select id="time-sim"><option value="auto">Follow local time</option><option value="dawn">First light</option><option value="day">Daylight</option><option value="golden">Golden hour</option><option value="night">Starlight</option></select><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></div>
+    </div>
+    <p class="drawer-note">A little world, made with love.</p>
   </aside>
 
-  <main class="stage-wrap">
-    <section class="panel panel-home active" id="panel-landing" aria-label="Welcome">
+  <main class="app-stage">
+    <section class="view view-home active" id="panel-landing" aria-label="Welcome">
       <div class="home-meta">
         <div class="time-chip"><span class="live-dot"></span><span id="live-clock">--:--</span><span class="time-divider">·</span><span id="live-date-label">Loading your moment</span></div>
-        <div class="countdown-chip"><span id="countdown-caption">Next little milestone</span><strong id="countdown-timer">--</strong></div>
+        <span class="home-edition" id="home-edition">CHRISTMAS 2026 · NEW YEAR 2027</span>
       </div>
       <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-line"></span><span id="center-eyebrow">A LITTLE CHRISTMAS MAGIC</span><span class="eyebrow-line"></span></div>
-        <h1 class="script-title" id="center-greeting">Merry Christmas</h1>
-        <p class="hero-sub" id="center-sub">TO MY FAVOURITE PERSON · HASINI🥵</p>
+        <p class="eyebrow" id="center-eyebrow">A LITTLE HOLIDAY MAGIC</p>
+        <h1 id="center-greeting">Merry Christmas</h1>
+        <p class="hero-sub" id="center-sub">MY SHAWTY · HASINI🥵</p>
         <p class="hero-note">A little world, and a few moments I wanted to keep close.</p>
-        <button class="primary-action" id="unwrap-btn" type="button"><span>Open your story</span><span class="action-arrow">↗</span></button>
-        <span class="made-note">THOUGHTFULLY MADE FOR YOU</span>
+        <button class="primary-action" id="unwrap-btn" type="button"><span>Come a little closer</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
       </div>
-      <button class="snowman-hotspot" id="snowman-note" type="button" aria-label="Say hello to the snowman" title="A little winter surprise"></button>
-      <div class="scene-caption"><span>THE LITTLE WINTER VILLAGE</span><span class="caption-star">✦</span><span id="scene-time-label">A quiet moment under the stars</span></div>
+      <div class="seasonal-art" aria-hidden="true">
+        <img class="sleigh-art" src="./assets/images/santa-claus-reindeer-flying-through-starry-christmas-night.jpg" alt="" fetchpriority="high">
+      </div>
+      <button class="snowman-character" id="snowman-note" type="button" aria-label="Play with the snowman" title="A little winter surprise">
+        <img src="./assets/images/beautiful-snowman-winter-landscape.jpg" alt="">
+        <span class="snowman-spark" aria-hidden="true">✦</span>
+      </button>
+      <div class="home-footer"><span>MADE JUST FOR YOU</span><span class="footer-rule"></span><span id="scene-time-label">A little winter magic</span></div>
+      <div class="countdown-chip"><span id="countdown-caption">Until the next little moment</span><strong id="countdown-timer">--</strong></div>
     </section>
 
-    <section class="panel" id="panel-story" aria-label="Memory chapters">
-      <div class="content-card story-card">
-        <div class="panel-heading"><div><span class="eyebrow-small">THE TWO OF US</span><h2>Little chapters</h2></div><span class="chapter-counter" id="chapter-counter">01 / 06</span></div>
+    <section class="view view-story" id="panel-story" aria-label="Memory chapters" aria-hidden="true" inert>
+      <div class="view-shell story-shell">
+        <div class="view-topline"><button class="back-link" data-view="landing" type="button"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Home</button><span class="view-overline">THE TWO OF US</span></div>
         <div class="story-layout" id="story-layout" aria-live="polite">
           <div class="story-image-wrap" id="chapter-media"></div>
-          <div class="story-copy"><span class="chapter-label" id="chapter-label"></span><h3 id="chapter-title"></h3><p id="chapter-text"></p></div>
+          <div class="story-copy"><div class="chapter-label" id="chapter-label"></div><h2 id="chapter-title"></h2><p id="chapter-text"></p><div class="story-progress" id="story-progress"></div></div>
         </div>
-        <div class="panel-actions"><button class="text-action" id="prev-chapter" type="button">← Previous</button><button class="primary-action small" id="next-chapter" type="button">Next chapter <span>→</span></button></div>
+        <div class="view-actions"><button class="text-action" id="prev-chapter" type="button">Previous</button><button class="primary-action compact" id="next-chapter" type="button">Next chapter <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
       </div>
     </section>
 
-    <section class="panel" id="panel-letter" aria-label="Christmas letter">
-      <article class="content-card letter-card">
-        <div class="panel-heading"><div><span class="eyebrow-small">A NOTE FROM ME TO YOU</span><h2>Just for you</h2></div><span class="letter-mark">♡</span></div>
-        <div class="letter-body">
-          <h3 class="letter-greeting">My beautiful girl😘,</h3>
-          <p>As this year comes to a close, I want you to know how grateful I am to have you in my life. You are such a beautiful woman, but what makes you even more special to me is <em>the person you are</em>. I admire your grace, your outgoing spirit and the genuinely pleasant way you carry yourself. There is a warmth about you that makes your presence something I value deeply.</p>
-          <p>I am thankful for the connection we are building and for the opportunity to know you more, appreciate you more and share life with you. I do not take your presence for granted. I hope you always see the beauty in yourself that I see in you, both in the way you look and, even more, in <em>the person you are becoming</em>.</p>
-          <p>As you step into 2027, I pray that God blesses you with good health, peace of mind, happiness, growth, fulfilment and beautiful opportunities. May He protect you wherever you go, guide your decisions, strengthen you through every challenge and place the right people and possibilities along your path. May this new year bring you reasons to smile, dreams worth pursuing and the grace to enjoy every good thing that comes your way.</p>
-          <p>I hope we keep growing together, learning each other, creating meaningful memories and building something that is <em>sincere, steady and lasting</em>. I look forward to seeing where life takes us, and I hope that, with time and God's guidance, the future we build together may be one worth being proud of. I want to keep choosing you, appreciating you and showing you through the little things that you matter to me.</p>
-          <div class="signature"><p><em>Merry Christmas, my Shawty🥵</em>, and may your New Year be every bit as beautiful as you deserve.</p><span>With love, Bear🐻.</span></div>
-        </div>
-      </article>
-    </section>
-
-    <section class="panel" id="panel-moodboard" aria-label="Our memories">
-      <div class="content-card memories-card">
-        <div class="panel-heading"><div><span class="eyebrow-small">KEPT CLOSE</span><h2>Our year, in moments</h2></div><span class="letter-mark">✧</span></div>
+    <section class="view view-memories" id="panel-moodboard" aria-label="Our memories" aria-hidden="true" inert>
+      <div class="view-shell memories-shell">
+        <div class="view-topline"><button class="back-link" data-view="landing" type="button"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Home</button><span class="view-overline">KEPT CLOSE</span></div>
+        <div class="section-intro"><p class="eyebrow-small">A FEW FAVOURITE FRAMES</p><h2>Our year, in moments.</h2><p>Little pieces of time I wanted to keep.</p></div>
         <div class="mood-grid" id="mood-grid"></div>
       </div>
     </section>
 
-    <section class="panel" id="panel-calendar" aria-label="Dates and times">
-      <div class="content-card calendar-card">
-        <div class="panel-heading"><div><span class="eyebrow-small">LITTLE THINGS TO LOOK FORWARD TO</span><h2>Our moments</h2></div><span class="letter-mark">◷</span></div>
+    <section class="view view-letter" id="panel-letter" aria-label="Personal letter" aria-hidden="true" inert>
+      <article class="letter-sheet">
+        <div class="view-topline"><button class="back-link" data-view="landing" type="button"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Home</button><span class="view-overline">A NOTE FROM ME TO YOU</span></div>
+        <div class="letter-body">
+          <p class="letter-kicker">JUST FOR YOU</p>
+          <h2 class="letter-greeting">My beautiful girl😘,</h2>
+          <p>As this year comes to a close, I want you to know how grateful I am to have you in my life. You are such a beautiful woman, but what makes you even more special to me is <em>the person you are</em>. I admire your grace, your outgoing spirit and the genuinely pleasant way you carry yourself. There is a warmth about you that makes your presence something I value deeply.</p>
+          <p>I am thankful for the connection we are building and for the opportunity to know you more, appreciate you more and share life with you. I do not take your presence for granted. I hope you always see the beauty in yourself that I see in you, both in the way you look and, even more, in <em>the person you are becoming</em>.</p>
+          <p>As you step into 2027, I pray that God blesses you with good health, peace of mind, happiness, growth, fulfilment and beautiful opportunities. May He protect you wherever you go, guide your decisions, strengthen you through every challenge and place the right people and possibilities along your path. May this new year bring you reasons to smile, dreams worth pursuing and the grace to enjoy every good thing that comes your way.</p>
+          <p>I hope we keep growing together, learning each other, creating meaningful memories and building something that is <em>sincere, steady and lasting</em>. I look forward to seeing where life takes us, and I hope that, with time and God's guidance, the future we build together may be one worth being proud of. I want to keep choosing you, appreciating you and showing you through the little things that you matter to me.</p>
+          <div class="signature"><p><em>Merry Christmas, my Shawty🥵</em>, and may your New Year be every bit as beautiful as you deserve.</p><span>With love, Stine.</span></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="view view-calendar" id="panel-calendar" aria-label="Dates and moments" aria-hidden="true" inert>
+      <div class="view-shell calendar-shell">
+        <div class="view-topline"><button class="back-link" data-view="landing" type="button"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Home</button><span class="view-overline">LITTLE THINGS TO LOOK FORWARD TO</span></div>
+        <div class="section-intro"><p class="eyebrow-small">THE SEASONS WE SHARE</p><h2>Dates &amp; moments.</h2><p>A few days worth making room for.</p></div>
         <div class="schedule-list" id="schedule-list"></div>
       </div>
     </section>
 
-    <section class="panel" id="panel-studio-auth" aria-label="Studio sign in">
-      <div class="content-card form-card"><div class="panel-heading"><div><span class="eyebrow-small">PRIVATE SPACE</span><h2>Memory Studio</h2></div></div><p class="form-intro">A quiet place to keep adding to the story.</p>
-        <form id="auth-form"><label>Email<input id="auth-email" type="email" required placeholder="you@example.com"></label><label>Password<input id="auth-pass" type="password" required placeholder="Your password"></label><button class="primary-action small" type="submit">Unlock studio <span>→</span></button><div id="auth-msg" class="status-msg"></div></form>
+    <section class="view view-studio" id="panel-studio-auth" aria-label="Studio sign in" aria-hidden="true" inert>
+      <div class="view-shell form-shell"><div class="view-topline"><button class="back-link" data-view="landing" type="button">Home</button><span class="view-overline">PRIVATE SPACE</span></div><div class="section-intro"><p class="eyebrow-small">A PLACE TO KEEP ADDING TO THE STORY</p><h2>Memory Studio.</h2><p>A quiet place to keep adding to the story.</p></div>
+        <form id="auth-form"><label>Email<input id="auth-email" type="email" required placeholder="you@example.com"></label><label>Password<input id="auth-pass" type="password" required placeholder="Your password"></label><button class="primary-action compact" type="submit">Unlock studio <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><div id="auth-msg" class="status-msg"></div></form>
       </div>
     </section>
 
-    <section class="panel" id="panel-studio" aria-label="Memory Studio">
-      <div class="content-card form-card"><div class="panel-heading"><div><span class="eyebrow-small">PRIVATE SPACE</span><h2>Add a memory</h2></div><button class="text-action" id="lock-studio" type="button">Lock</button></div>
-        <form id="studio-form"><label>Title<input id="mem-title" type="text" required placeholder="A moment worth keeping"></label><label>Little detail<input id="mem-tag" type="text" placeholder="Golden hour"></label><label>A note<textarea id="mem-text" rows="3" required placeholder="Write a note for Hasini"></textarea></label><label>Photos<input id="mem-files" type="file" accept="image/*" multiple></label><button class="primary-action small" type="submit">Save memory <span>→</span></button><div id="studio-msg" class="status-msg"></div></form>
+    <section class="view view-studio" id="panel-studio" aria-label="Memory Studio" aria-hidden="true" inert>
+      <div class="view-shell form-shell"><div class="view-topline"><button class="back-link" data-view="landing" type="button">Home</button><button class="text-action" id="lock-studio" type="button">Lock studio</button></div><div class="section-intro"><p class="eyebrow-small">PRIVATE SPACE</p><h2>Add a memory.</h2></div>
+        <form id="studio-form"><label>Title<input id="mem-title" type="text" required placeholder="A moment worth keeping"></label><label>Little detail<input id="mem-tag" type="text" placeholder="Golden hour"></label><label>A note<textarea id="mem-text" rows="3" required placeholder="Write a note for Hasini"></textarea></label><label>Photos<input id="mem-files" type="file" accept="image/*" multiple></label><button class="primary-action compact" type="submit">Save memory <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><div id="studio-msg" class="status-msg"></div></form>
       </div>
     </section>
   </main>
 
   <nav class="bottom-nav" aria-label="Main navigation">
-    <button class="nav-item active" data-view="landing" type="button"><span class="nav-icon">⌂</span><span>Home</span></button>
-    <button class="nav-item" data-view="story" type="button"><span class="nav-icon">✧</span><span>Chapters</span></button>
-    <button class="nav-item" data-view="letter" type="button"><span class="nav-icon">♡</span><span>Letter</span></button>
-    <button class="nav-item" data-view="moodboard" type="button"><span class="nav-icon">▧</span><span>Memories</span></button>
+    <button class="nav-item active" data-view="landing" type="button"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg><span>Home</span></button>
+    <button class="nav-item" data-view="story" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M7 8h10M7 12h7M7 16h4"/></svg><span>Chapters</span></button>
+    <button class="nav-item" data-view="letter" type="button"><svg viewBox="0 0 24 24"><path d="M3 6.5 12 13l9-6.5M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/></svg><span>Letter</span></button>
+    <button class="nav-item" data-view="moodboard" type="button"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>Memories</span></button>
   </nav>
+
+  <div class="memory-viewer" id="memory-viewer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="viewer-title">
+    <button class="viewer-backdrop" id="viewer-backdrop" type="button" aria-label="Close memory"></button>
+    <div class="viewer-panel">
+      <div class="viewer-top"><span id="viewer-index">MEMORY 01</span><button id="viewer-close" type="button" aria-label="Close memory"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <div class="viewer-image-wrap"><img id="viewer-image" alt=""></div>
+      <div class="viewer-caption"><p id="viewer-tag"></p><h2 id="viewer-title"></h2><p id="viewer-text"></p></div>
+      <div class="viewer-actions"><button class="text-action" id="viewer-prev" type="button">Previous</button><button class="primary-action compact" id="viewer-chapter" type="button">Explore this chapter <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button><button class="text-action" id="viewer-next" type="button">Next</button></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./data/schedule.js"></script>
