@@ -484,6 +484,30 @@
     drawer.querySelector("button,select").focus();
   }
   let bookStage = "cover";
+  function animatePageTurn(element, className = "is-turning") {
+    if (!element || reduceMotion.matches) return;
+    element.classList.remove(className);
+    void element.offsetWidth;
+    element.classList.add(className);
+    window.setTimeout(() => element.classList.remove(className), 760);
+  }
+  function renderPrefaceContents() {
+    const list = $("preface-contents");
+    if (!list) return;
+    list.replaceChildren();
+    chapters.forEach((chapter, index) => {
+      const item = document.createElement("li");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = String(index + 1).padStart(2, "0") + "  " + (chapter.title || "A moment worth keeping");
+      button.addEventListener("click", () => {
+        chapterIdx = index;
+        setBookStage("chapters");
+      });
+      item.appendChild(button);
+      list.appendChild(item);
+    });
+  }
   function setBookStage(stage) {
     bookStage = stage;
     const cover = $("book-cover-stage");
@@ -496,7 +520,15 @@
     const bookCover = $("book-cover");
     if (preface) preface.hidden = stage !== "preface";
     if (bookCover) bookCover.hidden = stage !== "cover";
-    if (stage === "chapters") renderChapter();
+    if (stage === "preface") {
+      renderPrefaceContents();
+      animatePageTurn(cover);
+    }
+    if (stage === "chapters") {
+      renderChapter();
+      animatePageTurn(layout, "page-arrive");
+    }
+    if (stage === "cover") animatePageTurn(cover);
   }
   function showView(name) {
     let target = name;
@@ -551,6 +583,8 @@
 
   $("unwrap-btn").addEventListener("click", () => { chapterIdx = 0; bookStage = "cover"; showView("story"); });
   $("book-open-btn").addEventListener("click", () => setBookStage("preface"));
+  $("preface-back-btn").addEventListener("click", () => setBookStage("cover"));
+  $("chapter-contents-btn").addEventListener("click", () => setBookStage("preface"));
   $("begin-chapters-btn").addEventListener("click", () => setBookStage("chapters"));
   $("add-memory-btn").addEventListener("click", () => $("quick-memory-files").click());
   $("quick-memory-files").addEventListener("change", event => {
@@ -668,6 +702,14 @@
     else $("studio-msg").textContent = "The photos were not saved. Please try again.";
   });
 
+  restoreStoredPhotos();
+  const sleighImage = document.querySelector(".sleigh-art");
+  if (sleighImage) sleighImage.addEventListener("error", () => {
+    const fallback = sleighImage.dataset.fallback;
+    if (fallback && sleighImage.src !== new URL(fallback, location.href).href) {
+      sleighImage.src = fallback;
+    }
+  });
   restoreStoredPhotos();
   tickClock();
   setInterval(tickClock, 30000);
