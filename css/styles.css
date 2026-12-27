@@ -29,7 +29,7 @@ svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-wi
 .utility-button{width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:0;background:transparent;color:#fff;cursor:pointer}
 .utility-button svg{width:21px;height:21px}
 .menu-trigger svg{width:24px;height:24px}
-.app-stage{position:relative;width:100%;height:100dvh;padding-top:var(--header-h)}
+.app-stage{position:relative;width:100%;height:calc(100dvh - var(--header-h));padding-top:var(--header-h)}
 .view{display:none;position:absolute;inset:var(--header-h) 0 0;width:100%;height:calc(100dvh - var(--header-h));min-height:0}
 .view.active{display:block;animation:view-enter .32s ease both}
 @keyframes view-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
@@ -305,7 +305,7 @@ body[data-theme="dark"] .add-memory-action{background:#123927;color:#d8ffe3;bord
 .time-chip,.home-edition{color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.55)}
 .time-chip{font-size:11px;font-weight:700}
 .home-edition{font-size:9px;font-weight:800;letter-spacing:.15em;text-align:right}
-.hero-copy{position:absolute;z-index:10;top:auto;left:50%;bottom:clamp(58px,8vh,92px);width:min(92%,760px);transform:translateX(-50%);text-align:center;padding:14px 18px 12px;background:linear-gradient(180deg,rgba(5,31,22,.04),rgba(5,31,22,.56));backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.16);border-radius:3px}
+.hero-copy{position:absolute;z-index:10;top:auto;left:50%;bottom:clamp(18px,3vh,28px);width:min(92%,760px);transform:translateX(-50%);text-align:center;padding:14px 18px 12px;background:linear-gradient(180deg,rgba(5,31,22,.04),rgba(5,31,22,.56));backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.16);border-radius:3px}
 .hero-copy h1{margin:5px 0 2px;color:#fff;font-family:var(--display);font-size:clamp(30px,5vw,54px);font-weight:800;letter-spacing:-.055em;line-height:1.02;text-shadow:0 3px 18px rgba(0,0,0,.4)}
 .eyebrow{color:#fff2b6;text-shadow:0 2px 8px rgba(0,0,0,.55);font-size:9px;letter-spacing:.2em}
 .hero-sub{margin:6px 0 4px;color:#ffe7a0;font-size:9px;font-weight:800;letter-spacing:.17em}
@@ -317,8 +317,8 @@ body[data-theme="dark"] .add-memory-action{background:#123927;color:#d8ffe3;bord
 .sleigh-art{display:block;width:100%;height:100%;object-fit:contain;object-position:center;mix-blend-mode:normal;filter:drop-shadow(0 10px 18px rgba(0,23,19,.2));animation:sleigh-bob 3.8s ease-in-out infinite;will-change:transform}
 @keyframes sleigh-crossing{0%{transform:translate3d(-110vw,0,0)}100%{transform:translate3d(115vw,0,0)}}
 @keyframes sleigh-bob{0%,100%{transform:translateY(0) rotate(-.4deg)}50%{transform:translateY(-9px) rotate(.4deg)}}
-.village-scene{position:absolute;z-index:2;left:0;right:0;bottom:0;height:38%;overflow:hidden;pointer-events:none}
-.village-scene img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 58%;filter:saturate(1.08) contrast(1.04)}
+.village-scene{position:absolute;z-index:2;left:0;right:0;bottom:0;height:60%;overflow:hidden;pointer-events:none}
+.village-scene img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 52%;filter:saturate(1.08) contrast(1.04)}
 .snowman-character{position:absolute;z-index:6;left:31%;bottom:3%;width:30%;height:34%;padding:0;border:0;background:transparent;opacity:.01;cursor:pointer;pointer-events:auto;animation:none}
 .snowman-character:focus-visible{opacity:.18;outline:2px solid #ffe08a;outline-offset:2px}
 .snowman-character.is-playing{animation:scene-snowman-dance .65s ease-in-out 4}
@@ -415,14 +415,14 @@ body[data-theme="dark"] .viewer-caption p{color:#d6e6da}
   .seasonal-art{inset:12% 0 27%}
   .sleigh-flight{top:3%;width:94vw;height:60%}
   .sleigh-flight--second{top:18%;width:78vw;height:50%;animation-delay:-12.5s}
-  .village-scene{height:38%}
+  .village-scene{height:60%}
   .snowman-character{left:29%;bottom:3%;width:34%;height:35%}
-  .hero-copy{bottom:clamp(60px,8vh,82px);width:calc(100% - 24px);padding:10px 12px 9px}
+  .hero-copy{bottom:clamp(16px,2.5vh,24px);width:calc(100% - 24px);padding:9px 12px 8px}
   .hero-copy h1{font-size:clamp(29px,8.5vw,40px);line-height:1.02}
   .hero-sub{font-size:8px;letter-spacing:.13em}
   .hero-note{font-size:12px;line-height:1.38;margin:4px auto 7px;max-width:36ch}
   .hero-copy .primary-action{min-height:40px;font-size:12px}
-  .home-footer{left:12px;right:12px;bottom:8px;font-size:7px}
+  .home-footer{display:none}
   .countdown-chip{right:12px;bottom:auto;top:62px;max-width:150px;padding:6px 8px}
   .countdown-chip span{font-size:8px}.countdown-chip strong{font-size:10px}
   .story-shell .view-topline{top:8px;left:10px;right:10px}
