@@ -22,6 +22,11 @@ Do not merge or announce a release until the relevant checks are complete.
 - [ ] Story cover, animated preface, live contents, chapters and Contents/back controls work.
 - [ ] Memory viewer's Explore this chapter action opens the matching chapter.
 - [ ] Memory viewer opens, navigates and closes.
+- [ ] User-added memories remain separate from the six authored chapters.
+- [ ] Month/year album folders expand and collapse; recent highlights open the correct photo.
+- [ ] Viewer autoplay starts, pauses and stops cleanly when the viewer closes.
+- [ ] Dates & Moments only enables previews for arrived events; future events show a countdown teaser.
+- [ ] New Year, Valentine's Day and birthday palettes are visually distinct from Christmas.
 - [ ] Add-memory flow accepts photos without a text form and gives truthful success/failure feedback.
 - [ ] Uploaded photo Blob URLs render immediately and IndexedDB photos restore after a reload.
 - [ ] Photo date uses EXIF when available and falls back to file modification date.
