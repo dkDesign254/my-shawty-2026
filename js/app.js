@@ -367,7 +367,7 @@
             const token = await window.MyShawtyAuth.getToken();
             const uploadBlob = processed.blob;
             const uploadType = uploadBlob.type || "image/webp";
-            const uploadName = file.name.replace(/\\.[^.]+$/, "") + ".webp";
+            const uploadName = file.name.replace(/\.[^.]+$/, "") + ".webp";
             const presignResponse = await fetch(MEMORY_API + "/uploads/presign", {
               method: "POST",
               headers: { "content-type": "application/json", Authorization: "Bearer " + token },
