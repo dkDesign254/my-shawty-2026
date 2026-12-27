@@ -30,9 +30,29 @@ try {
     const v = document.querySelector(".village-image");
     return a && a.complete && a.naturalWidth > 0 && v && v.complete && v.naturalWidth > 0;
   }, { timeout: 15000 });
-  const landingOverflow = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
-  assert.ok(landingOverflow <= 2, "Mobile landing should fit the viewport without vertical scrolling; overflow=" + landingOverflow);
-  await page.screenshot({ path: out + "/mobile-landing.png", fullPage: true });
+  const landingMetrics = await page.evaluate(() => {
+    const rect = selector => {
+      const element = document.querySelector(selector);
+      if (!element) return null;
+      const r = element.getBoundingClientRect();
+      return { top:r.top, bottom:r.bottom, height:r.height, display:getComputedStyle(element).display };
+    };
+    return {
+      innerHeight: window.innerHeight,
+      documentHeight: document.documentElement.scrollHeight,
+      appStage: rect(".app-stage"),
+      landing: rect("#panel-landing"),
+      heroCopy: rect(".hero-copy"),
+      callToAction: rect("#unwrap-btn"),
+      bottomNav: rect(".bottom-nav")
+    };
+  });
+  console.log("MOBILE LANDING LAYOUT " + JSON.stringify(landingMetrics));
+  assert.ok(landingMetrics.documentHeight <= landingMetrics.innerHeight + 2, "Mobile landing should fit the viewport without vertical scrolling: " + JSON.stringify(landingMetrics));
+  assert.ok(landingMetrics.landing && landingMetrics.landing.bottom >= landingMetrics.innerHeight - 2, "Landing panel must reach the viewport bottom: " + JSON.stringify(landingMetrics));
+  assert.ok(landingMetrics.callToAction && landingMetrics.callToAction.bottom <= landingMetrics.innerHeight - 8, "Landing call-to-action must remain fully visible: " + JSON.stringify(landingMetrics));
+  assert.equal(landingMetrics.bottomNav.display, "none", "Bottom navigation must be hidden on the landing view.");
+  await page.screenshot({ path: out + "/mobile-landing.png", fullPage: false });
 
   await page.locator("#menu-btn").click();
   await page.waitForTimeout(250);
