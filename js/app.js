@@ -202,27 +202,75 @@
     return fallback;
   }
 
-  function savePhotoFiles(files) {
+  const MEMORY_DB = "hasini-memory-v1";
+  function openMemoryDB() {
+    return new Promise((resolve, reject) => {
+      if (!("indexedDB" in window)) return reject(new Error("This browser does not support local photo storage."));
+      const request = indexedDB.open(MEMORY_DB, 1);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains("photos")) db.createObjectStore("photos", { keyPath: "id" });
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error("Could not open photo storage."));
+    });
+  }
+  async function storePhotoRecords(records) {
+    const db = await openMemoryDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("photos", "readwrite");
+      const store = tx.objectStore("photos");
+      records.forEach(record => store.put(record));
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => { db.close(); reject(tx.error || new Error("Could not save the photos.")); };
+      tx.onabort = () => { db.close(); reject(tx.error || new Error("Photo saving was interrupted.")); };
+    });
+  }
+  async function readStoredPhotos() {
+    const db = await openMemoryDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("photos", "readonly");
+      const request = tx.objectStore("photos").getAll();
+      request.onsuccess = () => {
+        db.close();
+        resolve((request.result || []).sort((x,y) => x.createdAt-y.createdAt).map(item => ({
+          ...item.memory,
+          file: URL.createObjectURL(item.blob)
+        })));
+      };
+      request.onerror = () => { db.close(); reject(request.error || new Error("Could not read saved photos.")); };
+    });
+  }
+  async function savePhotoFiles(files) {
     if (!files.length) return;
-    const base = { id: "memory-" + Date.now(), label: "A new chapter", tag: "", title: "", text: "", file: "" };
-    Promise.all(files.map((file, index) => new Promise(resolve => {
-      const reader = new FileReader();
-      reader.onload = async () => {
+    const button = $("add-memory-btn");
+    if (button) { button.disabled = true; button.textContent = "Adding your photos…"; }
+    try {
+      const records = await Promise.all(files.map(async (file, index) => {
+        if (!file.type.startsWith("image/")) throw new Error(file.name + " is not an image.");
         const taken = await photoCaptureDate(file);
         const dateLabel = new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:timezone}).format(taken);
         const month = new Intl.DateTimeFormat("en-GB",{month:"long",timeZone:timezone}).format(taken);
         const captions = ["A moment worth keeping","A little piece of our story","One for the memory book","A day to hold onto","The little things"];
-        resolve({ ...base, id: base.id + "-" + index, title: captions[(chapters.length + index) % captions.length], tag: dateLabel, date: dateLabel, text: "A moment from " + month + " " + taken.getFullYear() + ".", file: reader.result });
-      };
-      reader.readAsDataURL(file);
-    }))).then(items => {
-      let prior = [];
-      try { prior = JSON.parse(localStorage.getItem(EXTRA_MEM_KEY) || "[]"); } catch {}
-      localStorage.setItem(EXTRA_MEM_KEY, JSON.stringify(prior.concat(items)));
-      chapters = chapters.concat(items);
+        const id = "memory-" + Date.now() + "-" + index + "-" + Math.random().toString(36).slice(2,7);
+        const memory = {
+          id, label:"Memory", tag:dateLabel, title:captions[(chapters.length + index) % captions.length],
+          text:"A moment from " + month + " " + taken.getFullYear() + ".",
+          date:dateLabel, createdAt:Date.now(), file:""
+        };
+        return { id, memory, blob:file, createdAt:Date.now() };
+      }));
+      await storePhotoRecords(records);
+      const visible = records.map(record => ({...record.memory,file:URL.createObjectURL(record.blob)}));
+      chapters = chapters.concat(visible);
       if (activeView === "moodboard") renderMoodboard();
-      showToast(items.length + (items.length === 1 ? " memory added." : " memories added."));
-    }).catch(() => showToast("Those photos could not be added. Please try again."));
+      showToast(visible.length + (visible.length === 1 ? " memory added." : " memories added."));
+    } catch (error) {
+      console.error("Memory upload failed:", error);
+      showToast(error && error.message ? error.message : "Photos could not be saved. Check available storage and try again.");
+    } finally {
+      if (button) { button.disabled = false; button.textContent = "＋ Add memories"; }
+    }
   }
 
   function renderMoodboard() {
@@ -329,11 +377,16 @@
     drawerReturnFocus = document.activeElement;
     const drawer = $("drawer");
     drawer.classList.add("open");
-    drawer.style.transform = "translateX(0)";
+    drawer.removeAttribute("inert");
+    drawer.style.transform = "translate3d(0,0,0)";
     drawer.style.visibility = "visible";
-    $("drawer-backdrop").classList.add("open");
-    $("drawer-backdrop").style.visibility = "visible";
-    $("drawer-backdrop").style.opacity = "1";
+    drawer.style.pointerEvents = "auto";
+    const backdrop = $("drawer-backdrop");
+    backdrop.classList.add("open");
+    backdrop.style.visibility = "visible";
+    backdrop.style.opacity = "1";
+    backdrop.style.pointerEvents = "auto";
+    document.body.classList.add("drawer-open");
     drawer.setAttribute("aria-hidden", "false");
     $("menu-btn").setAttribute("aria-expanded", "true");
     drawer.querySelector("button,select").focus();
