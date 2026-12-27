@@ -1,0 +1,102 @@
+import { chromium } from "playwright";
+import fs from "node:fs";
+import assert from "node:assert/strict";
+
+const base = "http://127.0.0.1:4173/";
+const out = "test-results";
+fs.mkdirSync(out, { recursive: true });
+const browser = await chromium.launch({ headless: true });
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+const page = await context.newPage();
+const errors = [];
+page.on("pageerror", error => errors.push(error.message));
+
+async function visible(selector) {
+  await page.locator(selector).waitFor({ state: "visible", timeout: 10000 });
+}
+async function openDrawerTo(view) {
+  await page.locator("#menu-btn").click();
+  await page.locator("#drawer.open").waitFor({ state: "visible" });
+  await page.locator('.drawer-link[data-view="' + view + '"]').click();
+  await page.locator("#panel-" + view + ".active").waitFor({ state: "visible" });
+}
+try {
+  await page.goto(base, { waitUntil: "domcontentloaded" });
+  await visible("#panel-landing.active");
+  await page.waitForFunction(() => {
+    const a = document.querySelector(".sleigh-art");
+    const v = document.querySelector(".village-image");
+    return a && a.complete && a.naturalWidth > 0 && v && v.complete && v.naturalWidth > 0;
+  }, { timeout: 15000 });
+  const landingOverflow = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+  assert.ok(landingOverflow <= 2, "Mobile landing should fit the viewport without vertical scrolling; overflow=" + landingOverflow);
+  await page.screenshot({ path: out + "/mobile-landing.png", fullPage: true });
+
+  await page.locator("#menu-btn").click();
+  await page.locator("#drawer.open").waitFor({ state: "visible" });
+  assert.equal(await page.locator("#drawer").getAttribute("aria-hidden"), "false");
+  await page.locator('.drawer-link[data-view="story"]').click();
+  await visible("#panel-story.active");
+  await visible("#book-cover");
+  await page.locator("#book-open-btn").click();
+  await visible("#book-preface");
+  assert.ok(await page.locator("#preface-contents button").count() >= 6, "Preface should list every chapter");
+  await page.screenshot({ path: out + "/mobile-book-preface.png", fullPage: true });
+  await page.locator("#preface-contents button").first().click();
+  await visible("#story-layout");
+  assert.match(await page.locator("#chapter-title").textContent(), /Brighter than the afternoon sun/);
+  await page.screenshot({ path: out + "/mobile-story-chapter.png", fullPage: true });
+  await page.locator("#chapter-contents-btn").click();
+  await visible("#book-preface");
+  await page.locator("#begin-chapters-btn").click();
+  await visible("#story-layout");
+
+  await openDrawerTo("letter");
+  assert.ok(await page.locator(".signature").textContent().then(t => t.includes("With love, Bear 🐻")), "Letter sign-off should be present");
+  await page.screenshot({ path: out + "/mobile-letter.png", fullPage: true });
+
+  await openDrawerTo("moodboard");
+  const before = await page.locator(".mood-tile").count();
+  assert.ok(before >= 6, "Base memories should render");
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/j7sAAAAASUVORK5CYII=", "base64");
+  await page.locator("#quick-memory-files").setInputFiles({ name: "IMG-20261227-WA0001.png", mimeType: "image/png", buffer: png });
+  await page.waitForFunction(count => document.querySelectorAll(".mood-tile").length > count, before, { timeout: 15000 });
+  const lastImage = page.locator(".mood-tile img").last();
+  await lastImage.waitFor({ state: "attached" });
+  await page.waitForFunction(() => {
+    const img = document.querySelector(".mood-tile:last-child img");
+    return img && img.complete && img.naturalWidth > 0 && img.src.startsWith("blob:");
+  });
+  await page.screenshot({ path: out + "/mobile-memories.png", fullPage: true });
+  await page.locator(".mood-tile").last().click();
+  await visible("#memory-viewer.open");
+  assert.ok((await page.locator("#viewer-image").getAttribute("src")).startsWith("blob:"));
+  const selectedTitle = await page.locator("#viewer-title").textContent();
+  await page.locator("#viewer-chapter").click();
+  await visible("#panel-story.active");
+  await visible("#story-layout");
+  assert.equal(await page.locator("#chapter-title").textContent(), selectedTitle, "Explore this chapter should open the same memory");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await openDrawerTo("moodboard");
+  await page.waitForFunction(count => document.querySelectorAll(".mood-tile").length > count, before, { timeout: 15000 });
+  assert.ok(await page.locator(".mood-tile").count() > before, "IndexedDB memory should survive reload");
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(base, { waitUntil: "domcontentloaded" });
+  await visible("#panel-landing.active");
+  await page.waitForFunction(() => {
+    const a = document.querySelector(".sleigh-art");
+    const v = document.querySelector(".village-image");
+    return a && a.complete && a.naturalWidth > 0 && v && v.complete && v.naturalWidth > 0;
+  });
+  await page.locator("#menu-btn").click();
+  await page.locator("#drawer.open").waitFor({ state: "visible" });
+  await page.locator('.drawer-link[data-view="calendar"]').click();
+  await visible("#panel-calendar.active");
+  await page.screenshot({ path: out + "/desktop-calendar.png", fullPage: true });
+
+  assert.deepEqual(errors, [], "Browser runtime should not throw uncaught errors");
+  console.log("BROWSER SMOKE TESTS PASSED: mobile landing, drawer navigation, storybook, letter, upload, IndexedDB restore, memory-to-chapter routing and desktop navigation.");
+} finally {
+  await browser.close();
+}
