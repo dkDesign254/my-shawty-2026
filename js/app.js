@@ -146,7 +146,7 @@
       : 'Next chapter <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
   }
   async function photoCaptureDate(file) {
-    const filenameDate = file.name.match(/(?:IMG[-_])?(20\d{2})(\\d{2})(\\d{2})/i);
+    const filenameDate = file.name.match(/(?:IMG[-_])?(20\d{2})(\d{2})(\d{2})/i);
     const fallback = filenameDate
       ? new Date(Number(filenameDate[1]), Number(filenameDate[2]) - 1, Number(filenameDate[3]))
       : new Date(file.lastModified || Date.now());
