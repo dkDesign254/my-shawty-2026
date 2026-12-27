@@ -399,3 +399,14 @@ body.drawer-open{overflow:hidden}
 .memory-tile-caption small{font-size:10px;line-height:1.2;color:#fff4d5}
 .mood-tile::after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(180deg,transparent,rgba(0,0,0,.7))}
 .add-memory-action:disabled{opacity:.65;cursor:wait}
+
+/* Navigation interaction hardening: a single, predictable stacking and hit-test order. */
+.site-header,.topbar,.header-inner{position:relative;z-index:42}
+.menu-trigger{position:relative;z-index:44;pointer-events:auto!important;touch-action:manipulation}
+.drawer-backdrop{z-index:60!important;pointer-events:none}
+.drawer-backdrop.open{pointer-events:auto}
+.drawer{z-index:61!important;pointer-events:none;visibility:hidden;transform:translate3d(105%,0,0)}
+.drawer.open{pointer-events:auto;visibility:visible;transform:translate3d(0,0,0)}
+.drawer *{pointer-events:auto}
+.drawer-link,.drawer-close,.drawer select{position:relative;z-index:1;pointer-events:auto!important;touch-action:manipulation}
+.bottom-nav{z-index:40}
