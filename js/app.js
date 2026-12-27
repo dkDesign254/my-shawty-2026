@@ -231,7 +231,11 @@
   function closeDrawer(restore = true) {
     const drawer = $("drawer");
     drawer.classList.remove("open");
+    drawer.style.transform = "translateX(102%)";
+    drawer.style.visibility = "hidden";
     $("drawer-backdrop").classList.remove("open");
+    $("drawer-backdrop").style.opacity = "0";
+    $("drawer-backdrop").style.visibility = "hidden";
     drawer.setAttribute("aria-hidden", "true");
     $("menu-btn").setAttribute("aria-expanded", "false");
     if (restore && drawerReturnFocus && drawerReturnFocus.isConnected) drawerReturnFocus.focus();
@@ -241,10 +245,29 @@
     drawerReturnFocus = document.activeElement;
     const drawer = $("drawer");
     drawer.classList.add("open");
+    drawer.style.transform = "translateX(0)";
+    drawer.style.visibility = "visible";
     $("drawer-backdrop").classList.add("open");
+    $("drawer-backdrop").style.visibility = "visible";
+    $("drawer-backdrop").style.opacity = "1";
     drawer.setAttribute("aria-hidden", "false");
     $("menu-btn").setAttribute("aria-expanded", "true");
     drawer.querySelector("button,select").focus();
+  }
+  let bookStage = "cover";
+  function setBookStage(stage) {
+    bookStage = stage;
+    const cover = $("book-cover-stage");
+    const layout = $("story-layout");
+    const actions = document.querySelector(".story-shell .view-actions");
+    if (cover) cover.hidden = stage === "chapters";
+    if (layout) layout.hidden = stage !== "chapters";
+    if (actions) actions.hidden = stage !== "chapters";
+    const preface = $("book-preface");
+    const bookCover = $("book-cover");
+    if (preface) preface.hidden = stage !== "preface";
+    if (bookCover) bookCover.hidden = stage !== "cover";
+    if (stage === "chapters") renderChapter();
   }
   function showView(name) {
     let target = name;
@@ -263,7 +286,7 @@
     activeView = target;
     document.body.dataset.view = target;
     document.querySelectorAll(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.view === target || (target.startsWith("studio") && button.dataset.view === "moodboard")));
-    if (target === "story") renderChapter();
+    if (target === "story") setBookStage(bookStage);
     if (target === "moodboard") renderMoodboard();
     if (target === "calendar") renderSchedule();
     if (target === "letter") $("panel-letter").querySelector(".letter-body").scrollTop = 0;
@@ -287,10 +310,18 @@
   }
 
   document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
-  $("unwrap-btn").addEventListener("click", () => { chapterIdx = 0; showView("story"); });
+  $("unwrap-btn").addEventListener("click", () => { chapterIdx = 0; bookStage = "cover"; showView("story"); });
+  $("book-open-btn").addEventListener("click", () => setBookStage("preface"));
+  $("begin-chapters-btn").addEventListener("click", () => setBookStage("chapters"));
+  $("add-memory-btn").addEventListener("click", () => showView("studio"));
   $("prev-chapter").addEventListener("click", () => moveChapter(-1));
   $("next-chapter").addEventListener("click", () => moveChapter(1));
-  $("menu-btn").addEventListener("click", openDrawer);
+  $("menu-btn").addEventListener("click", event => {
+    event.preventDefault();
+    event.stopPropagation();
+    if ($("drawer").classList.contains("open")) closeDrawer();
+    else openDrawer();
+  });
   $("close-drawer").addEventListener("click", () => closeDrawer());
   $("drawer-backdrop").addEventListener("click", () => closeDrawer());
   $("season-override").addEventListener("change", event => { seasonOverride = event.target.value; tickClock(); });
@@ -382,16 +413,21 @@
   $("lock-studio").addEventListener("click", () => { sessionStorage.removeItem(AUTH_FLAG); showView("landing"); });
   $("studio-form").addEventListener("submit", event => {
     event.preventDefault();
-    const title = $("mem-title").value.trim();
-    const tag = $("mem-tag").value.trim() || "A little moment";
-    const note = $("mem-text").value.trim();
     const files = [...$("mem-files").files];
-    const base = { id: "memory-" + Date.now(), label: "A new chapter", tag, title, text: note, file: "" };
-    const read = files.length ? Promise.all(files.map((file, index) => new Promise(resolve => {
+    if (!files.length) { $("studio-msg").textContent = "Choose at least one photo."; return; }
+    const base = { id: "memory-" + Date.now(), label: "A new chapter", tag: "", title: "", text: "", file: "" };
+    const read = Promise.all(files.map((file, index) => new Promise(resolve => {
       const reader = new FileReader();
-      reader.onload = () => resolve({ ...base, id: base.id + "-" + index, title: files.length > 1 ? title + " (" + (index + 1) + ")" : title, file: reader.result });
+      reader.onload = () => {
+        const taken = new Date(file.lastModified || Date.now());
+        const dateLabel = new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:timezone}).format(taken);
+        const month = new Intl.DateTimeFormat("en-GB",{month:"long",timeZone:timezone}).format(taken);
+        const captions = ["A moment worth keeping","A little piece of our story","One for the memory book","A day to hold onto","The little things"];
+        const generatedTitle = captions[(chapters.length + index) % captions.length];
+        resolve({ ...base, id: base.id + "-" + index, title: generatedTitle, tag: dateLabel, date: dateLabel, text: "A moment from " + month + " " + taken.getFullYear() + ".", file: reader.result });
+      };
       reader.readAsDataURL(file);
-    }))) : Promise.resolve([{ ...base, file: "IMG-20261225-WA0008.jpg" }]);
+    })));
     read.then(items => {
       let prior = [];
       try { prior = JSON.parse(localStorage.getItem(EXTRA_MEM_KEY) || "[]"); } catch {}
