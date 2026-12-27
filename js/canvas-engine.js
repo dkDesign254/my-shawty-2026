@@ -1,18 +1,175 @@
-(()=>{const canvas=document.getElementById("scene-canvas");if(!canvas)return;const ctx=canvas.getContext("2d");let w=0,h=0,t=0,season="christmas",phase="night",raf=0;const reduce=matchMedia("(prefers-reduced-motion: reduce)");const palettes={dawn:["#ef596b","#f18a55","#ffd27b"],day:["#087bbd","#36b6d2","#f6d58a"],golden:["#bd3453","#ef783f","#ffc35c"],night:["#173e79","#384d83","#8a527e"]};
-function resize(){const d=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);draw()}
-function ellipse(x,y,rx,ry,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill()}
-function tree(x,y,s){ctx.fillStyle="#075b37";ctx.beginPath();ctx.moveTo(x,y-s);ctx.lineTo(x-s*.52,y-s*.32);ctx.lineTo(x-s*.25,y-s*.32);ctx.lineTo(x-s*.72,y+s*.12);ctx.lineTo(x-s*.3,y+s*.1);ctx.lineTo(x-s*.9,y+s*.62);ctx.lineTo(x+s*.9,y+s*.62);ctx.lineTo(x+s*.3,y+s*.1);ctx.lineTo(x+s*.72,y+s*.12);ctx.lineTo(x+s*.25,y-s*.32);ctx.lineTo(x+s*.52,y-s*.32);ctx.closePath();ctx.fill();ctx.fillStyle="#ffffff";ctx.fillRect(x-s*.5,y-s*.33,s,2);ctx.fillRect(x-s*.67,y+s*.12,s*1.34,2);const bulbs=["#ff304b","#ffd43b","#fff","#16c978"];for(let row=0;row<3;row++){for(let j=0;j<row+2;j++){const bx=x-s*(.34-row*.13)+j*s*(.68-row*.26)/(row+1),by=y-s*.2+row*s*.28;ctx.globalAlpha=.72+.28*Math.sin(t*.09+row*2+j);ellipse(bx,by,2.1,2.1,bulbs[(row+j)%bulbs.length])}}ctx.globalAlpha=1}
-function house(x,base,s,lit){ctx.fillStyle=(Math.round(x/150)%2===0)?"#d71938":"#087744";ctx.fillRect(x-s*.45,base-s*.66,s*.9,s*.66);ctx.fillStyle=(Math.round(x/150)%2===0)?"#f02e43":"#0b9858";ctx.beginPath();ctx.moveTo(x-s*.58,base-s*.64);ctx.lineTo(x,base-s*1.08);ctx.lineTo(x+s*.58,base-s*.64);ctx.closePath();ctx.fill();ctx.fillStyle=lit?"rgba(243,197,119,.85)":"rgba(159,190,206,.5)";ctx.fillRect(x-s*.22,base-s*.48,s*.14,s*.18);ctx.fillRect(x+s*.08,base-s*.48,s*.14,s*.18);ctx.fillStyle="#70412c";ctx.fillRect(x-s*.08,base-s*.27,s*.17,s*.27)}
-function sleigh(x,y,scale){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.strokeStyle="rgba(255,239,205,.98)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-50,8);ctx.quadraticCurveTo(-25,22,8,13);ctx.quadraticCurveTo(23,11,30,1);ctx.stroke();ctx.fillStyle="#e51e3d";ctx.beginPath();ctx.moveTo(-38,-1);ctx.lineTo(12,-1);ctx.lineTo(20,9);ctx.lineTo(-27,9);ctx.closePath();ctx.fill();ctx.fillStyle="#e5c78a";ctx.fillRect(-14,-16,3,15);ctx.fillStyle="#d66b55";ctx.beginPath();ctx.arc(-12,-19,7,0,Math.PI*2);ctx.fill();ctx.fillStyle="#f1dfbf";ctx.beginPath();ctx.arc(-12,-27,5,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#d6c3a0";ctx.lineWidth=1.6;for(let i=0;i<2;i++){const rx=42+i*28,ry=-4-i*2;ctx.beginPath();ctx.moveTo(rx-8,ry+5);ctx.lineTo(rx+9,ry+5);ctx.lineTo(rx+15,ry-3);ctx.moveTo(rx+4,ry+4);ctx.lineTo(rx+3,ry-6);ctx.moveTo(rx+3,ry-6);ctx.lineTo(rx-2,ry-13);ctx.moveTo(rx+3,ry-6);ctx.lineTo(rx+10,ry-12);ctx.stroke();ellipse(rx,ry,7,4,"#9aa9a8");ctx.beginPath();ctx.moveTo(rx+2,ry-6);ctx.lineTo(rx-1,ry-14);ctx.stroke()}ctx.restore()}
-function snowman(x,y,s){ellipse(x,y,s*.38,s*.43,"rgba(4,12,20,.22)");ellipse(x,y-s*.24,s*.31,s*.31,"#ffffff");ellipse(x,y-s*.67,s*.22,s*.22,"#ffffff");ctx.fillStyle="#14563a";ctx.fillRect(x-s*.19,y-s*.91,s*.38,s*.06);ctx.fillRect(x-s*.13,y-s*1.1,s*.26,s*.2);ellipse(x-s*.075,y-s*.7,s*.025,s*.025,"#273746");ellipse(x+s*.075,y-s*.7,s*.025,s*.025,"#273746");ctx.fillStyle="#f04a28";ctx.beginPath();ctx.moveTo(x,y-s*.65);ctx.lineTo(x+s*.17,y-s*.61);ctx.lineTo(x,y-s*.58);ctx.fill();ctx.strokeStyle="#c9002b";ctx.lineWidth=s*.09;ctx.beginPath();ctx.moveTo(x-s*.22,y-s*.48);ctx.quadraticCurveTo(x,y-s*.4,x+s*.21,y-s*.49);ctx.stroke();ctx.fillStyle="#14563a";for(let i=0;i<3;i++)ellipse(x,y-s*.25+i*s*.11,s*.025,s*.025,"#52616a");ctx.strokeStyle="#70412c";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-s*.24,y-s*.29);ctx.lineTo(x-s*.42,y-s*.44);ctx.moveTo(x+s*.24,y-s*.29);ctx.lineTo(x+s*.42,y-s*.44);ctx.stroke()}
-function draw(){const pal=palettes[phase]||palettes.night;const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,pal[0]);g.addColorStop(.58,pal[1]);g.addColorStop(1,pal[2]);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);const moon=ctx.createRadialGradient(w*.78,h*.18,1,w*.78,h*.18,Math.max(w,h)*.26);moon.addColorStop(0,"rgba(240,219,179,.16)");moon.addColorStop(1,"rgba(240,219,179,0)");ctx.fillStyle=moon;ctx.fillRect(0,0,w,h);for(let i=0;i<46;i++){const x=(i*173.7)%w,y=(i*83.3)%(h*.53);ctx.globalAlpha=.25+.45*Math.abs(Math.sin(i*9.2));ellipse(x,y,1,1,"#fff0d6")}ctx.globalAlpha=1;ellipse(w*.78,h*.18,Math.min(w,h)*.035,Math.min(w,h)*.035,"#ffffff");ctx.globalCompositeOperation="destination-out";ellipse(w*.795,h*.16,Math.min(w,h)*.03,Math.min(w,h)*.03,"rgba(0,0,0,.8)");ctx.globalCompositeOperation="source-over";
-const winter=["christmas","boxing-day","new-year"].includes(season);if(winter&&!reduce.matches){const mobile=w<700;const progress=(t%1100)/1100;const x=-w*.15+progress*w*1.3,y=h*((mobile?.39:.22)+(mobile?.025:.035)*Math.sin(progress*Math.PI*2));const scale=(mobile?1.12:Math.min(1.25,Math.max(.5,w/850)))*(.85+.15*Math.sin(progress*Math.PI));sleigh(x,y,scale)}
-ctx.fillStyle="rgba(10,73,65,.36)";ctx.beginPath();ctx.moveTo(0,h*(w<700?.62:.72));ctx.quadraticCurveTo(w*.25,h*(w<700?.52:.57),w*.48,h*(w<700?.62:.72));ctx.quadraticCurveTo(w*.78,h*(w<700?.54:.58),w,h*(w<700?.61:.7));ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.fill();
-const mobile=w<700;const base=h*(mobile?.81:.83);const spacing=mobile?112:150;const count=Math.ceil(w/spacing)+1;for(let i=0;i<count;i++){const x=i*spacing+(mobile?12:30);const size=mobile?88:58+(i%3)*12;house(x,base,size,phase==="night"||phase==="golden");if(mobile||i%2===0)tree(x+size*.72,base+12,mobile?68:42+(i%3)*10)}
-ctx.fillStyle="#ffffff";ctx.beginPath();ctx.moveTo(0,h*.86);for(let x=0;x<=w+20;x+=20)ctx.lineTo(x,h*.84+Math.sin(x*.009+t*.2)*7);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();ctx.fillStyle="rgba(255,255,255,.96)";ctx.beginPath();ctx.moveTo(0,h*.88);ctx.quadraticCurveTo(w*.35,h*.82,w*.64,h*.89);ctx.quadraticCurveTo(w*.83,h*.93,w,h*.86);ctx.lineTo(w,h*.91);ctx.quadraticCurveTo(w*.5,h*.96,0,h*.91);ctx.fill();
-if(winter)snowman(w*.87,h*.87,Math.min(58,Math.max(34,w*.065)));
-if(winter){for(let i=0;i<18;i++){const mobile=w<700;const p=(t*.003+i/18)%1,x=-w*.15+p*w*1.3,y=h*((mobile?.39:.22)+(mobile?.025:.035)*Math.sin(p*Math.PI*2))+12+Math.sin(t*.08+i)*5;ellipse(x,y,1.3+(i%3)*.35,1.3+(i%3)*.35,"rgba(255,226,105,.9)")}}if(season==="birthday"){ctx.fillStyle="rgba(244,202,130,.7)";for(let i=0;i<12;i++){const x=(i*97+t*8)%w;ellipse(x,h*.78+Math.sin(i+t*.04)*12,2,2, "#f5d69c")}}
-}
-function loop(){t+=1;draw();if(!reduce.matches&&!document.hidden)raf=requestAnimationFrame(loop)}
-function stop(){if(raf)cancelAnimationFrame(raf);raf=0}function start(){if(!reduce.matches&&!document.hidden&&!raf)raf=requestAnimationFrame(loop)}
-window.HASINI_CANVAS={setState(s,p){season=s;phase=p;draw()}};resize();window.addEventListener("resize",resize,{passive:true});document.addEventListener("visibilitychange",()=>document.hidden?stop():start());reduce.addEventListener?.("change",()=>{stop();start()});start()})();
+(() => {
+  const canvas = document.getElementById("scene-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  let width = 0, height = 0, frame = 0, season = "holiday", phase = "night", raf = 0;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const palettes = {
+    dawn: ["#e84e68", "#f28a56", "#ffd77e"],
+    day: ["#087fba", "#39b8cf", "#e7f4ed"],
+    golden: ["#a83258", "#e86f45", "#ffc65e"],
+    night: ["#082f58", "#164f70", "#2d8274"]
+  };
+  const winterSeasons = ["christmas-eve", "christmas", "boxing-day", "holiday", "new-years-eve", "new-year"];
+  function ellipse(x, y, rx, ry, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  function tree(x, base, size, index) {
+    ctx.fillStyle = "#075d3c";
+    ctx.beginPath();
+    ctx.moveTo(x, base - size);
+    ctx.lineTo(x - size * .48, base - size * .34);
+    ctx.lineTo(x - size * .23, base - size * .34);
+    ctx.lineTo(x - size * .68, base + size * .12);
+    ctx.lineTo(x - size * .28, base + size * .1);
+    ctx.lineTo(x - size * .82, base + size * .55);
+    ctx.lineTo(x + size * .82, base + size * .55);
+    ctx.lineTo(x + size * .28, base + size * .1);
+    ctx.lineTo(x + size * .68, base + size * .12);
+    ctx.lineTo(x + size * .23, base - size * .34);
+    ctx.lineTo(x + size * .48, base - size * .34);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.92)";
+    ctx.fillRect(x - size * .5, base - size * .3, size, 2);
+    ctx.fillRect(x - size * .7, base + size * .14, size * 1.4, 2);
+    const bulbs = ["#ff3049", "#ffd43b", "#fff", "#23d47a"];
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < row + 2; col++) {
+        const bx = x - size * (.34 - row * .13) + col * size * (.68 - row * .26) / (row + 1);
+        const by = base - size * .2 + row * size * .28;
+        ctx.globalAlpha = .68 + .32 * Math.sin(frame * .08 + index + row * 2 + col);
+        ellipse(bx, by, Math.max(1.5, size * .035), Math.max(1.5, size * .035), bulbs[(row + col + index) % bulbs.length]);
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#69432c";
+    ctx.fillRect(x - size * .07, base + size * .45, size * .14, size * .25);
+  }
+  function house(x, base, size, index, lit) {
+    const red = index % 2 === 0;
+    const wall = red ? "#bd263d" : "#087447";
+    const roof = red ? "#e14a43" : "#16a05b";
+    ctx.fillStyle = wall;
+    ctx.fillRect(x - size * .46, base - size * .67, size * .92, size * .67);
+    ctx.fillStyle = roof;
+    ctx.beginPath();
+    ctx.moveTo(x - size * .61, base - size * .63);
+    ctx.lineTo(x, base - size * 1.12);
+    ctx.lineTo(x + size * .61, base - size * .63);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(x - size * .5, base - size * .66, size, size * .045);
+    const glow = lit ? "rgba(255,220,116,.98)" : "rgba(211,236,231,.75)";
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - size * .25, base - size * .48, size * .16, size * .2);
+    ctx.fillRect(x + size * .09, base - size * .48, size * .16, size * .2);
+    ctx.fillStyle = "#72422b";
+    ctx.fillRect(x - size * .09, base - size * .28, size * .18, size * .28);
+    if (lit) {
+      ctx.globalAlpha = .2 + .12 * Math.sin(frame * .07 + index);
+      ellipse(x, base - size * .4, size * .55, size * .48, "#ffcb5b");
+      ctx.globalAlpha = 1;
+    }
+  }
+  function resize() {
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.6);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    draw();
+  }
+  function draw() {
+    const palette = palettes[phase] || palettes.night;
+    const sky = ctx.createLinearGradient(0, 0, 0, height);
+    sky.addColorStop(0, palette[0]);
+    sky.addColorStop(.58, palette[1]);
+    sky.addColorStop(1, palette[2]);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
+
+    const mobile = width < 700;
+    const night = phase === "night";
+    const glow = ctx.createRadialGradient(width * .78, height * .18, 1, width * .78, height * .18, Math.max(width, height) * .32);
+    glow.addColorStop(0, night ? "rgba(255,239,192,.18)" : "rgba(255,244,208,.42)");
+    glow.addColorStop(1, "rgba(255,244,208,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+
+    for (let i = 0; i < (mobile ? 30 : 58); i++) {
+      const x = (i * 173.7 + 31) % width;
+      const y = (i * 83.3 + 17) % (height * .52);
+      ctx.globalAlpha = .2 + .45 * Math.abs(Math.sin(i * 9.2 + frame * .004));
+      ellipse(x, y, i % 7 === 0 ? 1.8 : 1, i % 7 === 0 ? 1.8 : 1, "#fff8df");
+    }
+    ctx.globalAlpha = 1;
+    if (night) {
+      ellipse(width * .78, height * .18, Math.min(width, height) * .035, Math.min(width, height) * .035, "#fff8df");
+      ellipse(width * .795, height * .16, Math.min(width, height) * .03, Math.min(width, height) * .03, palette[0]);
+    }
+
+    const ridgeY = mobile ? .66 : .7;
+    ctx.fillStyle = "rgba(5,72,54,.44)";
+    ctx.beginPath();
+    ctx.moveTo(0, height * ridgeY);
+    ctx.quadraticCurveTo(width * .22, height * (ridgeY - .1), width * .48, height * ridgeY);
+    ctx.quadraticCurveTo(width * .76, height * (ridgeY - .12), width, height * (ridgeY - .02));
+    ctx.lineTo(width, height);
+    ctx.lineTo(0, height);
+    ctx.fill();
+
+    const base = height * (mobile ? .85 : .84);
+    const spacing = mobile ? Math.max(102, width / 3.2) : 150;
+    const count = Math.ceil(width / spacing) + 1;
+    for (let i = 0; i < count; i++) {
+      const x = i * spacing + (mobile ? 8 : 28);
+      const size = mobile ? Math.min(83, spacing * .78) : 62 + (i % 3) * 13;
+      house(x, base, size, i, night || phase === "golden");
+      if (mobile || i % 2 === 0) tree(x + size * .75, base + 13, mobile ? 54 : 42 + (i % 3) * 9, i);
+    }
+
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.moveTo(0, height * .87);
+    for (let x = 0; x <= width + 20; x += 20) ctx.lineTo(x, height * .85 + Math.sin(x * .009 + frame * .012) * (mobile ? 4 : 7));
+    ctx.lineTo(width, height);
+    ctx.lineTo(0, height);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.96)";
+    ctx.beginPath();
+    ctx.moveTo(0, height * .89);
+    ctx.quadraticCurveTo(width * .34, height * .83, width * .64, height * .9);
+    ctx.quadraticCurveTo(width * .83, height * .94, width, height * .87);
+    ctx.lineTo(width, height * .92);
+    ctx.quadraticCurveTo(width * .5, height * .97, 0, height * .92);
+    ctx.fill();
+
+    if (winterSeasons.includes(season)) {
+      for (let i = 0; i < (mobile ? 12 : 22); i++) {
+        const x = (i * 97 + frame * (i % 3 + 1) * .22) % width;
+        const y = height * (.72 + (i % 6) * .045);
+        ellipse(x, y, 1.2 + (i % 3) * .4, 1.2 + (i % 3) * .4, i % 4 === 0 ? "#ffd65b" : "rgba(255,255,255,.85)");
+      }
+    }
+  }
+  function loop() {
+    frame += 1;
+    draw();
+    if (!reduced.matches && !document.hidden) raf = requestAnimationFrame(loop);
+  }
+  function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+  function start() { if (!reduced.matches && !document.hidden && !raf) raf = requestAnimationFrame(loop); }
+  window.HASINI_CANVAS = { setState(nextSeason, nextPhase) { season = nextSeason; phase = nextPhase; draw(); } };
+  resize();
+  window.addEventListener("resize", resize, { passive: true });
+  document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
+  reduced.addEventListener?.("change", () => { stop(); start(); });
+  start();
+})();
