@@ -459,30 +459,16 @@
     }, reduceMotion.matches ? 0 : 130);
   }
 
-  // Delegated navigation: works for the drawer, bottom bar and dynamically rendered controls.
+  // One delegated bubble-phase handler for every section navigation control.
+  // Do not stop propagation: controls may have their own actions and accessibility behaviour.
   document.addEventListener("click", event => {
     const trigger = event.target.closest("[data-view]");
     if (!trigger || trigger.disabled) return;
     const destination = trigger.getAttribute("data-view");
     if (!destination || !$("panel-" + destination)) return;
     event.preventDefault();
-    event.stopPropagation();
     showView(destination);
-  }, true);
-  // Keep the drawer's controls interactive even when focus has moved into the panel.
-  $("menu-btn").addEventListener("pointerup", event => {
-    event.preventDefault();
-    event.stopPropagation();
-    if ($("drawer").classList.contains("open")) closeDrawer(false);
-    else openDrawer();
-  }, {capture:true});
-  $("menu-btn").addEventListener("click", event => {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-  }, {capture:true});
-  $("drawer-backdrop").addEventListener("pointerup", event => {
-    if (event.target === $("drawer-backdrop")) closeDrawer();
-  }, {capture:true});
+  });
 
   $("unwrap-btn").addEventListener("click", () => { chapterIdx = 0; bookStage = "cover"; showView("story"); });
   $("book-open-btn").addEventListener("click", () => setBookStage("preface"));
@@ -494,12 +480,11 @@
   });
   $("prev-chapter").addEventListener("click", () => moveChapter(-1));
   $("next-chapter").addEventListener("click", () => moveChapter(1));
-  $("menu-btn").onclick = event => {
+  $("menu-btn").addEventListener("click", event => {
     event.preventDefault();
-    event.stopPropagation();
     if ($("drawer").classList.contains("open")) closeDrawer(false);
     else openDrawer();
-  };
+  });
   $("close-drawer").addEventListener("click", () => closeDrawer());
   $("drawer-backdrop").addEventListener("click", () => closeDrawer());
   $("season-override").addEventListener("change", event => { seasonOverride = event.target.value; tickClock(); });

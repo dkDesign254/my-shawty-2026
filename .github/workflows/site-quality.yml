@@ -1,0 +1,29 @@
+name: Site quality checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check shipped JavaScript syntax
+        run: |
+          node --check js/app.js
+          node --check js/canvas-engine.js
+          node --check js/snowflakes.js
+          node --check data/schedule.js
+      - name: Audit HTML, navigation and local hero asset
+        run: node scripts/audit-site.mjs
