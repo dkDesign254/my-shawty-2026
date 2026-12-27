@@ -573,13 +573,22 @@
   // One delegated bubble-phase handler for every section navigation control.
   // Do not stop propagation: controls may have their own actions and accessibility behaviour.
   document.addEventListener("click", event => {
-    const trigger = event.target.closest("[data-view]");
+    const origin = event.target instanceof Element ? event.target : event.target?.parentElement;
+    if (!origin) return;
+    const menuTrigger = origin.closest("#menu-btn");
+    if (menuTrigger) {
+      event.preventDefault();
+      if ($("drawer").classList.contains("open")) closeDrawer(false);
+      else openDrawer();
+      return;
+    }
+    const trigger = origin.closest("[data-view]");
     if (!trigger || trigger.disabled) return;
     const destination = trigger.getAttribute("data-view");
     if (!destination || !$("panel-" + destination)) return;
     event.preventDefault();
     showView(destination);
-  });
+  }, true);
 
   $("unwrap-btn").addEventListener("click", () => { chapterIdx = 0; bookStage = "cover"; showView("story"); });
   $("book-open-btn").addEventListener("click", () => setBookStage("preface"));
@@ -593,11 +602,6 @@
   });
   $("prev-chapter").addEventListener("click", () => moveChapter(-1));
   $("next-chapter").addEventListener("click", () => moveChapter(1));
-  $("menu-btn").addEventListener("click", event => {
-    event.preventDefault();
-    if ($("drawer").classList.contains("open")) closeDrawer(false);
-    else openDrawer();
-  });
   $("close-drawer").addEventListener("click", () => closeDrawer());
   $("drawer-backdrop").addEventListener("click", () => closeDrawer());
   $("season-override").addEventListener("change", event => { seasonOverride = event.target.value; tickClock(); });
