@@ -106,23 +106,24 @@ try {
   });
   const lastImage = page.locator(".mood-tile img").last();
   await lastImage.waitFor({ state: "attached" });
-  await page.waitForFunction(() => {
-    const img = document.querySelector(".mood-tile:last-child img");
-    return img && img.complete && img.naturalWidth > 0 && img.src.startsWith("blob:");
-  });
+  await page.waitForFunction(() => [...document.querySelectorAll(".mood-tile img")].some(img => img.complete && img.naturalWidth > 0 && img.src.startsWith("blob:")));
   await page.screenshot({ path: out + "/mobile-memories.png", fullPage: true });
-  await page.locator(".mood-tile").last().click();
+  await page.locator('.mood-tile:has(img[src^="blob:"])').first().click();
   await visible("#memory-viewer.open");
   assert.ok((await page.locator("#viewer-image").getAttribute("src")).startsWith("blob:"));
+  assert.equal(await page.locator("#viewer-chapter").isVisible(), false, "User-added memories must not become story chapters");
+  await page.locator("#viewer-close").click();
+  await page.locator('.mood-tile:not(:has(img[src^="blob:"]))').first().click();
+  await visible("#memory-viewer.open");
   const selectedTitle = await page.locator("#viewer-title").textContent();
   await page.locator("#viewer-chapter").click();
   await visible("#panel-story.active");
   await visible("#story-layout");
-  assert.equal(await page.locator("#chapter-title").textContent(), selectedTitle, "Explore this chapter should open the same memory");
+  assert.equal(await page.locator("#chapter-title").textContent(), selectedTitle, "Explore this chapter should open the matching original chapter");
   await page.reload({ waitUntil: "domcontentloaded" });
   await openDrawerTo("moodboard");
-  await page.waitForFunction(count => document.querySelectorAll(".mood-tile").length > count, before, { timeout: 15000 });
-  assert.ok(await page.locator(".mood-tile").count() > before, "IndexedDB memory should survive reload");
+  await page.waitForFunction(() => [...document.querySelectorAll(".mood-tile img")].some(img => img.src.startsWith("blob:") && img.complete && img.naturalWidth > 0), { timeout: 15000 });
+  assert.ok(await page.locator('.mood-tile:has(img[src^="blob:"])').count() > 0, "IndexedDB memory should survive reload");
 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(base, { waitUntil: "domcontentloaded" });
