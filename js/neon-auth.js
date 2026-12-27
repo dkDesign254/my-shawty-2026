@@ -55,9 +55,10 @@ if (form) {
     try {
       const result = await authClient.signIn.magicLink({ email, callbackURL: window.location.href });
       if (result?.error) throw new Error(result.error.message || "The sign-in link could not be sent.");
-      announce("Check your inbox. Your private sign-in link is on its way. It expires after 15 minutes.");
+      announce("Request accepted by the sign-in service for " + email + ". This confirms the request was received, not that the email was delivered. Check Inbox and Spam. The link expires after 15 minutes.");
     } catch (error) {
-      announce(error?.message || "We could not send the link. Please try again.", true);
+      console.error("Magic-link request failed:", error);
+      announce("The sign-in service did not accept the request: " + (error?.message || "Please try again."), true);
     } finally {
       if (button) { button.disabled = false; button.textContent = button.dataset.originalText || "Send me a sign-in link"; }
     }
