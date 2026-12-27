@@ -1,0 +1,63 @@
+name: Prepare transparent sleigh artwork
+
+on:
+  push:
+    branches:
+      - feature/complete-memory-book-and-responsive-experience
+    paths:
+      - .github/workflows/sync-sleigh-cutout.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  prepare-artwork:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download and verify transparent artwork
+        env:
+          ARTWORK_URL: https://gcdn.picsart.com/cloud-storage/707a7834-bff5-4bd7-bb84-d3335dbae627.png
+        run: |
+          set -euo pipefail
+          mkdir -p assets/sleigh
+          curl --fail --location --retry 2 --max-time 90 "$ARTWORK_URL" --output /tmp/sleigh-cutout.png
+          python -m pip install --quiet Pillow
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          source = Image.open("/tmp/sleigh-cutout.png").convert("RGBA")
+          alpha = source.getchannel("A")
+          extrema = alpha.getextrema()
+          if extrema[0] >= 255:
+              raise SystemExit("The generated artwork has no transparent pixels; refusing to publish it as a cut-out.")
+          bbox = alpha.getbbox()
+          if not bbox:
+              raise SystemExit("The generated artwork is empty.")
+          subject = source.crop(bbox)
+          max_edge = 1800
+          scale = min(1, max_edge / max(subject.size))
+          if scale < 1:
+              subject = subject.resize((round(subject.width * scale), round(subject.height * scale)), Image.Resampling.LANCZOS)
+          subject.save("assets/sleigh/santa-reindeer-cutout.webp", "WEBP", lossless=True, method=6)
+          subject.save("assets/sleigh/santa-reindeer-cutout.png", "PNG", optimize=True)
+          print(f"Transparent artwork verified: {subject.width}x{subject.height}; alpha={extrema}")
+          print(f"WebP bytes: {Path('assets/sleigh/santa-reindeer-cutout.webp').stat().st_size}")
+          PY
+      - name: Commit verified assets to this feature branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/sleigh/santa-reindeer-cutout.webp assets/sleigh/santa-reindeer-cutout.png
+          if git diff --cached --quiet; then
+            echo "No artwork changes to commit."
+            exit 0
+          fi
+          git commit -m "Add verified transparent Santa and reindeer cut-out"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
