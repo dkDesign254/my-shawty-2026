@@ -146,7 +146,7 @@
       : 'Next chapter <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
   }
   async function photoCaptureDate(file) {
-    const filenameDate = file.name.match(/(?:IMG[-_])?(20\\d{2})(\\d{2})(\\d{2})/i);
+    const filenameDate = file.name.match(/(?:IMG[-_])?(20\d{2})(\\d{2})(\\d{2})/i);
     const fallback = filenameDate
       ? new Date(Number(filenameDate[1]), Number(filenameDate[2]) - 1, Number(filenameDate[3]))
       : new Date(file.lastModified || Date.now());
@@ -175,7 +175,7 @@
             if (u16(entry) === 0x0132) {
               const valueOffset = tiff + u32(entry + 8);
               const value = ascii(valueOffset, 19);
-              if (/^20\\d{2}:/.test(value)) {
+              if (/^20\d{2}:/.test(value)) {
                 const d = new Date(value.replace(/^([0-9]{4}):([0-9]{2}):([0-9]{2})/, "$1-$2-$3").replace(" ", "T"));
                 if (!Number.isNaN(d.getTime())) return d;
               }
@@ -462,12 +462,12 @@
   });
   $("prev-chapter").addEventListener("click", () => moveChapter(-1));
   $("next-chapter").addEventListener("click", () => moveChapter(1));
-  $("menu-btn").addEventListener("click", event => {
+  $("menu-btn").onclick = event => {
     event.preventDefault();
     event.stopPropagation();
-    if ($("drawer").classList.contains("open")) closeDrawer();
+    if ($("drawer").classList.contains("open")) closeDrawer(false);
     else openDrawer();
-  });
+  };
   $("close-drawer").addEventListener("click", () => closeDrawer());
   $("drawer-backdrop").addEventListener("click", () => closeDrawer());
   $("season-override").addEventListener("change", event => { seasonOverride = event.target.value; tickClock(); });
