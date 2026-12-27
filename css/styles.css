@@ -312,10 +312,11 @@ body[data-theme="dark"] .add-memory-action{background:#123927;color:#d8ffe3;bord
 .hero-note{max-width:52ch;margin:5px auto 10px;color:#fff;font-size:clamp(12px,1.35vw,15px);line-height:1.45;text-shadow:0 2px 8px rgba(0,0,0,.55)}
 .hero-copy .primary-action{min-height:42px;margin-top:2px}
 .seasonal-art{position:absolute;z-index:4;inset:12% 0 25%;overflow:visible;pointer-events:none}
-.sleigh-flight{position:absolute;top:4%;left:0;width:min(78vw,980px);height:66%;display:block;animation:sleigh-crossing 25s linear infinite;will-change:transform}
-.sleigh-flight--second{top:19%;width:min(64vw,790px);height:56%;animation-delay:-12.5s;animation-duration:25s}
+.sleigh-flight{position:absolute;top:4%;left:0;width:min(78vw,980px);height:66%;display:block;animation:sleigh-crossing 23s linear infinite;will-change:transform}
+.sleigh-flight--second{top:19%;width:min(64vw,790px);height:56%;animation:sleigh-crossing-alt 27s linear infinite;animation-delay:-13.5s}
 .sleigh-art{display:block;width:100%;height:100%;object-fit:contain;object-position:center;mix-blend-mode:normal;filter:drop-shadow(0 10px 18px rgba(0,23,19,.2));animation:sleigh-bob 3.8s ease-in-out infinite;will-change:transform}
-@keyframes sleigh-crossing{0%{transform:translate3d(-110vw,0,0)}100%{transform:translate3d(115vw,0,0)}}
+@keyframes sleigh-crossing{0%{transform:translate3d(-112vw,25vh,0) rotate(-8deg) scale(.82)}14%{transform:translate3d(-64vw,16vh,0) rotate(-2deg) scale(.88)}30%{transform:translate3d(-18vw,7vh,0) rotate(5deg) scale(.94)}47%{transform:translate3d(22vw,-3vh,0) rotate(-3deg) scale(.98)}65%{transform:translate3d(60vw,-15vh,0) rotate(4deg) scale(1)}82%{transform:translate3d(92vw,-26vh,0) rotate(-3deg) scale(.96)}100%{transform:translate3d(126vw,-37vh,0) rotate(5deg) scale(.88)}}
+@keyframes sleigh-crossing-alt{0%{transform:translate3d(-118vw,13vh,0) rotate(-4deg) scale(.72)}16%{transform:translate3d(-70vw,7vh,0) rotate(5deg) scale(.78)}34%{transform:translate3d(-25vw,-1vh,0) rotate(-4deg) scale(.84)}53%{transform:translate3d(30vw,-13vh,0) rotate(4deg) scale(.9)}73%{transform:translate3d(76vw,-25vh,0) rotate(-3deg) scale(.86)}100%{transform:translate3d(128vw,-39vh,0) rotate(4deg) scale(.78)}}
 @keyframes sleigh-bob{0%,100%{transform:translateY(0) rotate(-.4deg)}50%{transform:translateY(-9px) rotate(.4deg)}}
 .village-scene{position:absolute;z-index:2;left:0;right:0;bottom:0;height:60%;overflow:hidden;pointer-events:none}
 .village-scene img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 52%;filter:saturate(1.08) contrast(1.04)}
@@ -529,3 +530,11 @@ body[data-season="birthday"] .hero-sub{color:#ffe3a0}
 
 /* Explicit hidden-state handling: component display rules must not expose hidden controls. */
 #viewer-chapter[hidden],.mood-grid[hidden]{display:none!important}
+
+
+/* Refine the story caption so the photograph remains the dominant page element. */
+@media(max-width:700px){.story-shell .story-copy{padding:8px 10px;bottom:clamp(72px,10vh,96px)}.story-shell .story-copy h2{font-size:clamp(20px,5.9vw,29px);margin:3px 0}.story-shell .story-copy p{font-size:11px;line-height:1.32}.story-shell .chapter-label{font-size:8px}.story-shell .story-progress{margin-top:5px}.story-shell .chapter-contents-btn{margin-top:3px;padding:4px 0}}
+body[data-season="new-year"] .view-home:after{content:"🏮";position:absolute;z-index:3;top:16%;left:12%;font-size:clamp(34px,7vw,76px);filter:drop-shadow(0 8px 12px rgba(0,0,0,.25));animation:lantern-float 5s ease-in-out infinite}
+body[data-season="new-year"] .view-home:before{content:"🏮";position:absolute;z-index:3;top:23%;right:13%;font-size:clamp(28px,5vw,60px);animation:lantern-float 6s ease-in-out -2s infinite}
+@keyframes lantern-float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-18px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.sleigh-flight,.sleigh-flight--second{animation:none!important;transform:translate3d(0,0,0)!important}}
