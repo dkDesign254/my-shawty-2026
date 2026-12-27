@@ -294,7 +294,7 @@
   $("close-drawer").addEventListener("click", () => closeDrawer());
   $("drawer-backdrop").addEventListener("click", () => closeDrawer());
   $("season-override").addEventListener("change", event => { seasonOverride = event.target.value; tickClock(); });
-  $("time-sim").addEventListener("change", tickClock);
+  $("time-sim").addEventListener("change", event => { timeOverride = event.target.value; tickClock(); });
   $("viewer-close").addEventListener("click", closeMemory);
   $("viewer-backdrop").addEventListener("click", closeMemory);
   $("viewer-prev").addEventListener("click", () => changeMemory(-1));
