@@ -47,14 +47,14 @@ The migration was tested on a temporary Neon branch before being applied to the 
 - Membership checks are required on every read and mutation. Knowing a memory UUID or storage key is not authorisation.
 - Public account creation is disabled. User accounts and active collection membership must be provisioned deliberately.
 - The GitHub Pages app is static. A server-side API layer is still required to mediate database queries and private object storage. Do not use the Neon owner connection string in browser JavaScript.
-- The current Memories page still uses browser IndexedDB. Cross-device sync is **not live** until the API and frontend integration have been implemented and verified.
+- The Memories page retains IndexedDB as a local fallback and now has a deployed authenticated API integration on the feature branch. Cross-device sync is not considered live until the browser integration passes the two-account upload, list and restore tests.
 
 ## Deployment and next steps
 
-1. Deploy a small authenticated API (Neon Function) for list/create/update/delete metadata and private-object transfers.
-2. Integrate the static site with Managed Better Auth and the API. Preserve the existing IndexedDB fallback until cloud upload, list, download, and cross-device restoration pass browser tests.
-3. Add a verified sign-in flow for both provisioned accounts; activate membership only after successful verification.
-4. Verify unauthenticated denial, unknown-user denial, cross-collection denial, private object access, upload size/type limits, session restore, sign-out and two-device synchronisation.
+1. The authenticated Neon Function is deployed as `memoriesapi`; it exposes list, upload preparation, proxied private upload and upload completion routes.
+2. Neon Data API is enabled with Managed Better Auth JWT validation. PostgreSQL RLS is enabled on all five shared-memory tables; only the authenticated role receives the required grants, and anonymous table access remains disabled.
+3. The static-site feature branch now retrieves the Managed Better Auth session access token and sends compressed WebP bytes through the authenticated upload proxy. IndexedDB remains the local fallback.
+4. CI now probes function health, injected Data API/storage configuration, unauthenticated denial and strict origin CORS. Full signed-in upload/list/restore and two-device verification are still required before describing cloud sync as live.
 5. Replace shared SMTP with a branded custom SMTP sender before production use.
 
 ## Operational notes

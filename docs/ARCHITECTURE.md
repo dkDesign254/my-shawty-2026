@@ -81,3 +81,12 @@ GitHub Pages publishes the repository's configured branch. Changes must be propo
 - Private photos are represented by object keys, not public URLs. The planned API must verify the Auth JWT and active collection membership before every metadata or object operation.
 - **Not yet connected:** the GitHub Pages Memories interface continues to use IndexedDB. Cross-device sync requires the authenticated API and frontend integration, followed by two-account end-to-end testing.
 - No database password, storage secret or Neon Auth server key is stored in the repository.
+
+
+## Shared memories API integration — 2026-12-27
+
+- Neon Data API is enabled for `my_shawty_memories` with Managed Better Auth JWT validation. Public-schema tables are protected by RLS; anonymous table grants are not enabled.
+- Active collection membership is checked through the JWT subject and the `memory_members` allowlist. RLS policies enforce the same membership boundary on reads and writes.
+- The `memoriesapi` Node.js 24 function exposes list, upload preparation, authenticated upload proxy and upload completion routes. It creates short-lived private-object download URLs and proxies uploads so the browser never receives S3 credentials.
+- The client uses the Managed Better Auth session's access token and uploads the compressed WebP blob rather than the original, potentially much larger file.
+- IndexedDB remains available as a local fallback. Cloud sync is not declared production-ready until authenticated end-to-end tests with both invited accounts and two browser profiles pass.

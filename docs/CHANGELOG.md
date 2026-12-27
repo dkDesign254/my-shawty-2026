@@ -178,3 +178,15 @@ The first Playwright screenshots exposed a second viewport offset: the app stage
 - Kept story chapters out of the photo highlights and month albums while retaining the existing chapter navigation separately.
 - Added a persistent, readable cloud-sync status and explicit magic-link request feedback that distinguishes service acceptance from confirmed email delivery.
 - Cloud photo sync remains unavailable until the Neon function deployment is repaired and verified; the site must not imply otherwise.
+
+
+## 2026-12-27 — Shared memories API recovery
+
+- Replaced the failed Neon Function deployment with a dependency-free Node.js 24 bundle. The prior deployment failed during module loading; the new deployment completed successfully as deployment 2.
+- Enabled Neon Data API for the dedicated memories database using Managed Better Auth JWT validation and the configured JWKS.
+- Enabled PostgreSQL RLS across collections, members, albums, memories and activity. Added authenticated-only grants and policies requiring active collection membership. Anonymous access is not granted.
+- Deployed the `memoriesapi` routes for private memory listing, upload preparation, authenticated upload proxy and upload completion. Private bucket objects remain private; the browser never receives storage credentials.
+- Updated the feature branch to retrieve the Managed Better Auth session access token and upload the compressed WebP blob through the API proxy.
+- Added CI checks for API health, injected Data API/storage configuration, unauthenticated denial and strict CORS.
+
+**Verification boundary:** Neon reports function deployment 2 as `completed`. Full browser-based signed-in upload, download, two-account visibility and cross-device restoration have not yet passed; therefore shared cloud sync must not yet be represented as fully live. Local IndexedDB remains available.

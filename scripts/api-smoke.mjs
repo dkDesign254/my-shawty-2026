@@ -1,0 +1,12 @@
+const base = "https://br-floral-sound-bgomqa6e-memoriesapi.compute.c-9.eu-central-1.aws.neon.tech";
+const health = await fetch(base + "/health", { headers: { Origin: "https://dkdesign254.github.io" } });
+if (!health.ok) throw new Error("Memories API health check returned " + health.status);
+const state = await health.json();
+if (!state.ok || !state.dataApi || !state.storage) throw new Error("Memories API runtime configuration is incomplete: " + JSON.stringify(state));
+const denied = await fetch(base + "/memories", { headers: { Origin: "https://dkdesign254.github.io" } });
+if (denied.status !== 401) throw new Error("Unauthenticated reads must return 401; received " + denied.status);
+const allow = await fetch(base + "/memories", { method: "OPTIONS", headers: { Origin: "https://dkdesign254.github.io", "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "authorization" } });
+if (allow.status !== 204 || allow.headers.get("access-control-allow-origin") !== "https://dkdesign254.github.io") throw new Error("Allowed-origin CORS preflight failed.");
+const block = await fetch(base + "/memories", { method: "OPTIONS", headers: { Origin: "https://example.invalid", "Access-Control-Request-Method": "GET" } });
+if (block.status !== 403) throw new Error("Untrusted origins must be rejected; received " + block.status);
+console.log("MEMORIES API SMOKE PASSED: health, injected services, unauthenticated denial and strict CORS.");

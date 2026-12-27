@@ -365,19 +365,25 @@
           const signedInUser = window.MyShawtyAuth ? await window.MyShawtyAuth.getUser().catch(() => null) : null;
           if (signedInUser) {
             const token = await window.MyShawtyAuth.getToken();
+            const uploadBlob = processed.blob;
+            const uploadType = uploadBlob.type || "image/webp";
+            const uploadName = file.name.replace(/\.[^.]+$/, "") + ".webp";
             const presignResponse = await fetch(MEMORY_API + "/uploads/presign", {
               method: "POST",
               headers: { "content-type": "application/json", Authorization: "Bearer " + token },
               body: JSON.stringify({
-                filename: file.name, mimeType: file.type, size: file.size,
+                filename: uploadName, mimeType: uploadType, size: uploadBlob.size,
                 capturedAt: taken.toISOString(), capturedTimezone: timezone,
                 width: processed.width, height: processed.height, exif: {}
               })
             });
             const presign = await presignResponse.json().catch(() => ({}));
             if (!presignResponse.ok) throw new Error(presign.error || "Could not prepare this photo for upload.");
-            const put = await fetch(presign.uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
-            if (!put.ok) throw new Error("The photo could not be uploaded to private storage.");
+            const put = await fetch(presign.uploadUrl, { method: "PUT", headers: { "Content-Type": uploadType, Authorization: "Bearer " + token }, body: uploadBlob });
+            if (!put.ok) {
+              const uploadError = await put.json().catch(() => ({}));
+              throw new Error(uploadError.error || "The photo could not be uploaded to private storage.");
+            }
             const completed = await memoryApi("/uploads/complete", {
               method: "POST", headers: { "content-type": "application/json" },
               body: JSON.stringify({ memoryId: presign.memoryId })

@@ -20,9 +20,12 @@ async function currentUser() {
 }
 
 async function getToken() {
-  const result = await authClient.token();
+  const result = await authClient.getSession();
   if (result?.error) throw new Error(result.error.message || "Your session needs refreshing.");
-  return result?.data?.token || null;
+  const session = result?.data?.session || null;
+  const token = session?.access_token || session?.token || result?.data?.access_token || result?.data?.token || null;
+  if (!token) throw new Error("Your private session has expired. Please sign in again.");
+  return token;
 }
 
 async function syncSession() {
