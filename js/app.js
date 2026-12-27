@@ -1,34 +1,407 @@
-const {events=[],chapters:baseChapters=[]}=window.HASINI_SCHEDULE||{};
-let chapters=[...baseChapters],chapterIdx=0,seasonOverride="auto",timeOverride="auto",activeView="landing",toastTimer;
-const $=id=>document.getElementById(id);
-const AUTH_FLAG="hasini_studio_auth_v4",CREDS_KEY="hasini_studio_creds_v4",EXTRA_MEM_KEY="hasini_extra_memories_v4";
-const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
-function resolvePhase(now){if(timeOverride!=="auto")return timeOverride;const h=now.getHours();if(h>=5&&h<8)return"dawn";if(h>=8&&h<16.5)return"day";if(h>=16.5&&h<19.5)return"golden";return"night"}
-function resolveEvent(now){if(seasonOverride!=="auto")return events.find(e=>e.id===seasonOverride)||events[0];const m=now.getMonth()+1,d=now.getDate();if(m===12&&d===25)return events[0];if(m===12&&d===26)return events[1];if(m===1&&d===1)return events[2];if(m===2&&d===14)return events[3];if(m===7&&d===20)return events[4];return events[0]}
-function nextMilestone(now){return events.map(ev=>{let target=new Date(now.getFullYear(),ev.month-1,ev.day,ev.hour,ev.minute);if(target<=now)target=new Date(now.getFullYear()+1,ev.month-1,ev.day,ev.hour,ev.minute);return{ev,diff:target-now}}).sort((a,b)=>a.diff-b.diff)[0]}
-function tickClock(){const now=new Date(),ev=resolveEvent(now),phase=resolvePhase(now);$("live-clock").textContent=now.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});$("live-date-label").textContent=now.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"});document.body.dataset.season=ev.id;$("snowman-note").hidden=!["christmas","boxing-day"].includes(ev.id);$("live-season-pill").textContent=ev.badge+" · "+phase;$("center-eyebrow").textContent=ev.kicker;$("center-greeting").textContent=ev.id==="christmas"?"Merry Christmas":ev.greeting;$("center-sub").textContent=ev.sub;$("scene-time-label").textContent=phase==="night"?"A quiet moment under the stars":phase==="golden"?"The village in its golden hour":phase==="dawn"?"A soft beginning to the day":"A bright little winter day";const next=nextMilestone(now),s=Math.max(0,Math.floor(next.diff/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);$("countdown-caption").textContent="Until "+next.ev.name;$("countdown-timer").textContent=d+"d · "+String(h).padStart(2,"0")+"h · "+String(m).padStart(2,"0")+"m";if(window.HASINI_CANVAS)window.HASINI_CANVAS.setState(ev.id,phase)}
-function showToast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3000)}
-function imageSources(file){if(!file)return[];if(file.startsWith("data:")||file.startsWith("http"))return[file];return["./assets/images/"+file,"./"+file,"https://raw.githubusercontent.com/dkDesign254/my-shawty-2026/main/"+file]}
-function loadImage(img,file){const sources=imageSources(file);let i=0;img.onerror=()=>{i++;if(i<sources.length)img.src=sources[i]};if(sources.length)img.src=sources[0]}
-function renderChapter(){const ch=chapters[chapterIdx];if(!ch)return;$("chapter-counter").textContent=String(chapterIdx+1).padStart(2,"0")+" / "+String(chapters.length).padStart(2,"0");$("chapter-label").textContent=ch.label+" · "+(ch.tag||"");$("chapter-title").textContent=ch.title;$("chapter-text").textContent=ch.text;const media=$("chapter-media");media.replaceChildren();const img=new Image();img.alt=ch.title;img.addEventListener("load",()=>img.classList.add("is-ready"),{once:true});media.appendChild(img);loadImage(img,ch.file);$("prev-chapter").textContent=chapterIdx===0?"← Home":"← Previous";$("next-chapter").innerHTML=chapterIdx===chapters.length-1?"Read the letter <span>→</span>":"Next chapter <span>→</span>"}
-function renderMoodboard(){const grid=$("mood-grid");grid.replaceChildren();chapters.slice(0,6).forEach((ch,i)=>{const tile=document.createElement("button");tile.type="button";tile.className="mood-tile";tile.setAttribute("aria-label","Open chapter: "+ch.title);const img=new Image();img.alt="";loadImage(img,ch.file);const cap=document.createElement("span");cap.textContent=ch.title;tile.append(img,cap);tile.addEventListener("click",()=>{chapterIdx=i;showView("story")});grid.appendChild(tile)})}
-function renderSchedule(){const list=$("schedule-list");list.replaceChildren();events.forEach(ev=>{const row=document.createElement("div");row.className="schedule-row";const info=document.createElement("div"),name=document.createElement("strong"),date=document.createElement("small"),preview=document.createElement("button");name.textContent=ev.name;date.textContent=ev.month+"/"+ev.day+" · "+String(ev.hour).padStart(2,"0")+":"+String(ev.minute).padStart(2,"0");info.append(name,date);preview.type="button";preview.className="mini-link";preview.textContent="Preview →";preview.addEventListener("click",()=>{seasonOverride=ev.id;$("season-override").value=ev.id;tickClock();showView("landing")});row.append(info,preview);list.appendChild(row)})}
-function showView(name){let target=name;if(name==="studio"&&sessionStorage.getItem(AUTH_FLAG)!=="ok")target="studio-auth";const panel=$("panel-"+target);if(!panel)return;closeDrawer(false);document.querySelectorAll(".panel").forEach(p=>{p.classList.remove("active");p.setAttribute("aria-hidden","true");p.inert=true});panel.inert=false;panel.setAttribute("aria-hidden","false");panel.classList.add("active");activeView=target;document.body.dataset.view=target;if(target==="story")renderChapter();if(target==="moodboard")renderMoodboard();if(target==="calendar")renderSchedule();if(target==="letter")$("panel-letter").querySelector(".letter-body").scrollTop=0;document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===target||(target==="studio-auth"&&b.dataset.view==="moodboard")));const focus=panel.querySelector("h1,h2,button");if(focus){if(!focus.hasAttribute("tabindex"))focus.setAttribute("tabindex","-1");focus.focus({preventScroll:true})}}
-function moveChapter(dir){const next=chapterIdx+dir;if(next<0){showView("landing");return}if(next>=chapters.length){showView("letter");return}const layout=$("story-layout");layout.classList.add("is-changing");setTimeout(()=>{chapterIdx=next;renderChapter();requestAnimationFrame(()=>layout.classList.remove("is-changing"))},120)}
-const drawer=$("drawer"),backdrop=$("drawer-backdrop"),menu=$("menu-btn");let drawerReturnFocus=null;
-function openDrawer(){drawerReturnFocus=document.activeElement;drawer.classList.add("open");backdrop.classList.add("open");drawer.setAttribute("aria-hidden","false");menu.setAttribute("aria-expanded","true");drawer.querySelector("button,select").focus()}
-function closeDrawer(restore=true){drawer.classList.remove("open");backdrop.classList.remove("open");drawer.setAttribute("aria-hidden","true");menu.setAttribute("aria-expanded","false");if(restore&&drawerReturnFocus)drawerReturnFocus.focus()}
-document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
-$("unwrap-btn").addEventListener("click",()=>{chapterIdx=0;showView("story")});
-$("prev-chapter").addEventListener("click",()=>moveChapter(-1));$("next-chapter").addEventListener("click",()=>moveChapter(1));
-menu.addEventListener("click",openDrawer);$("close-drawer").addEventListener("click",()=>closeDrawer());backdrop.addEventListener("click",()=>closeDrawer());
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawer.classList.contains("open")){closeDrawer();return}if(drawer.classList.contains("open")&&e.key==="Tab"){const f=[...drawer.querySelectorAll("button,select")];if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===f.at(-1)){e.preventDefault();f[0].focus()}}if(activeView==="story"&&(e.key==="ArrowRight"||e.key==="ArrowLeft"))moveChapter(e.key==="ArrowRight"?1:-1)});
-let touchStart=null;$("story-layout").addEventListener("touchstart",e=>{if(e.touches.length===1)touchStart={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});$("story-layout").addEventListener("touchend",e=>{if(!touchStart)return;const dx=e.changedTouches[0].clientX-touchStart.x,dy=e.changedTouches[0].clientY-touchStart.y;touchStart=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.3)moveChapter(dx<0?1:-1)},{passive:true});
-$("season-override").addEventListener("change",e=>{seasonOverride=e.target.value;tickClock()});$("time-sim").addEventListener("change",e=>{timeOverride=e.target.value;tickClock()});
-$("snowman-note").addEventListener("click",()=>showToast("Even the snowman saved a little warmth for you."));
-const savedMode=localStorage.getItem("hasini_mode_v1")||"cinematic";document.body.dataset.mode=savedMode;function updateMode(){const light=document.body.dataset.mode==="light";$("mode-btn").textContent=light?"☼":"◐";$("mode-btn").setAttribute("aria-label",light?"Switch to winter night":"Switch to soft daylight")};$("mode-btn").addEventListener("click",()=>{document.body.dataset.mode=document.body.dataset.mode==="light"?"cinematic":"light";localStorage.setItem("hasini_mode_v1",document.body.dataset.mode);updateMode()});updateMode();
-let extra=[];try{extra=JSON.parse(localStorage.getItem(EXTRA_MEM_KEY)||"[]")}catch{}chapters=chapters.concat(extra);
-$("auth-form").addEventListener("submit",e=>{e.preventDefault();const email=$("auth-email").value.trim().toLowerCase(),pass=$("auth-pass").value;let saved=null;try{saved=JSON.parse(localStorage.getItem(CREDS_KEY)||"null")}catch{}if(!saved){localStorage.setItem(CREDS_KEY,JSON.stringify({email,pass}));sessionStorage.setItem(AUTH_FLAG,"ok");showView("studio")}else if(saved.email===email&&saved.pass===pass){sessionStorage.setItem(AUTH_FLAG,"ok");showView("studio")}else $("auth-msg").textContent="Those details don't match."});
-$("lock-studio").addEventListener("click",()=>{sessionStorage.removeItem(AUTH_FLAG);showView("landing")});
-$("studio-form").addEventListener("submit",e=>{e.preventDefault();const title=$("mem-title").value.trim(),tag=$("mem-tag").value.trim()||"A little moment",note=$("mem-text").value.trim(),files=[...$("mem-files").files];const base={id:"memory-"+Date.now(),label:"A new chapter",tag,title,text:note,file:""};const read=files.length?Promise.all(files.map((file,i)=>new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve({...base,id:base.id+"-"+i,title:files.length>1?title+" ("+(i+1)+")":title,file:r.result});r.readAsDataURL(file)}))):Promise.resolve([{...base,file:"IMG-20261225-WA0008.jpg"}]);read.then(items=>{let prior=[];try{prior=JSON.parse(localStorage.getItem(EXTRA_MEM_KEY)||"[]")}catch{}localStorage.setItem(EXTRA_MEM_KEY,JSON.stringify(prior.concat(items)));chapters=chapters.concat(items);e.target.reset();$("studio-msg").textContent="Saved "+items.length+" memory item(s).";showToast("A new moment, kept close.")})});
-tickClock();setInterval(tickClock,1000);
+(() => {
+  const schedule = window.HASINI_SCHEDULE || {};
+  const events = schedule.events || [];
+  const baseChapters = schedule.chapters || [];
+  let chapters = [...baseChapters];
+  let chapterIdx = 0;
+  let memoryIdx = 0;
+  let seasonOverride = "auto";
+  let timeOverride = "auto";
+  let activeView = "landing";
+  let toastTimer;
+  let viewerReturnFocus = null;
+  const $ = id => document.getElementById(id);
+  const AUTH_FLAG = "hasini_studio_auth_v4";
+  const CREDS_KEY = "hasini_studio_creds_v4";
+  const EXTRA_MEM_KEY = "hasini_extra_memories_v4";
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const timezone = "Africa/Nairobi";
+
+  function nairobiParts(date = new Date()) {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+    }).formatToParts(date);
+    return Object.fromEntries(parts.filter(p => p.type !== "literal").map(p => [p.type, Number(p.value)]));
+  }
+  function nairobiDate(parts) {
+    return new Date(Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour || 0, parts.minute || 0, parts.second || 0));
+  }
+  function resolvePhase(parts) {
+    if (timeOverride !== "auto") return timeOverride;
+    const h = parts.hour;
+    if (h >= 5 && h < 8) return "dawn";
+    if (h >= 8 && h < 16) return "day";
+    if (h >= 16 && h < 19) return "golden";
+    return "night";
+  }
+  function findEvent(id) { return events.find(event => event.id === id); }
+  function resolveEvent(parts) {
+    if (seasonOverride !== "auto") return findEvent(seasonOverride) || findEvent("holiday") || events[0];
+    const m = parts.month, d = parts.day;
+    if (m === 12 && d === 24) return findEvent("christmas-eve");
+    if (m === 12 && d === 25) return findEvent("christmas");
+    if (m === 12 && d === 26) return findEvent("boxing-day");
+    if (m === 12 && d >= 27 && d <= 30) return findEvent("holiday");
+    if (m === 12 && d === 31) return findEvent("new-years-eve");
+    if (m === 1 && d === 1) return findEvent("new-year");
+    if (m === 1 && d >= 2 && d <= 6) return findEvent("holiday");
+    if (m === 2 && d === 14) return findEvent("valentines");
+    if (m === 7 && d === 20) return findEvent("birthday");
+    return findEvent("holiday") || events[0];
+  }
+  function nextMilestone(parts) {
+    const now = nairobiDate(parts);
+    return events.map(event => {
+      const year = parts.year + ((event.month < parts.month || (event.month === parts.month && event.day <= parts.day)) ? 1 : 0);
+      const target = new Date(Date.UTC(year, event.month - 1, event.day, event.hour || 0, event.minute || 0));
+      return { event, diff: target - now };
+    }).filter(item => item.diff > 0).sort((a, b) => a.diff - b.diff)[0] || null;
+  }
+  function formatTime(parts) {
+    return new Intl.DateTimeFormat("en-GB", { timeZone: timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
+  }
+  function tickClock() {
+    const parts = nairobiParts();
+    const event = resolveEvent(parts);
+    const phase = resolvePhase(parts);
+    const clock = $("live-clock");
+    if (clock) clock.textContent = formatTime(parts);
+    $("live-date-label").textContent = new Intl.DateTimeFormat("en-GB", { timeZone: timezone, weekday: "short", day: "numeric", month: "short" }).format(new Date());
+    document.body.dataset.season = event.id;
+    $("live-season-pill").textContent = event.badge || "Holiday season";
+    $("home-edition").textContent = event.edition || "CHRISTMAS 2026 · NEW YEAR 2027";
+    $("center-eyebrow").textContent = event.kicker || "A LITTLE HOLIDAY MAGIC";
+    $("center-greeting").textContent = event.greeting || "My Shawty";
+    $("center-sub").textContent = event.sub || "MY SHAWTY · HASINI🥵";
+    $("scene-time-label").textContent = phase === "night" ? "A little magic beneath the stars" : phase === "golden" ? "The village in its golden hour" : phase === "dawn" ? "A soft beginning to the day" : "A bright little winter day";
+    const winterSeason = ["christmas-eve", "christmas", "boxing-day", "holiday", "new-years-eve", "new-year"].includes(event.id);
+    $("snowman-note").hidden = !winterSeason;
+    $("snowman-note").setAttribute("aria-label", winterSeason ? "Play with the snowman" : "A little winter visitor");
+    const next = nextMilestone(parts);
+    if (next) {
+      const seconds = Math.max(0, Math.floor(next.diff / 1000));
+      const days = Math.floor(seconds / 86400);
+      const hours = Math.floor(seconds % 86400 / 3600);
+      const mins = Math.floor(seconds % 3600 / 60);
+      $("countdown-caption").textContent = "Until " + next.event.name;
+      $("countdown-timer").textContent = days + "d · " + String(hours).padStart(2, "0") + "h · " + String(mins).padStart(2, "0") + "m";
+    } else {
+      $("countdown-caption").textContent = "A little moment at a time";
+      $("countdown-timer").textContent = "Here with you";
+    }
+    if (window.HASINI_CANVAS) window.HASINI_CANVAS.setState(event.id, phase);
+  }
+
+  function showToast(message) {
+    const el = $("toast");
+    el.textContent = message;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+  }
+  function imageSources(file) {
+    if (!file) return [];
+    if (file.startsWith("data:") || file.startsWith("http")) return [file];
+    return ["./assets/images/" + file, "./" + file, "https://raw.githubusercontent.com/dkDesign254/my-shawty-2026/main/" + file];
+  }
+  function loadImage(img, file) {
+    const sources = imageSources(file);
+    let index = 0;
+    img.onerror = () => { index += 1; if (index < sources.length) img.src = sources[index]; };
+    if (sources.length) img.src = sources[0];
+  }
+  function createChapterImage(chapter) {
+    const img = new Image();
+    img.alt = chapter.title || "A memory";
+    img.decoding = "async";
+    img.addEventListener("load", () => img.classList.add("is-ready"), { once: true });
+    loadImage(img, chapter.file);
+    return img;
+  }
+  function renderChapter() {
+    const chapter = chapters[chapterIdx];
+    if (!chapter) return;
+    $("chapter-label").textContent = [chapter.label, chapter.tag].filter(Boolean).join(" · ");
+    $("chapter-title").textContent = chapter.title || "A moment worth keeping";
+    $("chapter-text").textContent = chapter.text || "";
+    const media = $("chapter-media");
+    media.replaceChildren(createChapterImage(chapter));
+    const progress = $("story-progress");
+    progress.replaceChildren();
+    chapters.forEach((item, index) => {
+      const mark = document.createElement("span");
+      if (index === chapterIdx) mark.className = "active";
+      mark.setAttribute("aria-hidden", "true");
+      progress.appendChild(mark);
+    });
+    $("prev-chapter").textContent = chapterIdx === 0 ? "Home" : "Previous";
+    $("next-chapter").innerHTML = chapterIdx === chapters.length - 1
+      ? 'Read your letter <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>'
+      : 'Next chapter <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
+  }
+  function renderMoodboard() {
+    const grid = $("mood-grid");
+    grid.replaceChildren();
+    chapters.forEach((chapter, index) => {
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "mood-tile";
+      tile.setAttribute("aria-label", "View memory: " + chapter.title);
+      tile.style.setProperty("--focus", chapter.focus || "50% 34%");
+      const img = new Image();
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      loadImage(img, chapter.file);
+      const caption = document.createElement("span");
+      caption.textContent = chapter.title || "A little moment";
+      tile.append(img, caption);
+      tile.addEventListener("click", () => openMemory(index, tile));
+      grid.appendChild(tile);
+    });
+  }
+  function renderMemoryViewer() {
+    const chapter = chapters[memoryIdx];
+    if (!chapter) return;
+    $("viewer-index").textContent = "MEMORY " + String(memoryIdx + 1).padStart(2, "0") + " / " + String(chapters.length).padStart(2, "0");
+    $("viewer-tag").textContent = [chapter.date, chapter.tag].filter(Boolean).join(" · ");
+    $("viewer-title").textContent = chapter.title || "A moment worth keeping";
+    $("viewer-text").textContent = chapter.text || "";
+    const img = $("viewer-image");
+    img.classList.remove("is-ready");
+    img.alt = chapter.title || "A memory";
+    img.onload = () => img.classList.add("is-ready");
+    loadImage(img, chapter.file);
+    $("viewer-prev").disabled = memoryIdx === 0;
+    $("viewer-next").disabled = memoryIdx === chapters.length - 1;
+    $("viewer-prev").style.opacity = memoryIdx === 0 ? ".35" : "1";
+    $("viewer-next").style.opacity = memoryIdx === chapters.length - 1 ? ".35" : "1";
+  }
+  function openMemory(index, returnFocus) {
+    memoryIdx = index;
+    viewerReturnFocus = returnFocus || document.activeElement;
+    renderMemoryViewer();
+    const viewer = $("memory-viewer");
+    viewer.classList.add("open");
+    viewer.setAttribute("aria-hidden", "false");
+    document.body.classList.add("viewer-open");
+    $("viewer-close").focus();
+  }
+  function closeMemory() {
+    const viewer = $("memory-viewer");
+    viewer.classList.remove("open");
+    viewer.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("viewer-open");
+    if (viewerReturnFocus && viewerReturnFocus.isConnected) viewerReturnFocus.focus();
+  }
+  function changeMemory(direction) {
+    const next = memoryIdx + direction;
+    if (next < 0 || next >= chapters.length) return;
+    memoryIdx = next;
+    renderMemoryViewer();
+  }
+  function renderSchedule() {
+    const list = $("schedule-list");
+    list.replaceChildren();
+    events.forEach(event => {
+      const row = document.createElement("div");
+      row.className = "schedule-row";
+      const info = document.createElement("div");
+      const name = document.createElement("strong");
+      const date = document.createElement("small");
+      const preview = document.createElement("button");
+      name.textContent = event.name;
+      date.textContent = event.dateLabel || (event.month + "/" + event.day);
+      info.append(name, date);
+      preview.type = "button";
+      preview.className = "mini-link";
+      preview.textContent = "Preview";
+      preview.addEventListener("click", () => {
+        seasonOverride = event.id;
+        $("season-override").value = event.id;
+        tickClock();
+        showView("landing");
+      });
+      row.append(info, preview);
+      list.appendChild(row);
+    });
+  }
+  function closeDrawer(restore = true) {
+    const drawer = $("drawer");
+    drawer.classList.remove("open");
+    $("drawer-backdrop").classList.remove("open");
+    drawer.setAttribute("aria-hidden", "true");
+    $("menu-btn").setAttribute("aria-expanded", "false");
+    if (restore && drawerReturnFocus && drawerReturnFocus.isConnected) drawerReturnFocus.focus();
+  }
+  let drawerReturnFocus = null;
+  function openDrawer() {
+    drawerReturnFocus = document.activeElement;
+    const drawer = $("drawer");
+    drawer.classList.add("open");
+    $("drawer-backdrop").classList.add("open");
+    drawer.setAttribute("aria-hidden", "false");
+    $("menu-btn").setAttribute("aria-expanded", "true");
+    drawer.querySelector("button,select").focus();
+  }
+  function showView(name) {
+    let target = name;
+    if (name === "studio" && sessionStorage.getItem(AUTH_FLAG) !== "ok") target = "studio-auth";
+    const panel = $("panel-" + target);
+    if (!panel) return;
+    closeDrawer(false);
+    document.querySelectorAll(".view").forEach(view => {
+      view.classList.remove("active");
+      view.setAttribute("aria-hidden", "true");
+      view.inert = true;
+    });
+    panel.inert = false;
+    panel.setAttribute("aria-hidden", "false");
+    panel.classList.add("active");
+    activeView = target;
+    document.body.dataset.view = target;
+    document.querySelectorAll(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.view === target || (target.startsWith("studio") && button.dataset.view === "moodboard")));
+    if (target === "story") renderChapter();
+    if (target === "moodboard") renderMoodboard();
+    if (target === "calendar") renderSchedule();
+    if (target === "letter") $("panel-letter").querySelector(".letter-body").scrollTop = 0;
+    const focus = panel.querySelector("h1,h2,button");
+    if (focus) {
+      if (!focus.hasAttribute("tabindex")) focus.setAttribute("tabindex", "-1");
+      focus.focus({ preventScroll: true });
+    }
+  }
+  function moveChapter(direction) {
+    const next = chapterIdx + direction;
+    if (next < 0) { showView("landing"); return; }
+    if (next >= chapters.length) { showView("letter"); return; }
+    const layout = $("story-layout");
+    layout.classList.add("is-changing");
+    setTimeout(() => {
+      chapterIdx = next;
+      renderChapter();
+      requestAnimationFrame(() => layout.classList.remove("is-changing"));
+    }, reduceMotion.matches ? 0 : 130);
+  }
+
+  document.querySelectorAll("[data-view]").forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
+  $("unwrap-btn").addEventListener("click", () => { chapterIdx = 0; showView("story"); });
+  $("prev-chapter").addEventListener("click", () => moveChapter(-1));
+  $("next-chapter").addEventListener("click", () => moveChapter(1));
+  $("menu-btn").addEventListener("click", openDrawer);
+  $("close-drawer").addEventListener("click", () => closeDrawer());
+  $("drawer-backdrop").addEventListener("click", () => closeDrawer());
+  $("season-override").addEventListener("change", event => { seasonOverride = event.target.value; tickClock(); });
+  $("time-sim").addEventListener("change", tickClock);
+  $("viewer-close").addEventListener("click", closeMemory);
+  $("viewer-backdrop").addEventListener("click", closeMemory);
+  $("viewer-prev").addEventListener("click", () => changeMemory(-1));
+  $("viewer-next").addEventListener("click", () => changeMemory(1));
+  $("viewer-chapter").addEventListener("click", () => { chapterIdx = memoryIdx; closeMemory(); showView("story"); });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      if ($("memory-viewer").classList.contains("open")) { closeMemory(); return; }
+      if ($("drawer").classList.contains("open")) { closeDrawer(); return; }
+    }
+    if ($("drawer").classList.contains("open") && event.key === "Tab") {
+      const focusables = [...$("drawer").querySelectorAll("button,select")];
+      if (event.shiftKey && document.activeElement === focusables[0]) { event.preventDefault(); focusables.at(-1).focus(); }
+      else if (!event.shiftKey && document.activeElement === focusables.at(-1)) { event.preventDefault(); focusables[0].focus(); }
+    }
+    if ($("memory-viewer").classList.contains("open") && (event.key === "ArrowRight" || event.key === "ArrowLeft")) changeMemory(event.key === "ArrowRight" ? 1 : -1);
+    if (activeView === "story" && (event.key === "ArrowRight" || event.key === "ArrowLeft")) moveChapter(event.key === "ArrowRight" ? 1 : -1);
+  });
+
+  let touchStart = null;
+  $("story-layout").addEventListener("touchstart", event => {
+    if (event.touches.length === 1) touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+  }, { passive: true });
+  $("story-layout").addEventListener("touchend", event => {
+    if (!touchStart) return;
+    const dx = event.changedTouches[0].clientX - touchStart.x;
+    const dy = event.changedTouches[0].clientY - touchStart.y;
+    touchStart = null;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) moveChapter(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  let viewerTouchStart = null;
+  $("viewer-image").addEventListener("touchstart", event => {
+    if (event.touches.length === 1) viewerTouchStart = event.touches[0].clientX;
+  }, { passive: true });
+  $("viewer-image").addEventListener("touchend", event => {
+    if (viewerTouchStart === null) return;
+    const dx = event.changedTouches[0].clientX - viewerTouchStart;
+    viewerTouchStart = null;
+    if (Math.abs(dx) > 55) changeMemory(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+  $("snowman-note").addEventListener("click", () => {
+    const snowman = $("snowman-note");
+    snowman.classList.remove("is-playing");
+    void snowman.offsetWidth;
+    snowman.classList.add("is-playing");
+    showToast("A little snow dance, just for you.");
+    snowman.addEventListener("animationend", () => snowman.classList.remove("is-playing"), { once: true });
+  });
+
+  const savedTheme = localStorage.getItem("my_shawty_theme_v2") || "light";
+  document.body.dataset.theme = savedTheme;
+  function updateThemeControl() {
+    const dark = document.body.dataset.theme === "dark";
+    $("mode-btn").setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    $("mode-btn").innerHTML = dark
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.6 8.6 0 0 1 8.9 3.8 8.8 8.8 0 1 0 20.2 15.1Z"/></svg>';
+  }
+  $("mode-btn").addEventListener("click", () => {
+    document.body.dataset.theme = document.body.dataset.theme === "dark" ? "light" : "dark";
+    localStorage.setItem("my_shawty_theme_v2", document.body.dataset.theme);
+    updateThemeControl();
+  });
+  updateThemeControl();
+
+  let extra = [];
+  try { extra = JSON.parse(localStorage.getItem(EXTRA_MEM_KEY) || "[]"); } catch {}
+  chapters = chapters.concat(extra);
+  $("auth-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const email = $("auth-email").value.trim().toLowerCase();
+    const password = $("auth-pass").value;
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(CREDS_KEY) || "null"); } catch {}
+    if (!saved) {
+      localStorage.setItem(CREDS_KEY, JSON.stringify({ email, pass: password }));
+      sessionStorage.setItem(AUTH_FLAG, "ok");
+      showView("studio");
+    } else if (saved.email === email && saved.pass === password) {
+      sessionStorage.setItem(AUTH_FLAG, "ok");
+      showView("studio");
+    } else $("auth-msg").textContent = "Those details don't match.";
+  });
+  $("lock-studio").addEventListener("click", () => { sessionStorage.removeItem(AUTH_FLAG); showView("landing"); });
+  $("studio-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const title = $("mem-title").value.trim();
+    const tag = $("mem-tag").value.trim() || "A little moment";
+    const note = $("mem-text").value.trim();
+    const files = [...$("mem-files").files];
+    const base = { id: "memory-" + Date.now(), label: "A new chapter", tag, title, text: note, file: "" };
+    const read = files.length ? Promise.all(files.map((file, index) => new Promise(resolve => {
+      const reader = new FileReader();
+      reader.onload = () => resolve({ ...base, id: base.id + "-" + index, title: files.length > 1 ? title + " (" + (index + 1) + ")" : title, file: reader.result });
+      reader.readAsDataURL(file);
+    }))) : Promise.resolve([{ ...base, file: "IMG-20261225-WA0008.jpg" }]);
+    read.then(items => {
+      let prior = [];
+      try { prior = JSON.parse(localStorage.getItem(EXTRA_MEM_KEY) || "[]"); } catch {}
+      localStorage.setItem(EXTRA_MEM_KEY, JSON.stringify(prior.concat(items)));
+      chapters = chapters.concat(items);
+      event.target.reset();
+      $("studio-msg").textContent = "Saved " + items.length + " memory item(s).";
+      showToast("A new moment, kept close.");
+    });
+  });
+
+  tickClock();
+  setInterval(tickClock, 30000);
+})();
