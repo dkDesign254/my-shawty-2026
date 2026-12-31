@@ -11,9 +11,10 @@ The catalogue lives in `data/messages.js`. Every entry belongs to a category and
 - **Seasonal notes:** Christmas, New Year's Eve and New Year's Day.
 - **Our relationship:** Valentine's Day, anniversaries and shared relationship milestones.
 - **Birthdays:** annual birthday notes focused on Hasini's character, growth and hopes.
-- **Life milestones:** education, work, achievements, transitions, personal victories and life updates.
+- **Life milestones:** education, work, achievements, transitions and personal victories.
+- **Life updates:** smaller changes, new routines, places, decisions and the details of an ordinary season.
 
-Use `published` only when the message is ready to be read. Use `planned` for future occasions and `template` for reusable milestone structures. Do not invent personal details or memories to fill a draft. Build future messages from real conversations, photographs and context supplied for that occasion.
+Use `published` only when the message is ready to be read. Use `planned` for future occasions and `template` for reusable milestone and life-update structures. Do not invent personal details or memories to fill a draft. Build future messages from real conversations, photographs and context supplied for that occasion.
 
 ## New Year 2027
 
