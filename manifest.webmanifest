@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "My Shawty — A little world for Hasini",
+  "short_name": "My Shawty",
+  "description": "A private collection of shared moments, letters and memories.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#087a48",
+  "theme_color": "#087a48",
+  "categories": ["lifestyle", "entertainment"],
+  "icons": [
+    {"src":"./assets/app-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
