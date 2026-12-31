@@ -1,0 +1,111 @@
+name: Android production release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: "Semantic version, for example 1.0.0"
+        required: true
+        type: string
+  push:
+    tags:
+      - "android-v*"
+
+permissions:
+  contents: read
+
+jobs:
+  signed-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Validate release version
+        id: version
+        shell: bash
+        run: |
+          VERSION="${{ inputs.release_version }}"
+          if [ -z "$VERSION" ]; then VERSION="${GITHUB_REF_NAME#android-v}"; fi
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "A valid semantic version is required (for example 1.0.0)." >&2
+            exit 1
+          fi
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Require protected signing secrets
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE" || { echo "Missing ANDROID_KEYSTORE_BASE64"; exit 1; }
+          test -n "$STORE_PASSWORD" || { echo "Missing ANDROID_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$KEY_ALIAS" || { echo "Missing ANDROID_KEY_ALIAS"; exit 1; }
+          test -n "$KEY_PASSWORD" || { echo "Missing ANDROID_KEY_PASSWORD"; exit 1; }
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install JavaScript dependencies
+        run: npm install --no-audit --no-fund
+      - name: Prepare the mobile web bundle
+        run: npm run build:android:web
+      - name: Generate and sync Android wrapper
+        run: |
+          npx cap add android
+          npx cap sync android
+      - name: Configure release version and signing
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.value }}
+          VERSION_CODE: ${{ github.run_number }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/android-signing"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/android-signing/release.keystore"
+          test -s "$RUNNER_TEMP/android-signing/release.keystore"
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/android-signing/release.keystore"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const path = 'android/app/build.gradle';
+          let gradle = fs.readFileSync(path, 'utf8');
+          if (!/versionCode\s+\d+/.test(gradle) || !/versionName\s+['"][^'"]+['"]/.test(gradle)) {
+            throw new Error('Could not safely locate Android versionCode/versionName in generated Gradle file.');
+          }
+          gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode ' + process.env.VERSION_CODE);
+          gradle = gradle.replace(/versionName\s+['"][^'"]+['"]/, "versionName '" + process.env.RELEASE_VERSION + "'");
+          gradle += "\n\n// Release signing is injected only in CI from protected GitHub secrets.\nandroid {\n  signingConfigs {\n    productionRelease {\n      storeFile file(System.getenv('ANDROID_KEYSTORE_PATH'))\n      storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')\n      keyAlias System.getenv('ANDROID_KEY_ALIAS')\n      keyPassword System.getenv('ANDROID_KEY_PASSWORD')\n    }\n  }\n  buildTypes {\n    release { signingConfig signingConfigs.productionRelease }\n  }\n}\n";
+          fs.writeFileSync(path, gradle);
+          NODE
+      - name: Build signed APK and Android App Bundle
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/android-signing/release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon assembleRelease bundleRelease
+      - name: Verify APK signature
+        shell: bash
+        run: |
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose android/app/build/outputs/apk/release/app-release.apk
+      - name: Upload signed release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-shawty-android-release-${{ steps.version.outputs.value }}
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 90
