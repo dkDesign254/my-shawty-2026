@@ -516,7 +516,7 @@
     [...groups.entries()].forEach(([month,items],i)=>{
       const section=document.createElement("section");section.className="memory-album";
       const header=document.createElement("div");header.className="album-header";
-      const toggle=document.createElement("button");toggle.type="button";toggle.className="album-heading";toggle.setAttribute("aria-expanded",String(i===0));toggle.setAttribute("aria-controls","album-content-"+i);
+      const toggle=document.createElement("button");toggle.type="button";toggle.className="album-heading";toggle.setAttribute("aria-controls","album-content-"+i);
       const title=document.createElement("span");title.className="album-title";title.textContent=month;
       const count=document.createElement("span");count.className="album-count";count.textContent=items.length+(items.length===1?" photograph":" photographs");
       const isOpen = expandedMonths.size ? expandedMonths.has(month) : i === 0;
