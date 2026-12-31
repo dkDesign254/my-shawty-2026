@@ -69,6 +69,27 @@
   function formatTime(parts) {
     return new Intl.DateTimeFormat("en-GB", { timeZone: timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
   }
+  function renderEventPhotoSet(message) {
+    const stack = $("new-year-photo-stack");
+    if (!stack) return;
+    stack.replaceChildren();
+    const positions = ["back", "middle", "front"];
+    (message.photoSet || []).slice(0, 3).forEach((photo, index) => {
+      const figure = document.createElement("figure");
+      figure.className = "new-year-photo new-year-photo--" + positions[index];
+      const image = new Image();
+      image.alt = photo.alt || "A photograph from our memories";
+      image.loading = index === 0 ? "eager" : "lazy";
+      image.decoding = "async";
+      loadImage(image, photo.file);
+      const caption = document.createElement("figcaption");
+      caption.textContent = photo.label || "A moment to keep";
+      figure.append(image, caption);
+      stack.appendChild(figure);
+    });
+    stack.hidden = !message.photoSet || message.photoSet.length === 0;
+  }
+
   function renderLetter(event) {
     const messageId = (event.id === "new-years-eve" || event.id === "new-year")
       ? "new-year-2027"
@@ -84,6 +105,7 @@
     const body = $("letter-body");
     if (!message || !body) return;
     activeMessageId = messageId;
+    renderEventPhotoSet(message);
     body.replaceChildren();
     const kicker = document.createElement("p");
     kicker.className = "letter-kicker";
