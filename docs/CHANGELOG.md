@@ -203,3 +203,14 @@ The first Playwright screenshots exposed a second viewport offset: the app stage
 - Documented the seasonal message taxonomy and future life-milestone editorial workflow in `docs/SEASONAL_MESSAGES_AND_LIFE_ARCHIVE.md`.
 
 **Verification boundary:** PR #12 CI must pass before merge. Local memories are stored in the browser profile. Cross-device cloud sync remains unverified and is not represented as a live feature.
+
+## 2026-12-31 — New Year mobile layout correction v2
+
+**Reason:** The first mobile correction was merged without verified phone-browser evidence. The countdown panel was still reported as expanding over the landing hero.
+
+**Changes:**
+- Added a final, high-specificity mobile reset for the New Year's Eve and New Year's Day hero and countdown.
+- Explicitly reset all four inset edges and bound the countdown's width and height.
+- Added a version query to the stylesheet reference so browsers request the corrected CSS instead of reusing an older cached stylesheet.
+
+**Verification:** Source-level correction committed for deployment. Live phone-browser verification remains outstanding; do not mark the release complete until the deployed page is inspected at mobile and desktop widths.
