@@ -783,3 +783,46 @@ body[data-theme="dark"] .archive-visit{border-color:#8de2a7}
     height:clamp(138px,20vh,185px);
   }
 }
+
+
+/* Mobile New Year v2: explicit inset reset and bounded countdown sizing. */
+@media screen and (max-width:700px){
+  body[data-season="new-years-eve"] .hero-copy,
+  body[data-season="new-year"] .hero-copy{
+    position:absolute !important;
+    inset:13% 12px auto 12px !important;
+    width:auto !important;
+    height:auto !important;
+    min-height:0 !important;
+    max-height:none !important;
+    box-sizing:border-box !important;
+    transform:none !important;
+  }
+  body[data-season="new-years-eve"] .countdown-chip,
+  body[data-season="new-year"] .countdown-chip{
+    position:absolute !important;
+    inset:62px 12px auto auto !important;
+    display:flex !important;
+    flex:0 0 auto !important;
+    width:max-content !important;
+    min-width:0 !important;
+    max-width:min(220px,calc(100vw - 24px)) !important;
+    height:auto !important;
+    min-height:0 !important;
+    max-height:64px !important;
+    box-sizing:border-box !important;
+    overflow:hidden !important;
+    padding:6px 9px !important;
+    gap:2px !important;
+  }
+  body[data-season="new-years-eve"] .countdown-chip span,
+  body[data-season="new-year"] .countdown-chip span{
+    font-size:8px !important;
+    line-height:1.2 !important;
+  }
+  body[data-season="new-years-eve"] .countdown-chip strong,
+  body[data-season="new-year"] .countdown-chip strong{
+    font-size:11px !important;
+    line-height:1.2 !important;
+  }
+}
