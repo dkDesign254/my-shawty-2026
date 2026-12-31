@@ -3,9 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:browser": "node scripts/browser-smoke.mjs"
+    "test:browser": "node scripts/browser-smoke.mjs",
+    "build:android:web": "node scripts/build-android-web.mjs"
   },
   "devDependencies": {
-    "playwright": "1.57.0"
+    "playwright": "1.57.0",
+    "@capacitor/android": "7.4.3",
+    "@capacitor/cli": "7.4.3",
+    "@capacitor/core": "7.4.3"
   }
 }
