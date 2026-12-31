@@ -142,6 +142,10 @@
     $("live-date-label").textContent = new Intl.DateTimeFormat("en-GB", { timeZone: timezone, weekday: "short", day: "numeric", month: "short" }).format(new Date());
     document.body.dataset.season = event.id;
     $("live-season-pill").textContent = event.badge || "Holiday season";
+    $("wordmark-year").textContent = " / " + parts.year;
+    document.title = "My Shawty · " + event.name + " · " + parts.year;
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.content = ["new-years-eve", "new-year"].includes(event.id) ? "#172a60" : event.id === "valentines" ? "#9d1747" : event.id === "birthday" ? "#71308d" : "#087a48";
     $("home-edition").textContent = event.edition || "CHRISTMAS 2026 · NEW YEAR 2027";
     $("center-eyebrow").textContent = event.kicker || "A LITTLE HOLIDAY MAGIC";
     $("center-greeting").textContent = event.greeting || "My Shawty";
