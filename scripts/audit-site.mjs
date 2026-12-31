@@ -41,6 +41,7 @@ if (!html.includes("beautiful-snowman-winter-landscape.webp")) errors.push("Opti
 if (!app.includes("file.startsWith(\"blob:\")")) errors.push("Image loader does not recognise browser blob URLs.");
 if (!app.includes("async function restoreStoredPhotos()") || !app.includes("restoreStoredPhotos();")) errors.push("Saved IndexedDB memories are not restored on startup.");
 if (!app.includes("async function compressMemoryImage(file)")) errors.push("Memory upload image compression is missing.");
+if (!app.includes("originalBlob: file") || !app.includes("async function downloadMemoryOriginal()") || !html.includes('id="viewer-download"')) errors.push("Full-resolution memory originals must be retained and exportable from the photo viewer.");
 if (!html.includes("id=\"preface-contents\"") || !html.includes("id=\"chapter-contents-btn\"") || !html.includes("id=\"preface-back-btn\"")) errors.push("Storybook page navigation controls are incomplete.");
 if (!html.includes("With love, Bear 🐻")) errors.push("The approved letter sign-off is missing.");
 if (!css.includes("@media(max-width:700px)") || !css.includes("height:calc(100dvh - var(--header-h))")) errors.push("Mobile viewport layout checks are missing.");
