@@ -4,7 +4,8 @@ window.HASINI_MESSAGES = {
     { id: "seasonal", label: "Seasonal notes", description: "Christmas, New Year and the little seasons in between." },
     { id: "relationship", label: "Our relationship", description: "The moments, milestones and promises that belong to us." },
     { id: "birthday", label: "Birthdays", description: "Celebrating the person and the life she is growing into." },
-    { id: "life-milestone", label: "Life milestones", description: "New chapters, achievements, changes and personal victories." }
+    { id: "life-milestone", label: "Life milestones", description: "New chapters, achievements, changes and personal victories." },
+    { id: "life-update", label: "Life updates", description: "The smaller changes, new routines, places and chapters that make up a life." }
   ],
   entries: {
     "christmas-2026": {
@@ -38,6 +39,7 @@ window.HASINI_MESSAGES = {
     },
     "valentines-2027": { category: "relationship", status: "planned", date: "2027-02-14", title: "Valentine's Day 2027", note: "To be written from the moments, conversations and details that are true to us." },
     "birthday-2027": { category: "birthday", status: "planned", date: "2027-07-20", title: "Hasini's birthday 2027", note: "A birthday letter celebrating her character, growth, hopes and the year she is stepping into." },
-    "life-milestone-template": { category: "life-milestone", status: "template", title: "A new chapter", note: "Record the milestone, what it took to reach it, what it means to her, and the hopes for what comes next." }
+    "life-milestone-template": { category: "life-milestone", status: "template", title: "A new chapter", note: "Record the milestone, what it took to reach it, what it means to her, and the hopes for what comes next." },
+    "life-update-template": { category: "life-update", status: "template", title: "A little life update", note: "Record what has changed, what feels new, what matters in this season, and what she may want to remember about it." }
   }
 };
