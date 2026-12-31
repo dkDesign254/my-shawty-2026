@@ -505,6 +505,7 @@
   function toggleAutoplay(){if(autoplayTimer){stopAutoplay();return;}if(memories.length<2){showToast("Add another photo to play the reel.");return;}const b=$("viewer-autoplay");b.textContent="Pause reel";b.setAttribute("aria-pressed","true");autoplayTimer=setInterval(()=>{memoryIdx=(memoryIdx+1)%memories.length;renderMemoryViewer();},3200);}
   function renderMoodboard() {
     const grid=$("mood-grid"), albums=$("memory-albums"), highlights=$("memory-highlights");
+    const hasExistingAlbums = !!albums.querySelector(".memory-album");
     const expandedMonths = new Set([...albums.querySelectorAll(".memory-album")].filter(section => section.querySelector(".album-heading")?.getAttribute("aria-expanded") === "true").map(section => section.querySelector(".album-title")?.textContent).filter(Boolean));
     grid.replaceChildren();albums.replaceChildren();highlights.replaceChildren();
     const allSorted=[...memories].sort((a,b)=>memoryTimestamp(b)-memoryTimestamp(a));
@@ -519,7 +520,7 @@
       const toggle=document.createElement("button");toggle.type="button";toggle.className="album-heading";toggle.setAttribute("aria-controls","album-content-"+i);
       const title=document.createElement("span");title.className="album-title";title.textContent=month;
       const count=document.createElement("span");count.className="album-count";count.textContent=items.length+(items.length===1?" photograph":" photographs");
-      const isOpen = expandedMonths.size ? expandedMonths.has(month) : i === 0;
+      const isOpen = hasExistingAlbums ? expandedMonths.has(month) : i === 0;
       toggle.setAttribute("aria-expanded",String(isOpen));
       const mark=document.createElement("span");mark.className="album-chevron";mark.setAttribute("aria-hidden","true");mark.innerHTML=isOpen?'<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>':'<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
       toggle.append(title,count,mark);
