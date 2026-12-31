@@ -7,7 +7,7 @@
   let chapters = [...baseChapters];
   // The six authored story chapters also seed the scrapbook as independent photo records.
   // Separate IDs keep photo viewing distinct from chapter navigation and prevent the album filter
-  // from accidentally removing every starter photograph.
+  // from accidentally removing every starter media item.
   let memories = baseChapters.map(chapter => ({ ...chapter, id: "photo-" + chapter.id, text: "" }));
   let autoplayTimer = null;
   let chapterIdx = 0;
@@ -91,16 +91,7 @@
     stack.hidden = !message.photoSet || message.photoSet.length === 0;
   }
 
-  function renderLetter(event) {
-    const messageId = (event.id === "new-years-eve" || event.id === "new-year")
-      ? "new-year-2027"
-      : event.id === "christmas" || event.id === "christmas-eve"
-        ? "christmas-2026"
-        : event.id === "valentines"
-          ? "valentines-2027"
-          : event.id === "birthday"
-            ? "birthday-2027"
-            : "new-year-2027";
+  function renderMessage(messageId) {
     if (messageId === activeMessageId) return;
     const message = messageEntries[messageId];
     const body = $("letter-body");
@@ -115,7 +106,7 @@
     greeting.className = "letter-greeting";
     greeting.textContent = message.greeting || "My Shawty,";
     body.append(kicker, greeting);
-    const paragraphs = message.paragraphs || (message.status === "planned" ? [message.note || "This part of our story is still being written."] : []);
+    const paragraphs = message.paragraphs || (message.note ? [message.note] : []);
     paragraphs.forEach(copy => {
       const paragraph = document.createElement("p");
       paragraph.textContent = copy;
@@ -132,6 +123,18 @@
     body.scrollTop = 0;
     $("panel-letter").dataset.messageCategory = message.category || "seasonal";
     $("panel-letter").dataset.messageId = messageId;
+  }
+  function renderLetter(event) {
+    const messageId = (event.id === "new-years-eve" || event.id === "new-year")
+      ? "new-year-2027"
+      : event.id === "christmas" || event.id === "christmas-eve" || event.id === "boxing-day"
+        ? "christmas-2026"
+        : event.id === "valentines"
+          ? "valentines-2027"
+          : event.id === "birthday"
+            ? "birthday-2027"
+            : "new-year-2027";
+    renderMessage(messageId);
   }
 
   function tickClock() {
@@ -419,6 +422,7 @@
       memories = [...baseChapters, ...local, ...cloudItems];
       memories.sort((a,b) => memoryTimestamp(b) - memoryTimestamp(a));
       if (activeView === "moodboard") renderMoodboard();
+      if (activeView === "archive") renderArchive();
       return cloudItems.length;
     } catch (error) {
       console.warn("Shared memories could not be refreshed:", error);
@@ -442,14 +446,16 @@
       for (let index = 0; index < files.length; index += 1) {
         const file = files[index];
         try {
-          if (!file.type.startsWith("image/")) throw new Error("This file is not an image.");
+          const isVideo = file.type.startsWith("video/");
+          if (!file.type.startsWith("image/") && !isVideo) throw new Error("Choose an image or video file.");
+          if (isVideo && file.size > 250 * 1024 * 1024) throw new Error("Videos must be 250 MB or smaller.");
           const taken = await photoCaptureDate(file);
           const meta = describeMemoryMoment(taken, memories.length + index, file.name);
-          const processed = await compressMemoryImage(file);
+          const processed = isVideo ? { blob:file, width:0, height:0, originalBytes:file.size } : await compressMemoryImage(file);
           let id = "memory-" + Date.now() + "-" + index + "-" + Math.random().toString(36).slice(2, 7);
           // Local-first by design: photo saving never depends on authentication or cloud availability.
           const memory = {
-            id, cloudId: null, cloud: false, label: "Memory", tag: meta.date, title: meta.title, text: meta.text,
+            id, cloudId: null, cloud: false, mediaType: isVideo ? "video" : "image", label: isVideo ? "Video" : "Photo", tag: meta.date, title: meta.title, text: meta.text,
             date: meta.date, takenAt: taken.getTime(), createdAt: Date.now(), file: "", width: processed.width,
             height: processed.height, originalName: file.name, originalBytes: processed.originalBytes
           };
@@ -468,10 +474,11 @@
         memories.sort((a,b) => memoryTimestamp(b) - memoryTimestamp(a));
         window.dispatchEvent(new CustomEvent(MEMORY_UPDATE_EVENT, { detail: { count: saved.length } }));
         if (activeView === "moodboard") renderMoodboard();
+        if (activeView === "archive") renderArchive();
         if (activeView === "story" && bookStage === "chapters") renderChapter();
         const message = saved.length + (saved.length === 1 ? " memory added to this device." : " memories added to this device.");
         const syncStatus = $("memory-sync-status");
-        if (syncStatus) syncStatus.textContent = "Saved here. No sign-in needed; your photos are organised by capture date and stay in this browser profile.";
+        if (syncStatus) syncStatus.textContent = "Saved here. No sign-in needed; your photos and videos are organised by capture date and stay in this browser profile.";
         showToast(failures.length ? message + " " + failures.length + " could not be added." : message);
       }
       if (failures.length) console.warn("Some memory photos could not be saved:", failures);
@@ -494,6 +501,7 @@
       if (restored.length) memories = memories.concat(restored);
       memories.sort((a,b) => memoryTimestamp(b) - memoryTimestamp(a));
       if (restored.length && activeView === "moodboard") renderMoodboard();
+      if (restored.length && activeView === "archive") renderArchive();
       return restored.length;
     } catch (error) {
       console.error("Could not restore saved memory photos:", error);
@@ -514,14 +522,14 @@
     const sorted=allSorted.filter(memory=>!baseChapters.some(chapter=>chapter.id===memory.id));
     const kicker=document.createElement("p");kicker.className="eyebrow-small";kicker.textContent="RECENT HIGHLIGHTS";highlights.appendChild(kicker);
     const reel=document.createElement("div");reel.className="highlight-reel";
-    sorted.slice(0,12).forEach((memory,index)=>{const b=document.createElement("button");b.type="button";b.className="highlight-thumb";const im=new Image();im.alt="";im.loading=index<5?"eager":"lazy";im.decoding="async";loadImage(im,memory.file);b.appendChild(im);b.addEventListener("click",()=>openMemory(allSorted.findIndex(x=>x.id===memory.id),b));reel.appendChild(b);});highlights.appendChild(reel);
+    sorted.slice(0,12).forEach((memory,index)=>{const b=document.createElement("button");b.type="button";b.className="highlight-thumb";const im=memory.mediaType==="video"?document.createElement("video"):new Image();im.alt="";im.loading=index<5?"eager":"lazy";im.decoding="async";if(memory.mediaType==="video"){im.muted=true;im.playsInline=true;im.preload="metadata";im.src=memory.file;}else loadImage(im,memory.file);b.appendChild(im);b.addEventListener("click",()=>openMemory(allSorted.findIndex(x=>x.id===memory.id),b));reel.appendChild(b);});highlights.appendChild(reel);
     const groups=new Map();sorted.forEach(m=>{const k=memoryAlbumLabel(m);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m);});
     [...groups.entries()].forEach(([month,items],i)=>{
       const section=document.createElement("section");section.className="memory-album";
       const header=document.createElement("div");header.className="album-header";
       const toggle=document.createElement("button");toggle.type="button";toggle.className="album-heading";toggle.setAttribute("aria-controls","album-content-"+i);
       const title=document.createElement("span");title.className="album-title";title.textContent=month;
-      const count=document.createElement("span");count.className="album-count";count.textContent=items.length+(items.length===1?" photograph":" photographs");
+      const count=document.createElement("span");count.className="album-count";count.textContent=items.length+(items.length===1?" item":" items");
       const isOpen = hasExistingAlbums ? expandedMonths.has(month) : i === 0;
       toggle.setAttribute("aria-expanded",String(isOpen));
       const mark=document.createElement("span");mark.className="album-chevron";mark.setAttribute("aria-hidden","true");mark.innerHTML=isOpen?'<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>':'<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
@@ -533,7 +541,7 @@
       picker.addEventListener("change",()=>{const chosen=[...picker.files];picker.value="";if(chosen.length)savePhotoFiles(chosen);});
       const content=document.createElement("div");content.className="album-content";content.id="album-content-"+i;content.hidden=!isOpen;
       toggle.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();const open=content.hidden;content.hidden=!open;toggle.setAttribute("aria-expanded",String(open));mark.innerHTML=open?'<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>':'<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';});
-      items.forEach(m=>{const idx=allSorted.findIndex(x=>x.id===m.id);const tile=document.createElement("button");tile.type="button";tile.className="mood-tile";const img=new Image();img.alt="";img.loading=i===0?"eager":"lazy";img.decoding="async";img.style.objectPosition=m.focus||"50% 34%";loadImage(img,m.file);const cap=document.createElement("span");cap.className="memory-tile-caption";const name=document.createElement("strong");name.textContent=m.title||"A little moment";const date=document.createElement("small");date.textContent=m.date||month;cap.append(name,date);tile.append(img,cap);tile.addEventListener("click",()=>openMemory(idx,tile));content.appendChild(tile);});
+      items.forEach(m=>{const idx=allSorted.findIndex(x=>x.id===m.id);const tile=document.createElement("button");tile.type="button";tile.className="mood-tile";const img=m.mediaType==="video"?document.createElement("video"):new Image();img.alt="";img.loading=i===0?"eager":"lazy";img.decoding="async";img.style.objectPosition=m.focus||"50% 34%";if(m.mediaType==="video"){img.muted=true;img.playsInline=true;img.preload="metadata";img.src=m.file;}else loadImage(img,m.file);const cap=document.createElement("span");cap.className="memory-tile-caption";const name=document.createElement("strong");name.textContent=m.title||"A little moment";const date=document.createElement("small");date.textContent=m.date||month;cap.append(name,date);tile.append(img,cap);tile.addEventListener("click",()=>openMemory(idx,tile));content.appendChild(tile);});
       header.append(toggle,add,picker);section.append(header,content);albums.appendChild(section);
     });
     if(!sorted.length){const empty=document.createElement("p");empty.className="memory-empty";empty.textContent="The first page of our scrapbook is waiting for a photograph.";albums.appendChild(empty);}grid.hidden=true;
@@ -560,7 +568,7 @@
           downloadButton.textContent = item.isOriginal ? "Save original" : "Save photo";
         }).catch(error => {
           console.warn("Could not prepare the memory export:", error);
-          if (memories[memoryIdx]?.id === chapter.id) downloadButton.textContent = "Photo unavailable";
+          if (memories[memoryIdx]?.id === chapter.id) downloadButton.textContent = "Media unavailable";
         });
       }
     }
@@ -569,10 +577,13 @@
     $("viewer-title").textContent = chapter.title || "A moment worth keeping";
     $("viewer-text").textContent = chapter.text || "";
     const img = $("viewer-image");
+    const video = $("viewer-video");
+    if (video) { video.pause(); video.hidden = chapter.mediaType !== "video"; video.removeAttribute("src"); video.load(); }
+    img.hidden = chapter.mediaType === "video";
     img.classList.remove("is-ready");
     img.alt = chapter.title || "A memory";
     img.onload = () => img.classList.add("is-ready");
-    loadImage(img, chapter.file);
+    if (chapter.mediaType === "video" && video) video.src = chapter.file; else loadImage(img, chapter.file);
     $("viewer-prev").disabled = memoryIdx === 0;
     $("viewer-next").disabled = memoryIdx === memories.length - 1;
     $("viewer-prev").style.opacity = memoryIdx === 0 ? ".35" : "1";
@@ -583,7 +594,7 @@
     if (!selected || selected.cloud || baseChapters.some(item => item.id === selected.id)) return;
     const cached = originalMemoryBlobs.get(selected.id);
     if (!cached?.blob) {
-      showToast("Preparing the photograph. Please try again in a moment.");
+      showToast("Preparing the original file. Please try again in a moment.");
       return;
     }
     const url = URL.createObjectURL(cached.blob);
@@ -595,7 +606,7 @@
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-    showToast(cached.isOriginal ? "Original photograph ready to save." : "Saved the available compressed photograph.");
+    showToast(cached.isOriginal ? "Original media ready to save." : "Saved the available compressed photograph.");
   }
 
   function openMemory(index, returnFocus) {
@@ -611,6 +622,8 @@
   }
   function closeMemory() {
     stopAutoplay();
+    const media = $("viewer-video");
+    if (media) { media.pause(); media.removeAttribute("src"); media.load(); }
     const viewer = $("memory-viewer");
     viewer.classList.remove("open");
     viewer.setAttribute("aria-hidden", "true");
@@ -623,6 +636,93 @@
     memoryIdx = next;
     renderMemoryViewer();
   }
+  let archiveFilter = "all";
+  let archiveQuery = "";
+  function renderArchive() {
+    const root = $("archive-results");
+    if (!root) return;
+    root.replaceChildren();
+    const addSection = (label, type, items, renderItem) => {
+      if (!items.length || (archiveFilter !== "all" && archiveFilter !== type)) return;
+      const section = document.createElement("section");
+      section.className = "archive-group";
+      section.dataset.archiveGroup = type;
+      const heading = document.createElement("h3");
+      heading.className = "archive-group-title";
+      heading.textContent = label;
+      section.appendChild(heading);
+      const grid = document.createElement("div");
+      grid.className = "archive-card-grid";
+      items.forEach(item => {
+        const card = renderItem(item);
+        const haystack = (card.dataset.search || "").toLowerCase();
+        if (!archiveQuery || haystack.includes(archiveQuery)) grid.appendChild(card);
+      });
+      if (grid.children.length) { section.appendChild(grid); root.appendChild(section); }
+    };
+    const eventsList = (window.HASINI_MESSAGES?.eventArchive || []).slice().sort((a,b) => new Date(b.date) - new Date(a.date));
+    addSection("Celebrations & experiences", "events", eventsList, record => {
+      const card = document.createElement("article");
+      card.className = "archive-card archive-event-card";
+      card.dataset.search = [record.title,record.date,record.summary].join(" ");
+      const date = document.createElement("small"); date.className = "archive-card-date"; date.textContent = record.date;
+      const title = document.createElement("h4"); title.textContent = record.title;
+      const summary = document.createElement("p"); summary.textContent = record.summary || "A moment from our story, kept here to revisit.";
+      const status = document.createElement("span"); status.className = "archive-card-status"; status.textContent = record.status === "archived" ? "PRESERVED EXPERIENCE" : "PUBLISHED EXPERIENCE";
+      const actions = document.createElement("div"); actions.className = "archive-card-actions";
+      const revisit = document.createElement("button"); revisit.type = "button"; revisit.className = "archive-card-primary"; revisit.textContent = "Revisit experience";
+      revisit.addEventListener("click", () => { seasonOverride = record.eventId; $("season-override").value = record.eventId; tickClock(); showView("landing"); });
+      const read = document.createElement("button"); read.type = "button"; read.className = "archive-card-secondary"; read.textContent = "Read its letter";
+      read.addEventListener("click", () => { renderMessage(record.messageId); showView("letter"); });
+      actions.append(revisit,read); card.append(date,title,summary,status,actions); return card;
+    });
+    const messageList = Object.entries(messageEntries).filter(([,m]) => ["archive","published"].includes(m.status) && (m.paragraphs?.length || m.closing));
+    addSection("Letters & messages", "letters", messageList, ([id,message]) => {
+      const card = document.createElement("article"); card.className = "archive-card archive-letter-card";
+      card.dataset.search = [message.title,message.kicker,message.greeting,message.date,(message.paragraphs||[]).join(" "),message.closing].join(" ");
+      const date = document.createElement("small"); date.className = "archive-card-date"; date.textContent = message.date || "A note to keep";
+      const title = document.createElement("h4"); title.textContent = message.title || (id === "christmas-2026" ? "Christmas letter" : id === "new-year-2027" ? "New Year letter" : "A personal note");
+      const excerpt = document.createElement("p"); excerpt.textContent = (message.paragraphs || [message.note || "A message saved in our collection."])[0].slice(0,190) + ((message.paragraphs?.[0] || message.note || "").length > 190 ? "…" : "");
+      const status = document.createElement("span"); status.className = "archive-card-status"; status.textContent = message.status === "archive" ? "ARCHIVED NOTE" : "PUBLISHED NOTE";
+      const open = document.createElement("button"); open.type = "button"; open.className = "archive-card-primary"; open.textContent = "Open full message";
+      open.addEventListener("click", () => { renderMessage(id); showView("letter"); });
+      card.append(date,title,excerpt,status,open);
+      if (message.photoSet?.length) {
+        const count = document.createElement("small"); count.className = "archive-media-count"; count.textContent = message.photoSet.length + " photographs attached to this note"; card.appendChild(count);
+      }
+      return card;
+    });
+    const savedMedia = [...memories].sort((a,b) => memoryTimestamp(b)-memoryTimestamp(a)).map(memory => ({kind:"memory",memory}));
+    Object.entries(messageEntries).forEach(([messageId,message]) => (message.photoSet || []).forEach(photo => savedMedia.push({
+      kind:"message-photo", messageId, photo, title:photo.label || "Event photograph", date:message.date || "Saved with a letter"
+    })));
+    addSection("Photos, videos & saved memories", "media", savedMedia, item => {
+      const memory = item.memory;
+      const photo = item.photo;
+      const card = document.createElement("button"); card.type = "button"; card.className = "archive-card archive-media-card";
+      card.dataset.search = item.kind === "memory"
+        ? [memory.title,memory.date,memory.tag,memory.text,memory.originalName].join(" ")
+        : [item.title,item.date,item.messageId,photo.alt,photo.label].join(" ");
+      let img;
+      if (item.kind === "memory" && memory.mediaType === "video") { img = document.createElement("video"); img.muted = true; img.playsInline = true; img.preload = "metadata"; img.src = memory.file; }
+      else { img = new Image(); img.alt = item.kind === "memory" ? (memory.title || "A saved memory") : (photo.alt || item.title); img.loading = "lazy"; img.decoding = "async"; loadImage(img,item.kind === "memory" ? memory.file : photo.file); }
+      const meta = document.createElement("div"); meta.className = "archive-media-copy";
+      const title = document.createElement("strong"); title.textContent = item.kind === "memory" ? (memory.title || "A moment worth keeping") : item.title;
+      const date = document.createElement("small"); date.textContent = item.kind === "memory" ? (memory.date || memory.tag || "Date not recorded") : item.date;
+      meta.append(title,date); card.append(img,meta);
+      card.addEventListener("click", () => {
+        if (item.kind === "memory") openMemory(memories.findIndex(entry => entry.id === memory.id),card);
+        else { renderMessage(item.messageId); showView("letter"); }
+      });
+      return card;
+    });
+    if (!root.children.length) {
+      const empty = document.createElement("p"); empty.className = "archive-empty";
+      empty.textContent = archiveQuery ? "No saved items match that search. Try another word or clear the search." : "Nothing is filed in this section yet. As memories are added, they will appear here.";
+      root.appendChild(empty);
+    }
+  }
+
   function renderSchedule() {
     const list = $("schedule-list");
     const archive = (window.HASINI_MESSAGES && window.HASINI_MESSAGES.eventArchive) || [];
@@ -793,10 +893,11 @@
     panel.classList.add("active");
     activeView = target;
     document.body.dataset.view = target;
-    document.querySelectorAll(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.view === target || (target.startsWith("studio") && button.dataset.view === "moodboard")));
+    document.querySelectorAll(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.view === target || (target === "letter" && button.dataset.view === "archive") || (target.startsWith("studio") && button.dataset.view === "moodboard")));
     if (target === "story") setBookStage(bookStage);
     if (target === "moodboard") { renderMoodboard(); if (window.MyShawtyAuth) refreshCloudMemories(); }
     if (target === "calendar") renderSchedule();
+    if (target === "archive") { renderArchive(); if (window.MyShawtyAuth) refreshCloudMemories(); }
     if (target === "letter") $("panel-letter").querySelector(".letter-body").scrollTop = 0;
     const focus = panel.querySelector("h1,h2,button");
     if (focus) {
@@ -836,6 +937,17 @@
     event.preventDefault();
     showView(destination);
   }, true);
+
+  $("archive-search").addEventListener("input", event => { archiveQuery = event.target.value.trim().toLowerCase(); renderArchive(); });
+  document.querySelectorAll("[data-archive-filter]").forEach(button => button.addEventListener("click", () => {
+    archiveFilter = button.dataset.archiveFilter;
+    document.querySelectorAll("[data-archive-filter]").forEach(item => {
+      const active = item === button;
+      item.classList.toggle("is-active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+    renderArchive();
+  }));
 
   $("unwrap-btn").addEventListener("click", () => {
     if (document.body.dataset.season === "new-years-eve" || document.body.dataset.season === "new-year") {

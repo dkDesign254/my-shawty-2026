@@ -826,3 +826,65 @@ body[data-theme="dark"] .archive-visit{border-color:#8de2a7}
     line-height:1.2 !important;
   }
 }
+
+
+/* Mobile-first memory archive: searchable, thumb-friendly and independently accessible. */
+.view-archive{overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.archive-shell{height:auto!important;min-height:100%;overflow:visible!important;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.archive-intro{margin-bottom:16px}
+.archive-search-label{display:block;margin:0 0 6px;color:var(--green-deep);font-size:11px;font-weight:800}
+.archive-search{width:100%;min-height:46px;padding:0 14px;border:1px solid #d5dfd7;border-radius:10px;background:#fff;color:#203a2b;font:inherit;font-size:14px}
+.archive-filters{display:flex;gap:8px;overflow-x:auto;padding:12px 0 14px;scrollbar-width:none}
+.archive-filters::-webkit-scrollbar{display:none}
+.archive-filter{flex:0 0 auto;min-height:38px;padding:0 14px;border:1px solid #d6e0d8;border-radius:999px;background:#fff;color:#486052;font-size:11px;font-weight:800}
+.archive-filter.is-active{border-color:var(--green);background:var(--green);color:#fff}
+.archive-storage-note{margin:0 0 18px;padding:11px 13px;border-left:3px solid #b58a35;background:#f2f5ef;color:#536457;font-size:11px;line-height:1.55}
+.archive-group{margin:0 0 25px}
+.archive-group-title{margin:0 0 12px;color:var(--green-deep);font-family:var(--display);font-size:21px;letter-spacing:-.03em}
+.archive-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.archive-card{min-width:0;padding:16px;border:1px solid #e0e7e1;border-radius:12px;background:#fff;color:#243b2c;text-align:left;box-shadow:0 5px 18px rgba(20,52,32,.045)}
+.archive-card-date{display:block;margin-bottom:7px;color:#8b7447;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.archive-card h4{margin:0 0 7px;color:var(--green-deep);font-family:var(--display);font-size:19px;line-height:1.12}
+.archive-card p{margin:0 0 10px;color:#66756a;font-size:11px;line-height:1.55}
+.archive-card-status{display:block;margin:8px 0 12px;color:#748579;font-size:8px;font-weight:800;letter-spacing:.13em}
+.archive-card-actions{display:flex;flex-wrap:wrap;gap:7px}
+.archive-card-primary,.archive-card-secondary{min-height:36px;padding:0 11px;border:1px solid var(--green);border-radius:7px;font-size:10px;font-weight:800}
+.archive-card-primary{background:var(--green);color:#fff}
+.archive-card-secondary{background:transparent;color:var(--green)}
+.archive-media-card{display:flex;flex-direction:column;gap:9px;padding:8px;cursor:pointer}
+.archive-media-card img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:7px;background:#edf1ed}
+.archive-media-copy{display:flex;flex-direction:column;gap:4px;padding:0 4px 4px}
+.archive-media-copy strong{color:var(--green-deep);font-size:11px;line-height:1.25}
+.archive-media-copy small,.archive-media-count{color:#7a897d;font-size:9px}
+.archive-empty{padding:22px 14px;border:1px dashed #cbd8ce;border-radius:10px;color:#68796d;font-size:12px;line-height:1.5;text-align:center}
+body[data-theme="dark"] .archive-search,body[data-theme="dark"] .archive-card{background:#122b20;color:#e5f1e7;border-color:#31513d}
+body[data-theme="dark"] .archive-search{color:#e5f1e7}
+body[data-theme="dark"] .archive-card h4,body[data-theme="dark"] .archive-group-title,body[data-theme="dark"] .archive-search-label{color:#d8ffe3}
+body[data-theme="dark"] .archive-card p,body[data-theme="dark"] .archive-media-copy small{color:#c0d2c4}
+body[data-theme="dark"] .archive-storage-note{background:#183526;color:#d4e4d7}
+body[data-view="archive"] .bottom-nav{display:flex}
+@media(max-width:700px){
+  .archive-shell{padding:12px 14px calc(22px + env(safe-area-inset-bottom))}
+  .archive-shell .view-topline{margin-bottom:12px}
+  .archive-intro h2{font-size:31px;line-height:1.02}
+  .archive-intro>p:last-child{font-size:12px;line-height:1.45}
+  .archive-filters{margin-right:-14px;padding-right:14px}
+  .archive-card-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .archive-card{padding:14px;border-radius:10px}
+  .archive-card h4{font-size:20px}
+  .archive-card p{font-size:12px}
+  .archive-media-card{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:center;gap:12px;padding:9px}
+  .archive-media-card img{width:88px;height:104px;aspect-ratio:auto}
+  .archive-media-copy strong{font-size:12px}
+  .archive-card-primary,.archive-card-secondary{min-height:40px;font-size:11px}
+}
+
+
+/* Video memories use the same contained viewer and archive thumbnails as photographs. */
+.viewer-image-wrap video{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;background:#050505}
+.archive-media-card video,.highlight-thumb video,.mood-tile video{display:block;width:100%;height:100%;object-fit:cover;background:#101b15}
+
+
+/* Keep video archive thumbnails dimensionally consistent with photo cards on phones. */
+.archive-media-card video{aspect-ratio:4/5;min-height:0}
+@media(max-width:700px){.archive-media-card video{width:88px;height:104px;aspect-ratio:auto}}

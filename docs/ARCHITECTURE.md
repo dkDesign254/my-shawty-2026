@@ -105,3 +105,13 @@ GitHub Pages publishes the repository's configured branch. Changes must be propo
 - Uploads are compressed and saved to browser IndexedDB; EXIF capture dates are used where available and photos are grouped into month/year albums.
 - Local saving is independent of the optional cloud API. The app must never block a local save because an authentication session or remote service is unavailable.
 - Local IndexedDB is browser-profile-specific and is not shared across devices. The interface states this limitation plainly.
+
+## Dedicated memory archive — 2026-12-31
+
+- A dedicated `Memory archive` view is available from the global drawer and the mobile bottom navigation.
+- The archive combines event experiences, independently readable message entries, message-attached photographs, story chapter images, browser-local uploads and available shared cloud memories.
+- Search filters event titles, dates, message text, captions and original filenames. Category filters separate events, letters and media.
+- Event cards expose separate actions to revisit the seasonal landing experience or open the associated letter.
+- Media cards open the full-screen viewer. The local memory pipeline accepts images and videos; images are compressed for previews while original files are retained in IndexedDB, and videos are stored locally without transcoding.
+- Browser-local uploads remain local to the same browser profile. Shared cloud items are shown only when the authenticated cloud service returns them. No cross-device sync is implied for local-only items.
+- Mobile layout uses a single-column card list, large touch targets, horizontal filter chips, a persistent bottom Archive destination and an independently scrolling archive panel.

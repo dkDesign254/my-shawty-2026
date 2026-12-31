@@ -214,3 +214,18 @@ The first Playwright screenshots exposed a second viewport offset: the app stage
 - Added a version query to the stylesheet reference so browsers request the corrected CSS instead of reusing an older cached stylesheet.
 
 **Verification:** Source-level correction committed for deployment. Live phone-browser verification remains outstanding; do not mark the release complete until the deployed page is inspected at mobile and desktop widths.
+
+## 2026-12-31 — Dedicated mobile-first memory archive
+
+**Branch:** `feature/mobile-first-memory-archive`
+
+**Changes:**
+- Added a clearly named Memory archive destination in the drawer and mobile bottom navigation.
+- Combined preserved event experiences, full message entries, message-attached photographs, story chapter images and saved media in one searchable archive.
+- Added category filters for Events, Letters and Media plus a search field covering dates, titles, message text and captions.
+- Added separate event actions to revisit the original seasonal experience and read its associated message.
+- Added image/video upload support to the local memory store, with a full-screen video player and video thumbnails.
+- Added mobile-first one-column archive cards, larger touch controls, horizontal filter chips and safe-area-aware scrolling.
+- Documented the IndexedDB boundary: locally uploaded media stays in that browser profile; only authenticated cloud items are shared across devices.
+
+**Verification status:** Source and documentation changes are being prepared for CI. A real-device mobile browser pass and deployed Pages check remain required before release sign-off.

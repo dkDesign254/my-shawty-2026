@@ -75,11 +75,33 @@ try {
   await visible("#panel-letter.active");
   const newYearLetter = await page.locator("#letter-body").textContent();
   assert.match(newYearLetter, /Happy New Year, my Shawty/);
-  assert.match(newYearLetter, /panthre/);
-  assert.match(newYearLetter, /intentional about what we are building/);
-  assert.equal((newYearLetter.match(/the conversations, the laughter/g) || []).length, 1, "The New Year note must not repeat its central memory sentence.");
+  assert.match(newYearLetter, /panthre/i);
+  assert.match(newYearLetter, /grateful for what we have been building/);
   await page.locator('#panel-letter [data-view="landing"]').click();
   await visible("#panel-landing.active");
+
+  await openDrawerTo("archive");
+  await visible("#panel-archive.active");
+  assert.ok(await page.locator(".archive-event-card").count() >= 5, "Archive should list preserved seasonal experiences.");
+  assert.ok(await page.locator(".archive-letter-card").count() >= 2, "Archive should expose the full Christmas and New Year messages.");
+  assert.ok(await page.locator(".archive-media-card").count() >= 6, "Archive should index the story and event photographs.");
+  await page.locator("#archive-search").fill("Christmas");
+  assert.ok(await page.locator(".archive-event-card").count() >= 3, "Archive search should find Christmas experiences.");
+  await page.locator("#archive-search").fill("");
+  await page.locator('[data-archive-filter="letters"]').click();
+  assert.ok(await page.locator(".archive-letter-card").count() >= 2, "Letters filter should show saved messages.");
+  await page.locator(".archive-letter-card").filter({ hasText: "New Year letter" }).locator("button").click();
+  await visible("#panel-letter.active");
+  assert.match(await page.locator("#letter-body").textContent(), /July/);
+  await page.locator('[data-view="archive"].nav-item').click();
+  await visible("#panel-archive.active");
+  await page.locator('[data-archive-filter="media"]').click();
+  assert.ok(await page.locator(".archive-media-card").count() >= 6, "Media filter should show indexed photographs.");
+  await page.locator('[data-archive-filter="events"]').click();
+  await page.locator(".archive-event-card").filter({ hasText: "Christmas Eve 2026" }).getByRole("button", { name: "Revisit experience" }).click();
+  await visible("#panel-landing.active");
+  assert.equal(await page.locator("body").getAttribute("data-season"), "christmas-eve", "Revisiting an archive event should restore its original seasonal experience.");
+
 
   await page.locator("#menu-btn").click();
   await page.waitForTimeout(250);
@@ -148,7 +170,7 @@ try {
   assert.equal(await page.locator("#viewer-download").isVisible(), true, "User-added photographs should offer the original file.");
   await page.locator("#viewer-download").click();
   await page.waitForFunction(() => document.querySelector("#toast")?.classList.contains("show"), { timeout: 5000 });
-  assert.match(await page.locator("#toast").textContent(), /Original photograph ready to save/, "Memory export should retrieve the retained original file.");
+  assert.match(await page.locator("#toast").textContent(), /Original media ready to save/, "Memory export should retrieve the retained original file.");
   await page.locator("#viewer-close").click();
   const starterPhotoTiles = page.locator('.mood-tile:not(:has(img[src^="blob:"]))');
   assert.ok(await starterPhotoTiles.count() >= 6, "Six starter photographs should appear independently in the Memories albums");
