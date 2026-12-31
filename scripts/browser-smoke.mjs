@@ -52,7 +52,15 @@ try {
   assert.ok(landingMetrics.landing && landingMetrics.landing.bottom >= landingMetrics.innerHeight - 2, "Landing panel must reach the viewport bottom: " + JSON.stringify(landingMetrics));
   assert.ok(landingMetrics.callToAction && landingMetrics.callToAction.bottom <= landingMetrics.innerHeight - 8, "Landing call-to-action must remain fully visible: " + JSON.stringify(landingMetrics));
   assert.equal(landingMetrics.bottomNav.display, "none", "Bottom navigation must be hidden on the landing view.");
-  await page.screenshot({ path: out + "/mobile-landing.png", fullPage: false });
+  await page.locator("#menu-btn").click();
+  await page.locator("#season-override").selectOption("new-years-eve");
+  await page.locator("#close-drawer").click();
+  await page.waitForFunction(() => document.body.dataset.season === "new-years-eve" && !document.querySelector("#new-year-scene").hidden);
+  await page.waitForFunction(() => [...document.querySelectorAll(".new-year-photo img")].every(img => img.complete && img.naturalWidth > 0));
+  assert.equal(await page.locator(".seasonal-art").isVisible(), false, "New Year's Eve must not show Christmas sleigh artwork");
+  assert.equal(await page.locator(".village-scene").isVisible(), false, "New Year's Eve must not show the Christmas village");
+  assert.equal(await page.locator("#snowman-note").isVisible(), false, "New Year's Eve must not show the snowman");
+  await page.screenshot({ path: out + "/mobile-new-years-eve.png", fullPage: false });
 
   await page.locator("#menu-btn").click();
   await page.waitForTimeout(250);
@@ -95,6 +103,9 @@ try {
   const before = await page.locator(".mood-tile").count();
   assert.ok(before >= 6, "Base memories should render");
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAKAAAABkCAIAAACO1KzYAAACT0lEQVR4nO3dwU0DMRRFUYMoISVQBpWwpixKowSKYGFpFoYZT4I9vu/pnXVEvv+No1mFp9v7Wwlfz6sHiLkS2FwCm0tgcwlsLoHNJbC5BDaXwOYS2FwCm3tZPcB0Xx+34xe8fn5fM8kShoG7RY9fb9bbKvC9aQ/+iE1mh8BDuu79TfXS2oFnpP3zLXQzCz9FX1B3yXuNJXmDl6xb9Crr3eC1l0nuKosFJuyXMMN5SoE5m+VM0iUTmLZT2jx7NAIzt8mcqiEQmLxH8mwVPTB/g/AJ0YHhu9uQ5+QGJm/tN+y03MAxBDQw9kIcYM5MDMzc1BnAyYmBYyBcYOAluAttflzgGCuBzbEC077fHoM6BStwDAcKjPrg/xPnLKDAMUMCm0tgcwlsjhKY81QyCuRElMAxSQKbS2BzCWwugc0lsLkENpfA5hLYXAKbowSW+2mELsiJKIFjkgQ2l8DmEtgcKDDkqWQIzllAgWMGVmDOB/8/UKdgBY7hEtgcLjDq++0BtPlxgWMsYmDaJTgPODkxcEFuqos5MzRwjMINzLwQe7DTcgMX8NYa5DnRgQt7dxV8Qnrgwt4gebZKIHCh7pE5VUMjcOFtkzbPHpnAhbRTziRdSoELY7OEGc4TC1xW71erbhH913Z1yxf/RoJc2krvBm+u3Lho3SJ6gzcXXGXdtJV24GprMLC0eteNQ+DNkAttk7ayClw1hbq9zYo2DAM3vPt1CT9FxxkJbC6BzSWwuQQ2l8DmEthcAptLYHMJbC6BzSWwuQQ2l8DmEthcApv7AY7BkzZM30IfAAAAAElFTkSuQmCC", "base64");
+  await page.locator("#add-memory-btn").click();
+  assert.equal(await page.locator("#panel-studio-auth").isVisible(), false, "Adding a memory must not require a sign-in screen");
+  assert.equal(await page.locator("#panel-moodboard").isVisible(), true, "The Memories view should stay open when adding photos");
   await page.locator("#quick-memory-files").setInputFiles({ name: "IMG-20261227-WA0001.png", mimeType: "image/png", buffer: png });
   await page.waitForFunction(count => document.querySelectorAll(".mood-tile").length > count, before, { timeout: 15000 }).catch(async error => {
     const details = await page.evaluate(() => ({
