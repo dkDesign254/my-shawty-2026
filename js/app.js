@@ -422,6 +422,7 @@
       memories = [...baseChapters, ...local, ...cloudItems];
       memories.sort((a,b) => memoryTimestamp(b) - memoryTimestamp(a));
       if (activeView === "moodboard") renderMoodboard();
+      if (activeView === "archive") renderArchive();
       return cloudItems.length;
     } catch (error) {
       console.warn("Shared memories could not be refreshed:", error);
@@ -471,6 +472,7 @@
         memories.sort((a,b) => memoryTimestamp(b) - memoryTimestamp(a));
         window.dispatchEvent(new CustomEvent(MEMORY_UPDATE_EVENT, { detail: { count: saved.length } }));
         if (activeView === "moodboard") renderMoodboard();
+        if (activeView === "archive") renderArchive();
         if (activeView === "story" && bookStage === "chapters") renderChapter();
         const message = saved.length + (saved.length === 1 ? " memory added to this device." : " memories added to this device.");
         const syncStatus = $("memory-sync-status");
@@ -497,6 +499,7 @@
       if (restored.length) memories = memories.concat(restored);
       memories.sort((a,b) => memoryTimestamp(b) - memoryTimestamp(a));
       if (restored.length && activeView === "moodboard") renderMoodboard();
+      if (restored.length && activeView === "archive") renderArchive();
       return restored.length;
     } catch (error) {
       console.error("Could not restore saved memory photos:", error);
@@ -682,16 +685,26 @@
       }
       return card;
     });
-    const sortedMedia = [...memories].sort((a,b) => memoryTimestamp(b)-memoryTimestamp(a));
-    addSection("Photographs & saved memories", "media", sortedMedia, memory => {
+    const savedMedia = [...memories].sort((a,b) => memoryTimestamp(b)-memoryTimestamp(a)).map(memory => ({kind:"memory",memory}));
+    Object.entries(messageEntries).forEach(([messageId,message]) => (message.photoSet || []).forEach(photo => savedMedia.push({
+      kind:"message-photo", messageId, photo, title:photo.label || "Event photograph", date:message.date || "Saved with a letter"
+    })));
+    addSection("Photographs & saved memories", "media", savedMedia, item => {
+      const memory = item.memory;
+      const photo = item.photo;
       const card = document.createElement("button"); card.type = "button"; card.className = "archive-card archive-media-card";
-      card.dataset.search = [memory.title,memory.date,memory.tag,memory.text,memory.originalName].join(" ");
-      const img = new Image(); img.alt = memory.title || "A saved memory"; img.loading = "lazy"; img.decoding = "async"; loadImage(img,memory.file);
+      card.dataset.search = item.kind === "memory"
+        ? [memory.title,memory.date,memory.tag,memory.text,memory.originalName].join(" ")
+        : [item.title,item.date,item.messageId,photo.alt,photo.label].join(" ");
+      const img = new Image(); img.alt = item.kind === "memory" ? (memory.title || "A saved memory") : (photo.alt || item.title); img.loading = "lazy"; img.decoding = "async"; loadImage(img,item.kind === "memory" ? memory.file : photo.file);
       const meta = document.createElement("div"); meta.className = "archive-media-copy";
-      const title = document.createElement("strong"); title.textContent = memory.title || "A moment worth keeping";
-      const date = document.createElement("small"); date.textContent = memory.date || memory.tag || "Date not recorded";
+      const title = document.createElement("strong"); title.textContent = item.kind === "memory" ? (memory.title || "A moment worth keeping") : item.title;
+      const date = document.createElement("small"); date.textContent = item.kind === "memory" ? (memory.date || memory.tag || "Date not recorded") : item.date;
       meta.append(title,date); card.append(img,meta);
-      card.addEventListener("click", () => openMemory(memories.findIndex(item => item.id === memory.id),card));
+      card.addEventListener("click", () => {
+        if (item.kind === "memory") openMemory(memories.findIndex(entry => entry.id === memory.id),card);
+        else { renderMessage(item.messageId); showView("letter"); }
+      });
       return card;
     });
     if (!root.children.length) {
