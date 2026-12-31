@@ -22,6 +22,7 @@ jobs:
       - name: Check shipped JavaScript syntax
         run: |
           node --check js/app.js
+          node --check data/messages.js
           node --check js/neon-auth.js
           node --check js/canvas-engine.js
           node --check js/snowflakes.js
