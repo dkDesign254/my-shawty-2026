@@ -691,7 +691,7 @@
       const title = document.createElement("strong"); title.textContent = memory.title || "A moment worth keeping";
       const date = document.createElement("small"); date.textContent = memory.date || memory.tag || "Date not recorded";
       meta.append(title,date); card.append(img,meta);
-      card.addEventListener("click", () => openMemory(sortedMedia.findIndex(item => item.id === memory.id),card));
+      card.addEventListener("click", () => openMemory(memories.findIndex(item => item.id === memory.id),card));
       return card;
     });
     if (!root.children.length) {
@@ -915,6 +915,17 @@
     event.preventDefault();
     showView(destination);
   }, true);
+
+  $("archive-search").addEventListener("input", event => { archiveQuery = event.target.value.trim().toLowerCase(); renderArchive(); });
+  document.querySelectorAll("[data-archive-filter]").forEach(button => button.addEventListener("click", () => {
+    archiveFilter = button.dataset.archiveFilter;
+    document.querySelectorAll("[data-archive-filter]").forEach(item => {
+      const active = item === button;
+      item.classList.toggle("is-active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+    renderArchive();
+  }));
 
   $("unwrap-btn").addEventListener("click", () => {
     if (document.body.dataset.season === "new-years-eve" || document.body.dataset.season === "new-year") {
