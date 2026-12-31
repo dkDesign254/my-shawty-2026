@@ -115,3 +115,11 @@ GitHub Pages publishes the repository's configured branch. Changes must be propo
 - Media cards open the full-screen viewer. The local memory pipeline accepts images and videos; images are compressed for previews while original files are retained in IndexedDB, and videos are stored locally without transcoding.
 - Browser-local uploads remain local to the same browser profile. Shared cloud items are shown only when the authenticated cloud service returns them. No cross-device sync is implied for local-only items.
 - Mobile layout uses a single-column card list, large touch targets, horizontal filter chips, a persistent bottom Archive destination and an independently scrolling archive panel.
+
+
+## Installability and notifications
+
+- The app is distributed as a Progressive Web App from GitHub Pages. `manifest.webmanifest`, `sw.js` and `js/pwa.js` provide the install surface, offline shell and push display plumbing.
+- Chromium browsers may expose an in-page install prompt; iOS users install through Safari's Share menu → Add to Home Screen. The PWA is not a native APK.
+- Push requires a separate trusted server to generate Web Push payloads and schedule sends. Keep VAPID private keys server-side; never commit them or place them in client JavaScript. The browser only receives the public VAPID key and posts subscriptions to an authenticated endpoint.
+- Until a server-side sender and subscription endpoint are deployed, the UI explains that notifications are not yet available and does not request notification permission.
