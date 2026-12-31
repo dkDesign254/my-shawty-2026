@@ -12,6 +12,7 @@
   let autoplayTimer = null;
   let chapterIdx = 0;
   let memoryIdx = 0;
+  const originalMemoryBlobs = new Map();
   let seasonOverride = "auto";
   let timeOverride = "auto";
   let activeView = "landing";
@@ -454,6 +455,7 @@
           };
           // Keep the full-resolution original alongside the lightweight gallery preview.
           await storePhotoRecords([{ id, memory, blob: processed.blob, originalBlob: file, createdAt: Date.now() }]);
+          originalMemoryBlobs.set(id, { blob: file, isOriginal: true });
           const visible = { ...memory, file: URL.createObjectURL(processed.blob) };
           if (!existing.has(id)) { memories.push(visible); existing.add(id); }
           saved.push(visible);
@@ -540,7 +542,28 @@
     const chapter = memories[memoryIdx];
     if (!chapter) return;
     $("viewer-chapter").hidden=!baseChapters.some(item=>item.id===chapter.id);
-    $("viewer-download").hidden = !!chapter.cloud || baseChapters.some(item => item.id === chapter.id);
+    const downloadButton = $("viewer-download");
+    const canExport = !chapter.cloud && !baseChapters.some(item => item.id === chapter.id);
+    downloadButton.hidden = !canExport;
+    if (canExport) {
+      const cached = originalMemoryBlobs.get(chapter.id);
+      downloadButton.disabled = !cached;
+      downloadButton.textContent = cached ? (cached.isOriginal ? "Save original" : "Save photo") : "Preparing photo…";
+      if (!cached) {
+        getStoredPhotoRecord(chapter.id).then(record => {
+          if (memories[memoryIdx]?.id !== chapter.id || !record) return;
+          const original = record.originalBlob || record.blob;
+          if (!original) return;
+          const item = { blob: original, isOriginal: !!record.originalBlob };
+          originalMemoryBlobs.set(chapter.id, item);
+          downloadButton.disabled = false;
+          downloadButton.textContent = item.isOriginal ? "Save original" : "Save photo";
+        }).catch(error => {
+          console.warn("Could not prepare the memory export:", error);
+          if (memories[memoryIdx]?.id === chapter.id) downloadButton.textContent = "Photo unavailable";
+        });
+      }
+    }
     $("viewer-index").textContent = "MEMORY " + String(memoryIdx + 1).padStart(2, "0") + " / " + String(memories.length).padStart(2, "0");
     $("viewer-tag").textContent = [chapter.date, chapter.tag].filter(Boolean).join(" · ");
     $("viewer-title").textContent = chapter.title || "A moment worth keeping";
@@ -555,26 +578,24 @@
     $("viewer-prev").style.opacity = memoryIdx === 0 ? ".35" : "1";
     $("viewer-next").style.opacity = memoryIdx === memories.length - 1 ? ".35" : "1";
   }
-  async function downloadMemoryOriginal() {
+  function downloadMemoryOriginal() {
     const selected = memories[memoryIdx];
     if (!selected || selected.cloud || baseChapters.some(item => item.id === selected.id)) return;
-    try {
-      const record = await getStoredPhotoRecord(selected.id);
-      const original = record?.originalBlob || record?.blob;
-      if (!original) throw new Error("The original photograph is no longer available in this browser.");
-      const url = URL.createObjectURL(original);
-      const link = document.createElement("a");
-      link.href = url;
-      const fallbackName = (selected.originalName || "my-shawty-memory").replace(/\.[^.]+$/, "") + ".webp";
-      link.download = record.originalBlob ? (selected.originalName || "my-shawty-memory") : fallbackName;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-      showToast(record.originalBlob ? "Original photograph ready to save." : "Saved the available compressed photograph.");
-    } catch (error) {
-      showToast(error.message || "The photograph could not be exported.");
+    const cached = originalMemoryBlobs.get(selected.id);
+    if (!cached?.blob) {
+      showToast("Preparing the photograph. Please try again in a moment.");
+      return;
     }
+    const url = URL.createObjectURL(cached.blob);
+    const link = document.createElement("a");
+    link.href = url;
+    const fallbackName = (selected.originalName || "my-shawty-memory").replace(/\.[^.]+$/, "") + ".webp";
+    link.download = cached.isOriginal ? (selected.originalName || "my-shawty-memory") : fallbackName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast(cached.isOriginal ? "Original photograph ready to save." : "Saved the available compressed photograph.");
   }
 
   function openMemory(index, returnFocus) {
