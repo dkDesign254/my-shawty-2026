@@ -50,7 +50,7 @@ if (!css.includes("@media(prefers-reduced-motion:reduce)")) errors.push("Reduced
 if (!html.includes('id="new-year-scene"') || !html.includes('id="letter-body"')) errors.push("The New Year scene or event-driven letter mount is missing.");
 if (!html.includes('./data/messages.js')) errors.push("The event message catalogue is not loaded by the page.");
 if (!messageData.entries?.["new-year-2027"] || messageData.entries["new-year-2027"].status !== "published") errors.push("The published New Year 2027 note is missing.");
-for (const category of ["seasonal", "relationship", "birthday", "life-milestone"]) if (!messageData.categories?.some(item => item.id === category)) errors.push("Message category is missing: " + category);
+for (const category of ["seasonal", "relationship", "birthday", "life-milestone", "life-update"]) if (!messageData.categories?.some(item => item.id === category)) errors.push("Message category is missing: " + category);
 if (!app.includes('$("add-memory-btn").addEventListener("click", () => $("quick-memory-files").click())')) errors.push("Add memories must open the file picker without a login gate.");
 if (html.includes('src="./js/neon-auth.js"')) errors.push("The Memories experience must not require the unfinished sign-in flow.");
 if (errors.length) { console.error("SITE AUDIT FAILED"); for (const error of errors) console.error("- " + error); process.exit(1); }
