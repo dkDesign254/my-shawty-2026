@@ -24,6 +24,15 @@ async function openDrawerTo(view) {
 }
 try {
   await page.goto(base, { waitUntil: "domcontentloaded" });
+  assert.equal(await page.locator('link[rel="manifest"]').getAttribute("href"), "./manifest.webmanifest");
+  assert.equal(await page.locator("#install-app-btn").count(), 1);
+  assert.equal(await page.locator("#enable-notifications-btn").count(), 1);
+  const manifestResponse = await page.request.get(base + "manifest.webmanifest");
+  assert.equal(manifestResponse.ok(), true, "PWA manifest must be served");
+  const manifest = await manifestResponse.json();
+  assert.equal(manifest.display, "standalone");
+  const workerResponse = await page.request.get(base + "sw.js");
+  assert.equal(workerResponse.ok(), true, "Service worker must be served");
   await visible("#panel-landing.active");
   await page.waitForFunction(() => {
     const a = document.querySelector(".sleigh-art");
