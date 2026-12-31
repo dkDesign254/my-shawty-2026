@@ -31,6 +31,11 @@ try {
   assert.equal(manifestResponse.ok(), true, "PWA manifest must be served");
   const manifest = await manifestResponse.json();
   assert.equal(manifest.display, "standalone");
+  assert.equal(manifest.scope, "./");
+  assert.ok(manifest.icons.some(icon => icon.purpose === "any" && icon.src === "./assets/app-icon.svg"), "Manifest must include a standard app icon.");
+  assert.ok(manifest.icons.some(icon => icon.purpose === "maskable" && icon.src === "./assets/app-icon-maskable.svg"), "Manifest must include a dedicated safe-zone maskable icon.");
+  const maskableIconResponse = await page.request.get(base + "assets/app-icon-maskable.svg");
+  assert.equal(maskableIconResponse.ok(), true, "Maskable app icon must be served.");
   const workerResponse = await page.request.get(base + "sw.js");
   assert.equal(workerResponse.ok(), true, "Service worker must be served");
   await visible("#panel-landing.active");
