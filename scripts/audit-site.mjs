@@ -8,9 +8,13 @@ const html = read("index.html");
 const css = read("css/styles.css");
 const app = read("js/app.js");
 const schedule = read("data/schedule.js");
+const messages = read("data/messages.js");
 const memoryManifest = JSON.parse(read("data/memories.json"));
 const scheduleContext = { window: {} };
 vm.runInNewContext(schedule, scheduleContext);
+const messageContext = { window: {} };
+vm.runInNewContext(messages, messageContext);
+const messageData = messageContext.window.HASINI_MESSAGES || {};
 const liveChapters = scheduleContext.window.HASINI_SCHEDULE.chapters || [];
 const mirroredChapters = memoryManifest.chapters || [];
 if (liveChapters.length !== 6) errors.push("The storybook must contain exactly six authored chapters.");
@@ -20,7 +24,7 @@ const fields = ["id", "label", "tag", "title", "text", "file", "date"];
 if (liveChapters.length !== mirroredChapters.length || liveChapters.some((chapter, index) => fields.some((field) => chapter[field] !== mirroredChapters[index]?.[field]))) {
   errors.push("data/memories.json is out of sync with the live chapter data in data/schedule.js.");
 }
-for (const [file, source] of [["js/app.js", app], ["data/schedule.js", schedule]]) { try { new vm.Script(source, { filename: file }); } catch (error) { errors.push(file + ": " + error.message); } }
+for (const [file, source] of [["js/app.js", app], ["data/schedule.js", schedule], ["data/messages.js", messages]]) { try { new vm.Script(source, { filename: file }); } catch (error) { errors.push(file + ": " + error.message); } }
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 const idSet = new Set(ids);
 const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
@@ -42,6 +46,12 @@ if (!html.includes("With love, Bear 🐻")) errors.push("The approved letter sig
 if (!css.includes("@media(max-width:700px)") || !css.includes("height:calc(100dvh - var(--header-h))")) errors.push("Mobile viewport layout checks are missing.");
 if (css.includes("gcdn.picsart.com") || html.includes("gcdn.picsart.com")) errors.push("A third-party Picsart URL remains in the runtime markup or styles.");
 if (!css.includes("@media(prefers-reduced-motion:reduce)")) errors.push("Reduced-motion CSS support is missing.");
+if (!html.includes('id="new-year-scene"') || !html.includes('id="letter-body"')) errors.push("The New Year scene or event-driven letter mount is missing.");
+if (!html.includes('./data/messages.js')) errors.push("The event message catalogue is not loaded by the page.");
+if (!messageData.entries?.["new-year-2027"] || messageData.entries["new-year-2027"].status !== "published") errors.push("The published New Year 2027 note is missing.");
+for (const category of ["seasonal", "relationship", "birthday", "life-milestone"]) if (!messageData.categories?.some(item => item.id === category)) errors.push("Message category is missing: " + category);
+if (!app.includes('$("add-memory-btn").addEventListener("click", () => $("quick-memory-files").click())')) errors.push("Add memories must open the file picker without a login gate.");
+if (html.includes('src="./js/neon-auth.js"')) errors.push("The Memories experience must not require the unfinished sign-in flow.");
 if (errors.length) { console.error("SITE AUDIT FAILED"); for (const error of errors) console.error("- " + error); process.exit(1); }
 console.log("SITE AUDIT PASSED");
 console.log("IDs: " + ids.length + "; navigation destinations: " + new Set(destinations).size + "; local image references: " + new Set(localAssets).size + "; JS ID references: " + new Set(jsIds).size);

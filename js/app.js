@@ -1,6 +1,8 @@
 (() => {
   const schedule = window.HASINI_SCHEDULE || {};
   const events = schedule.events || [];
+  const messageEntries = (window.HASINI_MESSAGES && window.HASINI_MESSAGES.entries) || {};
+  let activeMessageId = "";
   const baseChapters = schedule.chapters || [];
   let chapters = [...baseChapters];
   // The six authored story chapters also seed the scrapbook as independent photo records.
@@ -67,6 +69,70 @@
   function formatTime(parts) {
     return new Intl.DateTimeFormat("en-GB", { timeZone: timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
   }
+  function renderEventPhotoSet(message) {
+    const stack = $("new-year-photo-stack");
+    if (!stack) return;
+    stack.replaceChildren();
+    const positions = ["back", "middle", "front"];
+    (message.photoSet || []).slice(0, 3).forEach((photo, index) => {
+      const figure = document.createElement("figure");
+      figure.className = "new-year-photo new-year-photo--" + positions[index];
+      const image = new Image();
+      image.alt = photo.alt || "A photograph from our memories";
+      image.loading = index === 0 ? "eager" : "lazy";
+      image.decoding = "async";
+      loadImage(image, photo.file);
+      const caption = document.createElement("figcaption");
+      caption.textContent = photo.label || "A moment to keep";
+      figure.append(image, caption);
+      stack.appendChild(figure);
+    });
+    stack.hidden = !message.photoSet || message.photoSet.length === 0;
+  }
+
+  function renderLetter(event) {
+    const messageId = (event.id === "new-years-eve" || event.id === "new-year")
+      ? "new-year-2027"
+      : event.id === "christmas" || event.id === "christmas-eve"
+        ? "christmas-2026"
+        : event.id === "valentines"
+          ? "valentines-2027"
+          : event.id === "birthday"
+            ? "birthday-2027"
+            : "new-year-2027";
+    if (messageId === activeMessageId) return;
+    const message = messageEntries[messageId];
+    const body = $("letter-body");
+    if (!message || !body) return;
+    activeMessageId = messageId;
+    renderEventPhotoSet(message);
+    body.replaceChildren();
+    const kicker = document.createElement("p");
+    kicker.className = "letter-kicker";
+    kicker.textContent = message.kicker || "A NOTE FROM ME TO YOU";
+    const greeting = document.createElement("h2");
+    greeting.className = "letter-greeting";
+    greeting.textContent = message.greeting || "My Shawty,";
+    body.append(kicker, greeting);
+    const paragraphs = message.paragraphs || (message.status === "planned" ? [message.note || "This part of our story is still being written."] : []);
+    paragraphs.forEach(copy => {
+      const paragraph = document.createElement("p");
+      paragraph.textContent = copy;
+      body.appendChild(paragraph);
+    });
+    const signature = document.createElement("div");
+    signature.className = "signature";
+    const closing = document.createElement("p");
+    closing.textContent = message.closing || "";
+    const signoff = document.createElement("span");
+    signoff.textContent = message.signature || "With love, Bear 🐻";
+    signature.append(closing, signoff);
+    body.appendChild(signature);
+    body.scrollTop = 0;
+    $("panel-letter").dataset.messageCategory = message.category || "seasonal";
+    $("panel-letter").dataset.messageId = messageId;
+  }
+
   function tickClock() {
     const parts = nairobiParts();
     const event = resolveEvent(parts);
@@ -80,16 +146,22 @@
     $("center-eyebrow").textContent = event.kicker || "A LITTLE HOLIDAY MAGIC";
     $("center-greeting").textContent = event.greeting || "My Shawty";
     $("center-sub").textContent = event.sub || "MY SHAWTY · HASINI🥵";
+    $("hero-note").textContent = event.heroNote || "A little world, and a few moments I wanted to keep close.";
+    $("hero-action-label").textContent = event.actionLabel || "Come a little closer";
+    renderLetter(event);
     $("scene-time-label").textContent = phase === "night" ? "A little magic beneath the stars" : phase === "golden" ? "The village in its golden hour" : phase === "dawn" ? "A soft beginning to the day" : "A bright little winter day";
-    const winterIds = ["christmas-eve", "christmas", "boxing-day", "holiday", "new-years-eve", "new-year"];
-    const winterSeason = seasonOverride !== "auto"
+    const newYearSeason = event.id === "new-years-eve" || event.id === "new-year";
+    const winterIds = ["christmas-eve", "christmas", "boxing-day", "holiday"];
+    const winterSeason = !newYearSeason && (seasonOverride !== "auto"
       ? winterIds.includes(event.id)
-      : ((parts.month === 12 && parts.day >= 24 && parts.day <= 31) || (parts.month === 1 && parts.day >= 1 && parts.day <= 6));
+      : ((parts.month === 12 && parts.day >= 24 && parts.day <= 30) || (parts.month === 1 && parts.day >= 2 && parts.day <= 6)));
+    $("new-year-scene").hidden = !newYearSeason;
     $("snowman-note").hidden = !winterSeason;
     $("snow-canvas").style.opacity = winterSeason ? ".7" : "0";
     document.querySelector(".seasonal-art").hidden = !winterSeason;
     document.querySelector(".village-scene").hidden = !winterSeason;
     $("snowman-note").setAttribute("aria-label", winterSeason ? "Play with the snowman" : "A little winter visitor");
+    $("scene-time-label").textContent = newYearSeason ? (event.id === "new-years-eve" ? "One last night of 2026" : "A bright beginning to 2027") : phase === "night" ? "A little magic beneath the stars" : phase === "golden" ? "The village in its golden hour" : phase === "dawn" ? "A soft beginning to the day" : "A bright little winter day";
     const next = nextMilestone(parts);
     if (next) {
       const seconds = Math.max(0, Math.floor(next.diff / 1000));
@@ -361,38 +433,9 @@
           const meta = describeMemoryMoment(taken, memories.length + index, file.name);
           const processed = await compressMemoryImage(file);
           let id = "memory-" + Date.now() + "-" + index + "-" + Math.random().toString(36).slice(2, 7);
-          let cloudId = null;
-          const signedInUser = window.MyShawtyAuth ? await window.MyShawtyAuth.getUser().catch(() => null) : null;
-          if (signedInUser) {
-            const token = await window.MyShawtyAuth.getToken();
-            const uploadBlob = processed.blob;
-            const uploadType = uploadBlob.type || "image/webp";
-            const uploadName = file.name.replace(/\.[^.]+$/, "") + ".webp";
-            const presignResponse = await fetch(MEMORY_API + "/uploads/presign", {
-              method: "POST",
-              headers: { "content-type": "application/json", Authorization: "Bearer " + token },
-              body: JSON.stringify({
-                filename: uploadName, mimeType: uploadType, size: uploadBlob.size,
-                capturedAt: taken.toISOString(), capturedTimezone: timezone,
-                width: processed.width, height: processed.height, exif: {}
-              })
-            });
-            const presign = await presignResponse.json().catch(() => ({}));
-            if (!presignResponse.ok) throw new Error(presign.error || "Could not prepare this photo for upload.");
-            const put = await fetch(presign.uploadUrl, { method: "PUT", headers: { "Content-Type": uploadType, Authorization: "Bearer " + token }, body: uploadBlob });
-            if (!put.ok) {
-              const uploadError = await put.json().catch(() => ({}));
-              throw new Error(uploadError.error || "The photo could not be uploaded to private storage.");
-            }
-            const completed = await memoryApi("/uploads/complete", {
-              method: "POST", headers: { "content-type": "application/json" },
-              body: JSON.stringify({ memoryId: presign.memoryId })
-            });
-            cloudId = completed.memoryId;
-            id = "cloud-" + cloudId;
-          }
+          // Local-first by design: photo saving never depends on authentication or cloud availability.
           const memory = {
-            id, cloudId, cloud: Boolean(cloudId), label: "Memory", tag: meta.date, title: meta.title, text: meta.text,
+            id, cloudId: null, cloud: false, label: "Memory", tag: meta.date, title: meta.title, text: meta.text,
             date: meta.date, takenAt: taken.getTime(), createdAt: Date.now(), file: "", width: processed.width,
             height: processed.height, originalName: file.name, originalBytes: processed.originalBytes
           };
@@ -410,7 +453,9 @@
         window.dispatchEvent(new CustomEvent(MEMORY_UPDATE_EVENT, { detail: { count: saved.length } }));
         if (activeView === "moodboard") renderMoodboard();
         if (activeView === "story" && bookStage === "chapters") renderChapter();
-        const message = saved.length + (saved.length === 1 ? " memory added." : " memories added.");
+        const message = saved.length + (saved.length === 1 ? " memory added to this device." : " memories added to this device.");
+        const syncStatus = $("memory-sync-status");
+        if (syncStatus) syncStatus.textContent = "Saved here. No sign-in needed; your photos are organised by capture date and stay in this browser profile.";
         showToast(failures.length ? message + " " + failures.length + " could not be added." : message);
       }
       if (failures.length) console.warn("Some memory photos could not be saved:", failures);
@@ -692,10 +737,7 @@
   $("preface-back-btn").addEventListener("click", () => setBookStage("cover"));
   $("chapter-contents-btn").addEventListener("click", () => setBookStage("preface"));
   $("begin-chapters-btn").addEventListener("click", () => setBookStage("chapters"));
-  $("add-memory-btn").addEventListener("click", () => {
-    if (sessionStorage.getItem(AUTH_FLAG) !== "ok") showView("studio");
-    else $("quick-memory-files").click();
-  });
+  $("add-memory-btn").addEventListener("click", () => $("quick-memory-files").click());
   $("quick-memory-files").addEventListener("change", event => {
     savePhotoFiles([...event.target.files]);
     event.target.value = "";
@@ -782,7 +824,6 @@
   window.addEventListener("my-shawty:session", () => {
     sessionStorage.setItem(AUTH_FLAG, "ok");
     refreshCloudMemories();
-    showView("studio");
   });
   window.addEventListener("my-shawty:signed-out", () => showView("landing"));
   $("lock-studio").addEventListener("click", async () => {

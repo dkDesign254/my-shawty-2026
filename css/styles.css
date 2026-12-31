@@ -599,3 +599,60 @@ body[data-theme="dark"] .memory-sync-status{background:#183526;color:#f2f8f1;bor
 .status-msg{display:block;margin-top:12px;min-height:0;padding:0;color:#164d32;font-size:13px;line-height:1.55}
 .status-msg[data-state="success"],.status-msg[data-state="error"]{padding:12px 14px;border-radius:8px;background:#edf5ef;border:1px solid #b8d2bf;color:#174b30}
 .status-msg[data-state="error"]{background:#fff0ef;border-color:#e7b9b4;color:#8b2520}
+
+/* NEW YEAR EDITION — midnight blue, champagne light and real memories. */
+body[data-season="new-years-eve"],body[data-season="new-year"]{--new-year-gold:#f5d58b;--new-year-cream:#fff7e8;background:#09152f}
+body[data-season="new-years-eve"] .topbar,body[data-season="new-year"] .topbar{background:#101f43;box-shadow:0 1px 0 rgba(245,213,139,.7)}
+body[data-season="new-years-eve"] .view-home,body[data-season="new-year"] .view-home{background:radial-gradient(ellipse at 50% 48%,rgba(67,94,151,.34),transparent 48%),linear-gradient(155deg,#07122b 0%,#14264f 52%,#0a1735 100%)}
+body[data-season="new-years-eve"] .view-home:before,body[data-season="new-year"] .view-home:before{background:radial-gradient(circle at 16% 18%,rgba(255,255,255,.8) 0 1px,transparent 2px),radial-gradient(circle at 82% 25%,rgba(245,213,139,.85) 0 1px,transparent 3px),radial-gradient(circle at 72% 66%,rgba(255,255,255,.6) 0 1px,transparent 2px);background-size:130px 120px,190px 170px,220px 190px;opacity:.7}
+body[data-season="new-years-eve"] .hero-copy h1,body[data-season="new-year"] .hero-copy h1{text-shadow:0 4px 30px rgba(0,0,0,.42)}
+body[data-season="new-years-eve"] .hero-sub,body[data-season="new-year"] .hero-sub{color:#f7d995}
+body[data-season="new-years-eve"] .eyebrow,body[data-season="new-year"] .eyebrow{color:#f7d995}
+body[data-season="new-years-eve"] .hero-note,body[data-season="new-year"] .hero-note{color:#f2f0e9}
+body[data-season="new-years-eve"] .primary-action,body[data-season="new-year"] .primary-action{background:#d7ad63;color:#16213d;box-shadow:0 4px 0 #9a7137,0 10px 24px rgba(0,0,0,.25)}
+body[data-season="new-years-eve"] .primary-action:hover,body[data-season="new-year"] .primary-action:hover{background:#f0cc86}
+body[data-season="new-years-eve"] .home-edition,body[data-season="new-year"] .home-edition{color:#f6e4bc}
+body[data-season="new-years-eve"] .home-footer,body[data-season="new-year"] .home-footer{color:rgba(255,247,232,.76)}
+body[data-season="new-years-eve"] .footer-rule,body[data-season="new-year"] .footer-rule{background:#e5bd76}
+body[data-season="new-years-eve"] .countdown-chip strong,body[data-season="new-year"] .countdown-chip strong{color:#f7d995}
+.new-year-scene{position:absolute;z-index:2;inset:0;overflow:hidden;pointer-events:none}
+.new-year-scene:not([hidden]){display:block}
+.firework-burst{position:absolute;width:clamp(90px,18vw,190px);aspect-ratio:1;border-radius:50%;opacity:0;mix-blend-mode:screen;background:repeating-conic-gradient(from 0deg,transparent 0deg 7deg,rgba(255,225,160,.95) 7.5deg 8.5deg,transparent 9deg 18deg);mask:radial-gradient(circle,transparent 0 8%,#000 11% 43%,transparent 62%);animation:firework-rise 4.8s ease-out infinite}
+.firework-burst:after{content:"";position:absolute;inset:42%;border-radius:50%;background:#fff5d7;box-shadow:0 0 18px 7px rgba(255,215,137,.8)}
+.firework-burst--one{top:25%;left:9%;animation-delay:.2s}
+.firework-burst--two{top:35%;right:8%;width:clamp(78px,15vw,150px);animation-delay:1.8s;filter:hue-rotate(22deg)}
+.firework-burst--three{top:8%;left:55%;width:clamp(65px,12vw,120px);animation-delay:3.2s;filter:hue-rotate(165deg)}
+@keyframes firework-rise{0%{opacity:0;transform:translateY(35px) scale(.2) rotate(0)}12%{opacity:.85}42%{opacity:.58;transform:translateY(0) scale(1) rotate(30deg)}75%,100%{opacity:0;transform:translateY(-12px) scale(1.18) rotate(60deg)}}
+.new-year-photo-stack{position:absolute;left:50%;bottom:15%;width:min(74vw,420px);height:clamp(190px,28vh,280px);transform:translateX(-50%)}
+.new-year-photo{position:absolute;top:0;left:50%;width:clamp(118px,29vw,190px);height:clamp(160px,25vh,240px);margin:0;padding:7px 7px 25px;background:#fffaf1;box-shadow:0 16px 40px rgba(0,0,0,.32);transform-origin:50% 90%}
+.new-year-photo img{display:block;width:100%;height:calc(100% - 2px);object-fit:cover;object-position:center 35%}
+.new-year-photo figcaption{position:absolute;bottom:6px;left:8px;right:8px;color:#3a3b43;font-family:var(--display);font-size:9px;font-weight:700;text-align:center;letter-spacing:.02em}
+.new-year-photo--back{transform:translateX(-84%) rotate(-11deg);opacity:.82}
+.new-year-photo--middle{transform:translateX(-18%) rotate(9deg);opacity:.92}
+.new-year-photo--front{transform:translateX(-53%) translateY(9px) rotate(-1deg)}
+.new-year-year-mark{position:absolute;left:50%;bottom:7%;display:flex;align-items:center;gap:13px;transform:translateX(-50%);color:#e7d4ac;font-size:10px;font-weight:700;letter-spacing:.24em;white-space:nowrap}
+.new-year-year-mark i{color:#f5d58b;font-style:normal;font-size:14px}
+.new-year-year-mark strong{color:#fff7e8;font-family:var(--display);font-size:19px;letter-spacing:-.03em}
+body[data-season="new-years-eve"] .snow-canvas,body[data-season="new-year"] .snow-canvas{opacity:0!important}
+body[data-season="new-years-eve"] .village-scene,body[data-season="new-year"] .village-scene,body[data-season="new-years-eve"] .seasonal-art,body[data-season="new-year"] .seasonal-art,body[data-season="new-years-eve"] .snowman-character,body[data-season="new-year"] .snowman-character{display:none!important}
+body[data-season="new-years-eve"] .letter-sheet,body[data-season="new-year"] .letter-sheet{background:#fffaf2}
+body[data-season="new-years-eve"] .letter-kicker,body[data-season="new-year"] .letter-kicker{color:#a7793e}
+body[data-season="new-years-eve"] .letter-greeting,body[data-season="new-year"] .letter-greeting{color:#172a50}
+body[data-season="new-years-eve"] .signature span,body[data-season="new-year"] .signature span{color:#9a7137}
+@media(max-width:700px){
+  body[data-season="new-years-eve"] .hero-copy,body[data-season="new-year"] .hero-copy{top:14%}
+  body[data-season="new-years-eve"] .hero-copy h1,body[data-season="new-year"] .hero-copy h1{font-size:clamp(45px,12vw,59px)}
+  body[data-season="new-years-eve"] .hero-note,body[data-season="new-year"] .hero-note{max-width:280px;margin-bottom:12px;font-size:12px}
+  .new-year-photo-stack{bottom:15%;width:78vw;height:clamp(180px,27vh,240px)}
+  .new-year-photo{width:clamp(112px,30vw,142px);height:clamp(155px,23vh,205px);padding:6px 6px 23px}
+  .new-year-photo figcaption{font-size:8px}
+  .firework-burst--one{top:42%;left:2%}
+  .firework-burst--two{top:48%;right:1%}
+  .firework-burst--three{top:6%;left:66%}
+  body[data-season="new-years-eve"] .countdown-chip,body[data-season="new-year"] .countdown-chip{bottom:43px}
+}
+@media(prefers-reduced-motion:reduce){.firework-burst{animation:none;opacity:.36;transform:scale(.82)}}
+
+/* Keep the drawer's close control above the fixed header hit area. */
+.drawer-backdrop{z-index:1004}
+.drawer{z-index:1006}

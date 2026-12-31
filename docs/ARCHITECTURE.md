@@ -90,3 +90,18 @@ GitHub Pages publishes the repository's configured branch. Changes must be propo
 - The `memoriesapi` Node.js 24 function exposes list, upload preparation, authenticated upload proxy and upload completion routes. It creates short-lived private-object download URLs and proxies uploads so the browser never receives S3 credentials.
 - The client uses the Managed Better Auth session's access token and uploads the compressed WebP blob rather than the original, potentially much larger file.
 - IndexedDB remains available as a local fallback. Cloud sync is not declared production-ready until authenticated end-to-end tests with both invited accounts and two browser profiles pass.
+
+## Event-led story and message archive — 2026-12-31
+
+- data/messages.js is the content source for personal notes. Each entry has a category, date, status, greeting, paragraphs and sign-off.
+- Current categories are seasonal notes, relationship milestones, birthdays and life milestones. Published entries are separate from planned entries and reusable milestone templates.
+- New Year's Eve and New Year's Day share the 2027 note. The Christmas 2026 note is retained as an archive entry.
+- New Year's presentation uses a midnight-blue and champagne palette, CSS fireworks and a three-photo stack drawn from existing repository photographs. Christmas snow, village and sleigh art are hidden during the New Year event.
+- The message is deliberately authored from known shared context only. Future event notes should be grounded in actual messages, photos and events supplied by the user, not invented relationship history.
+
+## Memories: local-first capture
+
+- The Add memories control opens the device photo picker directly. It does not route through sign-in or Memory Studio.
+- Uploads are compressed and saved to browser IndexedDB; EXIF capture dates are used where available and photos are grouped into month/year albums.
+- Local saving is independent of the optional cloud API. The app must never block a local save because an authentication session or remote service is unavailable.
+- Local IndexedDB is browser-profile-specific and is not shared across devices. The interface states this limitation plainly.
