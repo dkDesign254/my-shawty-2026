@@ -478,7 +478,7 @@
         if (activeView === "story" && bookStage === "chapters") renderChapter();
         const message = saved.length + (saved.length === 1 ? " memory added to this device." : " memories added to this device.");
         const syncStatus = $("memory-sync-status");
-        if (syncStatus) syncStatus.textContent = "Saved here. No sign-in needed; your photos are organised by capture date and stay in this browser profile.";
+        if (syncStatus) syncStatus.textContent = "Saved here. No sign-in needed; your photos and videos are organised by capture date and stay in this browser profile.";
         showToast(failures.length ? message + " " + failures.length + " could not be added." : message);
       }
       if (failures.length) console.warn("Some memory photos could not be saved:", failures);
@@ -529,7 +529,7 @@
       const header=document.createElement("div");header.className="album-header";
       const toggle=document.createElement("button");toggle.type="button";toggle.className="album-heading";toggle.setAttribute("aria-controls","album-content-"+i);
       const title=document.createElement("span");title.className="album-title";title.textContent=month;
-      const count=document.createElement("span");count.className="album-count";count.textContent=items.length+(items.length===1?" photograph":" media items");
+      const count=document.createElement("span");count.className="album-count";count.textContent=items.length+(items.length===1?" item":" items");
       const isOpen = hasExistingAlbums ? expandedMonths.has(month) : i === 0;
       toggle.setAttribute("aria-expanded",String(isOpen));
       const mark=document.createElement("span");mark.className="album-chevron";mark.setAttribute("aria-hidden","true");mark.innerHTML=isOpen?'<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>':'<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
@@ -594,7 +594,7 @@
     if (!selected || selected.cloud || baseChapters.some(item => item.id === selected.id)) return;
     const cached = originalMemoryBlobs.get(selected.id);
     if (!cached?.blob) {
-      showToast("Preparing the photograph. Please try again in a moment.");
+      showToast("Preparing the original file. Please try again in a moment.");
       return;
     }
     const url = URL.createObjectURL(cached.blob);
@@ -891,7 +891,7 @@
     panel.classList.add("active");
     activeView = target;
     document.body.dataset.view = target;
-    document.querySelectorAll(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.view === target || (target.startsWith("studio") && button.dataset.view === "moodboard")));
+    document.querySelectorAll(".nav-item").forEach(button => button.classList.toggle("active", button.dataset.view === target || (target === "letter" && button.dataset.view === "archive") || (target.startsWith("studio") && button.dataset.view === "moodboard")));
     if (target === "story") setBookStage(bookStage);
     if (target === "moodboard") { renderMoodboard(); if (window.MyShawtyAuth) refreshCloudMemories(); }
     if (target === "calendar") renderSchedule();
