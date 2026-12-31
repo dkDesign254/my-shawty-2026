@@ -7,7 +7,7 @@
   let chapters = [...baseChapters];
   // The six authored story chapters also seed the scrapbook as independent photo records.
   // Separate IDs keep photo viewing distinct from chapter navigation and prevent the album filter
-  // from accidentally removing every starter photograph.
+  // from accidentally removing every starter media item.
   let memories = baseChapters.map(chapter => ({ ...chapter, id: "photo-" + chapter.id, text: "" }));
   let autoplayTimer = null;
   let chapterIdx = 0;
@@ -529,7 +529,7 @@
       const header=document.createElement("div");header.className="album-header";
       const toggle=document.createElement("button");toggle.type="button";toggle.className="album-heading";toggle.setAttribute("aria-controls","album-content-"+i);
       const title=document.createElement("span");title.className="album-title";title.textContent=month;
-      const count=document.createElement("span");count.className="album-count";count.textContent=items.length+(items.length===1?" photograph":" photographs");
+      const count=document.createElement("span");count.className="album-count";count.textContent=items.length+(items.length===1?" photograph":" media items");
       const isOpen = hasExistingAlbums ? expandedMonths.has(month) : i === 0;
       toggle.setAttribute("aria-expanded",String(isOpen));
       const mark=document.createElement("span");mark.className="album-chevron";mark.setAttribute("aria-hidden","true");mark.innerHTML=isOpen?'<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>':'<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
@@ -568,7 +568,7 @@
           downloadButton.textContent = item.isOriginal ? "Save original" : "Save photo";
         }).catch(error => {
           console.warn("Could not prepare the memory export:", error);
-          if (memories[memoryIdx]?.id === chapter.id) downloadButton.textContent = "Photo unavailable";
+          if (memories[memoryIdx]?.id === chapter.id) downloadButton.textContent = "Media unavailable";
         });
       }
     }
@@ -606,7 +606,7 @@
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-    showToast(cached.isOriginal ? "Original photograph ready to save." : "Saved the available compressed photograph.");
+    showToast(cached.isOriginal ? "Original media ready to save." : "Saved the available compressed photograph.");
   }
 
   function openMemory(index, returnFocus) {
@@ -694,7 +694,7 @@
     Object.entries(messageEntries).forEach(([messageId,message]) => (message.photoSet || []).forEach(photo => savedMedia.push({
       kind:"message-photo", messageId, photo, title:photo.label || "Event photograph", date:message.date || "Saved with a letter"
     })));
-    addSection("Photographs & saved memories", "media", savedMedia, item => {
+    addSection("Photos, videos & saved memories", "media", savedMedia, item => {
       const memory = item.memory;
       const photo = item.photo;
       const card = document.createElement("button"); card.type = "button"; card.className = "archive-card archive-media-card";
