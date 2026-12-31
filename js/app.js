@@ -12,6 +12,7 @@
   let autoplayTimer = null;
   let chapterIdx = 0;
   let memoryIdx = 0;
+  const originalMemoryBlobs = new Map();
   let seasonOverride = "auto";
   let timeOverride = "auto";
   let activeView = "landing";
@@ -142,6 +143,10 @@
     $("live-date-label").textContent = new Intl.DateTimeFormat("en-GB", { timeZone: timezone, weekday: "short", day: "numeric", month: "short" }).format(new Date());
     document.body.dataset.season = event.id;
     $("live-season-pill").textContent = event.badge || "Holiday season";
+    $("wordmark-year").textContent = " / " + parts.year;
+    document.title = "My Shawty · " + event.name + " · " + parts.year;
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.content = ["new-years-eve", "new-year"].includes(event.id) ? "#172a60" : event.id === "valentines" ? "#9d1747" : event.id === "birthday" ? "#71308d" : "#087a48";
     $("home-edition").textContent = event.edition || "CHRISTMAS 2026 · NEW YEAR 2027";
     $("center-eyebrow").textContent = event.kicker || "A LITTLE HOLIDAY MAGIC";
     $("center-greeting").textContent = event.greeting || "My Shawty";
@@ -320,6 +325,15 @@
       request.onerror = () => { db.close(); reject(request.error || new Error("Could not read saved photos.")); };
     });
   }
+  async function getStoredPhotoRecord(id) {
+    const db = await openMemoryDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("photos", "readonly");
+      const request = tx.objectStore("photos").get(id);
+      request.onsuccess = () => { db.close(); resolve(request.result || null); };
+      request.onerror = () => { db.close(); reject(request.error || new Error("Could not retrieve the original photograph.")); };
+    });
+  }
   async function compressMemoryImage(file) {
     const maxEdge = 1920;
     const quality = 0.82;
@@ -439,7 +453,9 @@
             date: meta.date, takenAt: taken.getTime(), createdAt: Date.now(), file: "", width: processed.width,
             height: processed.height, originalName: file.name, originalBytes: processed.originalBytes
           };
-          await storePhotoRecords([{ id, memory, blob: processed.blob, createdAt: Date.now() }]);
+          // Keep the full-resolution original alongside the lightweight gallery preview.
+          await storePhotoRecords([{ id, memory, blob: processed.blob, originalBlob: file, createdAt: Date.now() }]);
+          originalMemoryBlobs.set(id, { blob: file, isOriginal: true });
           const visible = { ...memory, file: URL.createObjectURL(processed.blob) };
           if (!existing.has(id)) { memories.push(visible); existing.add(id); }
           saved.push(visible);
@@ -477,7 +493,7 @@
       const restored = stored.filter(item => !existing.has(item.id));
       if (restored.length) memories = memories.concat(restored);
       memories.sort((a,b) => memoryTimestamp(b) - memoryTimestamp(a));
-      if (activeView === "moodboard") renderMoodboard();
+      if (restored.length && activeView === "moodboard") renderMoodboard();
       return restored.length;
     } catch (error) {
       console.error("Could not restore saved memory photos:", error);
@@ -491,6 +507,8 @@
   function toggleAutoplay(){if(autoplayTimer){stopAutoplay();return;}if(memories.length<2){showToast("Add another photo to play the reel.");return;}const b=$("viewer-autoplay");b.textContent="Pause reel";b.setAttribute("aria-pressed","true");autoplayTimer=setInterval(()=>{memoryIdx=(memoryIdx+1)%memories.length;renderMemoryViewer();},3200);}
   function renderMoodboard() {
     const grid=$("mood-grid"), albums=$("memory-albums"), highlights=$("memory-highlights");
+    const hasExistingAlbums = !!albums.querySelector(".memory-album");
+    const expandedMonths = new Set([...albums.querySelectorAll(".memory-album")].filter(section => section.querySelector(".album-heading")?.getAttribute("aria-expanded") === "true").map(section => section.querySelector(".album-title")?.textContent).filter(Boolean));
     grid.replaceChildren();albums.replaceChildren();highlights.replaceChildren();
     const allSorted=[...memories].sort((a,b)=>memoryTimestamp(b)-memoryTimestamp(a));
     const sorted=allSorted.filter(memory=>!baseChapters.some(chapter=>chapter.id===memory.id));
@@ -501,18 +519,20 @@
     [...groups.entries()].forEach(([month,items],i)=>{
       const section=document.createElement("section");section.className="memory-album";
       const header=document.createElement("div");header.className="album-header";
-      const toggle=document.createElement("button");toggle.type="button";toggle.className="album-heading";toggle.setAttribute("aria-expanded",String(i===0));toggle.setAttribute("aria-controls","album-content-"+i);
+      const toggle=document.createElement("button");toggle.type="button";toggle.className="album-heading";toggle.setAttribute("aria-controls","album-content-"+i);
       const title=document.createElement("span");title.className="album-title";title.textContent=month;
       const count=document.createElement("span");count.className="album-count";count.textContent=items.length+(items.length===1?" photograph":" photographs");
-      const mark=document.createElement("span");mark.className="album-chevron";mark.setAttribute("aria-hidden","true");mark.innerHTML=i===0?'<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>':'<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+      const isOpen = hasExistingAlbums ? expandedMonths.has(month) : i === 0;
+      toggle.setAttribute("aria-expanded",String(isOpen));
+      const mark=document.createElement("span");mark.className="album-chevron";mark.setAttribute("aria-hidden","true");mark.innerHTML=isOpen?'<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>':'<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
       toggle.append(title,count,mark);
       const add=document.createElement("button");add.type="button";add.className="album-add";add.setAttribute("aria-label","Add photos to "+month);add.title="Add photos to "+month;
       add.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 10v8A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18v-8A1.5 1.5 0 0 1 4 8.5Z"/><circle cx="12" cy="13.5" r="3.2"/><path d="M18 3.5v5m-2.5-2.5h5"/></svg><span>Add</span>';
       const picker=document.createElement("input");picker.type="file";picker.accept="image/*";picker.multiple=true;picker.className="visually-hidden-file";picker.setAttribute("aria-label","Choose photos for "+month);
       add.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();picker.click();});
       picker.addEventListener("change",()=>{const chosen=[...picker.files];picker.value="";if(chosen.length)savePhotoFiles(chosen);});
-      const content=document.createElement("div");content.className="album-content";content.id="album-content-"+i;content.hidden=i!==0;
-      toggle.addEventListener("click",()=>{const open=toggle.getAttribute("aria-expanded")!=="true";toggle.setAttribute("aria-expanded",String(open));content.hidden=!open;mark.innerHTML=open?'<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>':'<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';});
+      const content=document.createElement("div");content.className="album-content";content.id="album-content-"+i;content.hidden=!isOpen;
+      toggle.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();const open=content.hidden;content.hidden=!open;toggle.setAttribute("aria-expanded",String(open));mark.innerHTML=open?'<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>':'<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';});
       items.forEach(m=>{const idx=allSorted.findIndex(x=>x.id===m.id);const tile=document.createElement("button");tile.type="button";tile.className="mood-tile";const img=new Image();img.alt="";img.loading=i===0?"eager":"lazy";img.decoding="async";img.style.objectPosition=m.focus||"50% 34%";loadImage(img,m.file);const cap=document.createElement("span");cap.className="memory-tile-caption";const name=document.createElement("strong");name.textContent=m.title||"A little moment";const date=document.createElement("small");date.textContent=m.date||month;cap.append(name,date);tile.append(img,cap);tile.addEventListener("click",()=>openMemory(idx,tile));content.appendChild(tile);});
       header.append(toggle,add,picker);section.append(header,content);albums.appendChild(section);
     });
@@ -522,6 +542,28 @@
     const chapter = memories[memoryIdx];
     if (!chapter) return;
     $("viewer-chapter").hidden=!baseChapters.some(item=>item.id===chapter.id);
+    const downloadButton = $("viewer-download");
+    const canExport = !chapter.cloud && !baseChapters.some(item => item.id === chapter.id);
+    downloadButton.hidden = !canExport;
+    if (canExport) {
+      const cached = originalMemoryBlobs.get(chapter.id);
+      downloadButton.disabled = !cached;
+      downloadButton.textContent = cached ? (cached.isOriginal ? "Save original" : "Save photo") : "Preparing photo…";
+      if (!cached) {
+        getStoredPhotoRecord(chapter.id).then(record => {
+          if (memories[memoryIdx]?.id !== chapter.id || !record) return;
+          const original = record.originalBlob || record.blob;
+          if (!original) return;
+          const item = { blob: original, isOriginal: !!record.originalBlob };
+          originalMemoryBlobs.set(chapter.id, item);
+          downloadButton.disabled = false;
+          downloadButton.textContent = item.isOriginal ? "Save original" : "Save photo";
+        }).catch(error => {
+          console.warn("Could not prepare the memory export:", error);
+          if (memories[memoryIdx]?.id === chapter.id) downloadButton.textContent = "Photo unavailable";
+        });
+      }
+    }
     $("viewer-index").textContent = "MEMORY " + String(memoryIdx + 1).padStart(2, "0") + " / " + String(memories.length).padStart(2, "0");
     $("viewer-tag").textContent = [chapter.date, chapter.tag].filter(Boolean).join(" · ");
     $("viewer-title").textContent = chapter.title || "A moment worth keeping";
@@ -536,6 +578,26 @@
     $("viewer-prev").style.opacity = memoryIdx === 0 ? ".35" : "1";
     $("viewer-next").style.opacity = memoryIdx === memories.length - 1 ? ".35" : "1";
   }
+  function downloadMemoryOriginal() {
+    const selected = memories[memoryIdx];
+    if (!selected || selected.cloud || baseChapters.some(item => item.id === selected.id)) return;
+    const cached = originalMemoryBlobs.get(selected.id);
+    if (!cached?.blob) {
+      showToast("Preparing the photograph. Please try again in a moment.");
+      return;
+    }
+    const url = URL.createObjectURL(cached.blob);
+    const link = document.createElement("a");
+    link.href = url;
+    const fallbackName = (selected.originalName || "my-shawty-memory").replace(/\.[^.]+$/, "") + ".webp";
+    link.download = cached.isOriginal ? (selected.originalName || "my-shawty-memory") : fallbackName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast(cached.isOriginal ? "Original photograph ready to save." : "Saved the available compressed photograph.");
+  }
+
   function openMemory(index, returnFocus) {
     stopAutoplay();
     memoryIdx = index;
@@ -758,6 +820,7 @@
   $("time-sim").addEventListener("change", event => { timeOverride = event.target.value; tickClock(); });
   $("viewer-close").addEventListener("click", closeMemory);
   $("viewer-backdrop").addEventListener("click", closeMemory);
+  $("viewer-download").addEventListener("click", downloadMemoryOriginal);
   $("viewer-prev").addEventListener("click", () => changeMemory(-1));
   $("viewer-next").addEventListener("click", () => changeMemory(1));
   $("viewer-autoplay").addEventListener("click", toggleAutoplay);

@@ -190,3 +190,16 @@ The first Playwright screenshots exposed a second viewport offset: the app stage
 - Added CI checks for API health, injected Data API/storage configuration, unauthenticated denial and strict CORS.
 
 **Verification boundary:** Neon reports function deployment 2 as `completed`. Full browser-based signed-in upload, download, two-account visibility and cross-device restoration have not yet passed; therefore shared cloud sync must not yet be represented as fully live. Local IndexedDB remains available.
+
+
+## 2026-12-31 — New Year 2027 experience and life archive
+
+- Reworked the New Year's Eve / New Year's Day landing identity around midnight blue, warm gold, fireworks and a three-photo keepsake stack. Christmas village, sleigh and snow effects remain hidden for New Year events.
+- Added a year-transition kicker and synchronised the wordmark year, browser title and mobile browser theme colour with the active event.
+- Refined the New Year note to remove repeated copy and keep its tone warm, mature, faith-conscious and grounded in actual shared banter.
+- Kept the Add memories path direct and login-free. The local-first upload flow remains available without an authenticated session.
+- Preserved each original uploaded photo alongside its compressed WebP gallery preview. Added a viewer action to download the original filename and format for later physical-album use.
+- Extended browser smoke checks for the New Year image set, message, album accordion and original-photo export.
+- Documented the seasonal message taxonomy and future life-milestone editorial workflow in `docs/SEASONAL_MESSAGES_AND_LIFE_ARCHIVE.md`.
+
+**Verification boundary:** PR #12 CI must pass before merge. Local memories are stored in the browser profile. Cross-device cloud sync remains unverified and is not represented as a live feature.
