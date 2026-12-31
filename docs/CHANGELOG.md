@@ -229,3 +229,21 @@ The first Playwright screenshots exposed a second viewport offset: the app stage
 - Documented the IndexedDB boundary: locally uploaded media stays in that browser profile; only authenticated cloud items are shared across devices.
 
 **Verification status:** Source and documentation changes are being prepared for CI. A real-device mobile browser pass and deployed Pages check remain required before release sign-off.
+
+
+## 2026-12-31 — Installable app foundation
+
+**Branch:** `feature/pwa-install-and-notifications`
+
+**Changes:**
+- Added a web app manifest, app icon, standalone display configuration and iOS home-screen metadata.
+- Added a dedicated install action in the mobile navigation drawer. It uses the browser install prompt where supported and gives platform-specific instructions on iOS and unsupported browsers.
+- Added a service worker with an offline application shell, versioned cache replacement, push event display and notification-click navigation.
+- Added a notification opt-in client that deliberately does not request permission until a real VAPID public key and authenticated subscription endpoint are configured.
+- Added browser smoke assertions for the manifest, install controls and service-worker asset.
+
+**Important delivery boundary:** This GitHub Pages app is a PWA, not a signed Android APK. Users install it from the browser; it is not an APK download. The reference Kinora sign-in page offers a separately downloadable Android APK, which is a different distribution artifact. No APK has been built or linked here.
+
+**Push-notification boundary:** The service worker can display Web Push messages, and the client can subscribe once configured. Automated delivery is not active: it requires a server-side Web Push sender, VAPID key pair, authenticated subscription storage, notification scheduling/event rules and a production endpoint. The current static GitHub Pages deployment has no such sender. No notification permission is requested until that service exists, to avoid collecting permission that cannot be used.
+
+**Verification:** PWA manifest and service-worker asset checks added to Playwright. A fresh GitHub Actions run and actual iOS/Android installation tests are required before release sign-off.

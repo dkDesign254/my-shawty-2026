@@ -888,3 +888,17 @@ body[data-view="archive"] .bottom-nav{display:flex}
 /* Keep video archive thumbnails dimensionally consistent with photo cards on phones. */
 .archive-media-card video{aspect-ratio:4/5;min-height:0}
 @media(max-width:700px){.archive-media-card video{width:88px;height:104px;aspect-ratio:auto}}
+
+
+/* Installable app controls */
+.app-tools{display:grid;gap:9px;padding-top:16px;margin-top:12px;border-top:1px solid #e3ebe5}
+.app-tool-button{min-height:48px;padding:0 15px;border:0;border-radius:3px;background:var(--green);color:#fff;font-size:13px;font-weight:800;text-align:left;cursor:pointer}
+.app-tool-button--secondary{background:#edf5ef;color:var(--green-deep);border:1px solid #cbdccf}
+.app-tool-button:disabled{opacity:.55;cursor:not-allowed}
+#app-tools-status{margin:0;color:#65776b;font-size:11px;line-height:1.5}
+@media(max-width:600px){
+  .drawer{width:min(420px,94vw);padding-left:20px;padding-right:20px;overflow-y:auto}
+  .drawer-navigation{padding-top:4px;padding-bottom:8px}
+  .drawer-link{min-height:54px;padding:13px 0;font-size:17px}
+  .app-tool-button{min-height:50px}
+}
