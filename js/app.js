@@ -74,7 +74,11 @@
       ? "new-year-2027"
       : event.id === "christmas" || event.id === "christmas-eve"
         ? "christmas-2026"
-        : "new-year-2027";
+        : event.id === "valentines"
+          ? "valentines-2027"
+          : event.id === "birthday"
+            ? "birthday-2027"
+            : "new-year-2027";
     if (messageId === activeMessageId) return;
     const message = messageEntries[messageId];
     const body = $("letter-body");
@@ -88,7 +92,8 @@
     greeting.className = "letter-greeting";
     greeting.textContent = message.greeting || "My Shawty,";
     body.append(kicker, greeting);
-    (message.paragraphs || []).forEach(copy => {
+    const paragraphs = message.paragraphs || (message.status === "planned" ? [message.note || "This part of our story is still being written."] : []);
+    paragraphs.forEach(copy => {
       const paragraph = document.createElement("p");
       paragraph.textContent = copy;
       body.appendChild(paragraph);
