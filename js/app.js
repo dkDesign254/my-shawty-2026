@@ -732,7 +732,15 @@
     showView(destination);
   }, true);
 
-  $("unwrap-btn").addEventListener("click", () => { chapterIdx = 0; bookStage = "cover"; showView("story"); });
+  $("unwrap-btn").addEventListener("click", () => {
+    if (document.body.dataset.season === "new-years-eve" || document.body.dataset.season === "new-year") {
+      showView("letter");
+      return;
+    }
+    chapterIdx = 0;
+    bookStage = "cover";
+    showView("story");
+  });
   $("book-open-btn").addEventListener("click", () => setBookStage("preface"));
   $("preface-back-btn").addEventListener("click", () => setBookStage("cover"));
   $("chapter-contents-btn").addEventListener("click", () => setBookStage("preface"));
