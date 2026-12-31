@@ -625,31 +625,74 @@
   }
   function renderSchedule() {
     const list = $("schedule-list");
-    const today=nairobiParts();const todayKey=today.year*10000+today.month*100+today.day;
+    const archive = (window.HASINI_MESSAGES && window.HASINI_MESSAGES.eventArchive) || [];
     list.replaceChildren();
-    events.forEach(event => {
-      const row = document.createElement("div");
-      row.className = "schedule-row";
-      const info = document.createElement("div");
-      const name = document.createElement("strong");
+
+    const archiveHeading = document.createElement("p");
+    archiveHeading.className = "archive-section-label";
+    archiveHeading.textContent = "KEPT IN OUR STORY";
+    list.appendChild(archiveHeading);
+
+    archive.forEach(record => {
+      const row = document.createElement("article");
+      row.className = "archive-row";
+      const copy = document.createElement("div");
+      copy.className = "archive-row-copy";
+      const title = document.createElement("strong");
+      title.textContent = record.title;
       const date = document.createElement("small");
-      const preview = document.createElement("button");
-      name.textContent = event.name;
-      date.textContent = event.dateLabel || (event.month + "/" + event.day);
-      info.append(name, date);
-      preview.type = "button";
-      preview.className = "mini-link";
-      const monthDay=event.month*100+event.day, todayMonthDay=today.month*100+today.day;
-      const rollsIntoNextYear=["new-year","valentines","birthday"].includes(event.id)&&monthDay<todayMonthDay;
-      const eventYear=today.year+(rollsIntoNextYear?1:0);
-      const eventDate=new Date(Date.UTC(eventYear,event.month-1,event.day));
-      const arrived=eventDate.getTime()<=nairobiDate(today).getTime();
-      preview.textContent=arrived?"Explore":"Coming up";preview.disabled=!arrived;preview.classList.toggle("is-upcoming",!arrived);
-      if(arrived)preview.addEventListener("click",()=>{seasonOverride=event.id;$("season-override").value=event.id;tickClock();showView("landing");});
-      else{const days=Math.max(1,Math.ceil((eventDate-nairobiDate(today))/86400000));date.textContent=(event.dateLabel||"")+" · In "+days+" days";preview.title="Arriving in "+days+" days";}
-      row.append(info, preview);
+      date.textContent = record.date;
+      const summary = document.createElement("p");
+      summary.textContent = record.summary || "A moment from our story, kept here to revisit.";
+      const state = document.createElement("span");
+      state.className = "archive-state";
+      state.textContent = record.status === "archived" ? "ARCHIVED" : "IN THE COLLECTION";
+      copy.append(title, date, summary, state);
+      const visit = document.createElement("button");
+      visit.type = "button";
+      visit.className = "archive-visit";
+      visit.textContent = "Revisit";
+      visit.addEventListener("click", () => {
+        seasonOverride = record.eventId;
+        $("season-override").value = record.eventId;
+        tickClock();
+        showView("landing");
+      });
+      row.append(copy, visit);
       list.appendChild(row);
     });
+
+    const upcoming = events.filter(event => !archive.some(record => record.eventId === event.id)
+      && ["valentines", "birthday"].includes(event.id));
+    if (upcoming.length) {
+      const heading = document.createElement("p");
+      heading.className = "archive-section-label archive-section-label--upcoming";
+      heading.textContent = "STILL TO COME";
+      list.appendChild(heading);
+      const today = nairobiParts();
+      upcoming.forEach(event => {
+        const row = document.createElement("article");
+        row.className = "archive-row archive-row--upcoming";
+        const copy = document.createElement("div");
+        copy.className = "archive-row-copy";
+        const title = document.createElement("strong");
+        title.textContent = event.name;
+        const date = document.createElement("small");
+        date.textContent = event.dateLabel || (event.month + "/" + event.day);
+        const summary = document.createElement("p");
+        const message = messageEntries[event.id === "valentines" ? "valentines-2027" : "birthday-2027"];
+        summary.textContent = message?.note || "A new page waiting to be written.";
+        const state = document.createElement("span");
+        state.className = "archive-state";
+        state.textContent = "PLANNED";
+        copy.append(title, date, summary, state);
+        const label = document.createElement("span");
+        label.className = "archive-coming";
+        label.textContent = "Coming up";
+        row.append(copy, label);
+        list.appendChild(row);
+      });
+    }
   }
   function closeDrawer(restore = true) {
     const drawer = $("drawer");
