@@ -9,7 +9,9 @@ window.HASINI_MESSAGES = {
   ],
   // Archive records are additive. Never replace an earlier event entry when a new season is published.
   eventArchive: [
-    { id: "christmas-2026", title: "Christmas 2026", date: "25 December 2026", eventId: "christmas", messageId: "christmas-2026", summary: "The original Christmas experience and its letter, kept as it was published.", status: "archived" },
+    { id: "christmas-eve-2026", title: "Christmas Eve 2026", date: "24 December 2026", eventId: "christmas-eve", messageId: "christmas-2026", summary: "The first part of the Christmas experience, with its original winter artwork and Christmas letter.", status: "archived" },
+    { id: "christmas-2026", title: "Christmas 2026", date: "25 December 2026", eventId: "christmas", messageId: "christmas-2026", summary: "The original Christmas Day experience and its letter, kept as it was published.", status: "archived" },
+    { id: "boxing-day-2026", title: "Boxing Day 2026", date: "26 December 2026", eventId: "boxing-day", messageId: "christmas-2026", summary: "The final day of the original Christmas visual chapter, preserved for another visit.", status: "archived" },
     { id: "new-years-eve-2026", title: "New Year's Eve 2026", date: "31 December 2026", eventId: "new-years-eve", messageId: "new-year-2027", summary: "The midnight-blue celebration that carried us from 2026 into 2027.", status: "published" },
     { id: "new-years-day-2027", title: "New Year's Day 2027", date: "1 January 2027", eventId: "new-year", messageId: "new-year-2027", summary: "The sunrise chapter: a fresh beginning, with the New Year letter preserved.", status: "published" }
   ],
