@@ -656,3 +656,55 @@ body[data-season="new-years-eve"] .signature span,body[data-season="new-year"] .
 /* Keep the drawer's close control above the fixed header hit area. */
 .drawer-backdrop{z-index:1004}
 .drawer{z-index:1006}
+
+
+/* New Year 2026 → 2027: a distinct midnight keepsake, not a Christmas reskin. */
+body[data-season="new-years-eve"] .topbar,
+body[data-season="new-year"] .topbar{border-bottom:1px solid rgba(245,213,139,.55);box-shadow:0 5px 24px rgba(2,8,28,.2)}
+body[data-season="new-years-eve"] .wordmark-flower,
+body[data-season="new-year"] .wordmark-flower{color:#f5d58b}
+body[data-season="new-years-eve"] .view-home:after,
+body[data-season="new-year"] .view-home:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 100%,rgba(5,12,34,.18),transparent 58%),linear-gradient(180deg,rgba(6,13,39,.05),transparent 46%,rgba(6,13,39,.28))}
+body[data-season="new-years-eve"] .home-meta,
+body[data-season="new-year"] .home-meta,
+body[data-season="new-years-eve"] .hero-copy,
+body[data-season="new-year"] .hero-copy{z-index:4}
+body[data-season="new-years-eve"] .hero-copy h1,
+body[data-season="new-year"] .hero-copy h1{text-shadow:0 4px 30px rgba(2,8,28,.5),0 0 42px rgba(247,210,137,.16)}
+body[data-season="new-years-eve"] .primary-action,
+body[data-season="new-year"] .primary-action{background:linear-gradient(135deg,#d9aa57,#f2d89a);color:#182345;box-shadow:0 4px 0 #9c7136,0 12px 30px rgba(3,8,28,.32)}
+body[data-season="new-years-eve"] .primary-action:hover,
+body[data-season="new-year"] .primary-action:hover{background:linear-gradient(135deg,#edc878,#fff0c8)}
+.new-year-scene-kicker{position:absolute;z-index:2;left:50%;bottom:calc(15% + clamp(190px,28vh,280px) + 10px);transform:translateX(-50%);width:max-content;max-width:90%;color:rgba(255,235,190,.9);font-size:9px;font-weight:800;letter-spacing:.24em;text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.4)}
+.new-year-photo-stack{filter:drop-shadow(0 18px 34px rgba(2,8,28,.3))}
+.new-year-photo{border:1px solid rgba(255,255,255,.8);box-shadow:0 20px 46px rgba(2,8,28,.42),0 0 0 1px rgba(232,194,120,.2)}
+.new-year-photo--back{transform:translateX(-84%) rotate(-12deg) translateY(5px)}
+.new-year-photo--middle{transform:translateX(-18%) rotate(10deg) translateY(-2px)}
+.new-year-photo--front{transform:translateX(-53%) translateY(9px) rotate(-1deg)}
+.new-year-year-mark{gap:15px;letter-spacing:.28em;color:#d9bd87;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.new-year-year-mark span{color:rgba(255,244,218,.72)}
+.new-year-year-mark strong{font-size:clamp(22px,3vw,30px);color:#fff4d8;text-shadow:0 0 24px rgba(247,210,137,.24)}
+.firework-burst{background:repeating-conic-gradient(from 0deg,transparent 0deg 5deg,rgba(255,226,166,.98) 5.5deg 6.5deg,transparent 7deg 14deg);filter:drop-shadow(0 0 10px rgba(255,210,120,.5))}
+.firework-burst--two{filter:hue-rotate(155deg) drop-shadow(0 0 10px rgba(102,214,255,.42))}
+.firework-burst--three{filter:hue-rotate(285deg) drop-shadow(0 0 10px rgba(255,131,157,.42))}
+body[data-season="new-years-eve"] .countdown-chip,
+body[data-season="new-year"] .countdown-chip{border:1px solid rgba(241,213,155,.45);background:rgba(12,24,58,.68);backdrop-filter:blur(14px);color:#f7e8c5}
+body[data-season="new-years-eve"] .countdown-chip strong,
+body[data-season="new-year"] .countdown-chip strong{color:#ffe7a9}
+body[data-season="new-years-eve"] .letter-sheet,
+body[data-season="new-year"] .letter-sheet{border-top:4px solid #d5ad68;box-shadow:0 18px 60px rgba(8,18,48,.12)}
+body[data-season="new-years-eve"] .letter-body>p:not(.letter-kicker),
+body[data-season="new-year"] .letter-body>p:not(.letter-kicker){line-height:1.82}
+body[data-season="new-years-eve"] .signature,
+body[data-season="new-year"] .signature{border-color:#e8ddc8}
+@media(max-width:700px){
+  .new-year-scene-kicker{bottom:calc(15% + clamp(180px,27vh,240px) + 8px);font-size:8px;letter-spacing:.18em}
+  .new-year-photo-stack{bottom:15%;height:clamp(180px,27vh,240px)}
+  .new-year-year-mark{bottom:7%;gap:11px}
+  body[data-season="new-years-eve"] .hero-copy,
+  body[data-season="new-year"] .hero-copy{top:13%;width:min(94%,560px)}
+}
+@media(prefers-reduced-motion:reduce){
+  body[data-season="new-years-eve"] .view-home:before,
+  body[data-season="new-year"] .view-home:before{animation:none}
+}
