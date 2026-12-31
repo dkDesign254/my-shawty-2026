@@ -91,16 +91,7 @@
     stack.hidden = !message.photoSet || message.photoSet.length === 0;
   }
 
-  function renderLetter(event) {
-    const messageId = (event.id === "new-years-eve" || event.id === "new-year")
-      ? "new-year-2027"
-      : event.id === "christmas" || event.id === "christmas-eve"
-        ? "christmas-2026"
-        : event.id === "valentines"
-          ? "valentines-2027"
-          : event.id === "birthday"
-            ? "birthday-2027"
-            : "new-year-2027";
+  function renderMessage(messageId) {
     if (messageId === activeMessageId) return;
     const message = messageEntries[messageId];
     const body = $("letter-body");
@@ -115,7 +106,7 @@
     greeting.className = "letter-greeting";
     greeting.textContent = message.greeting || "My Shawty,";
     body.append(kicker, greeting);
-    const paragraphs = message.paragraphs || (message.status === "planned" ? [message.note || "This part of our story is still being written."] : []);
+    const paragraphs = message.paragraphs || (message.note ? [message.note] : []);
     paragraphs.forEach(copy => {
       const paragraph = document.createElement("p");
       paragraph.textContent = copy;
@@ -132,6 +123,18 @@
     body.scrollTop = 0;
     $("panel-letter").dataset.messageCategory = message.category || "seasonal";
     $("panel-letter").dataset.messageId = messageId;
+  }
+  function renderLetter(event) {
+    const messageId = (event.id === "new-years-eve" || event.id === "new-year")
+      ? "new-year-2027"
+      : event.id === "christmas" || event.id === "christmas-eve" || event.id === "boxing-day"
+        ? "christmas-2026"
+        : event.id === "valentines"
+          ? "valentines-2027"
+          : event.id === "birthday"
+            ? "birthday-2027"
+            : "new-year-2027";
+    renderMessage(messageId);
   }
 
   function tickClock() {
@@ -623,6 +626,81 @@
     memoryIdx = next;
     renderMemoryViewer();
   }
+  let archiveFilter = "all";
+  let archiveQuery = "";
+  function renderArchive() {
+    const root = $("archive-results");
+    if (!root) return;
+    root.replaceChildren();
+    const addSection = (label, type, items, renderItem) => {
+      if (!items.length || (archiveFilter !== "all" && archiveFilter !== type)) return;
+      const section = document.createElement("section");
+      section.className = "archive-group";
+      section.dataset.archiveGroup = type;
+      const heading = document.createElement("h3");
+      heading.className = "archive-group-title";
+      heading.textContent = label;
+      section.appendChild(heading);
+      const grid = document.createElement("div");
+      grid.className = "archive-card-grid";
+      items.forEach(item => {
+        const card = renderItem(item);
+        const haystack = (card.dataset.search || "").toLowerCase();
+        if (!archiveQuery || haystack.includes(archiveQuery)) grid.appendChild(card);
+      });
+      if (grid.children.length) { section.appendChild(grid); root.appendChild(section); }
+    };
+    const eventsList = (window.HASINI_MESSAGES?.eventArchive || []).slice().sort((a,b) => new Date(b.date) - new Date(a.date));
+    addSection("Celebrations & experiences", "events", eventsList, record => {
+      const card = document.createElement("article");
+      card.className = "archive-card archive-event-card";
+      card.dataset.search = [record.title,record.date,record.summary].join(" ");
+      const date = document.createElement("small"); date.className = "archive-card-date"; date.textContent = record.date;
+      const title = document.createElement("h4"); title.textContent = record.title;
+      const summary = document.createElement("p"); summary.textContent = record.summary || "A moment from our story, kept here to revisit.";
+      const status = document.createElement("span"); status.className = "archive-card-status"; status.textContent = record.status === "archived" ? "PRESERVED EXPERIENCE" : "PUBLISHED EXPERIENCE";
+      const actions = document.createElement("div"); actions.className = "archive-card-actions";
+      const revisit = document.createElement("button"); revisit.type = "button"; revisit.className = "archive-card-primary"; revisit.textContent = "Revisit experience";
+      revisit.addEventListener("click", () => { seasonOverride = record.eventId; $("season-override").value = record.eventId; tickClock(); showView("landing"); });
+      const read = document.createElement("button"); read.type = "button"; read.className = "archive-card-secondary"; read.textContent = "Read its letter";
+      read.addEventListener("click", () => { renderMessage(record.messageId); showView("letter"); });
+      actions.append(revisit,read); card.append(date,title,summary,status,actions); return card;
+    });
+    const messageList = Object.entries(messageEntries).filter(([,m]) => ["archive","published"].includes(m.status) && (m.paragraphs?.length || m.closing));
+    addSection("Letters & messages", "letters", messageList, ([id,message]) => {
+      const card = document.createElement("article"); card.className = "archive-card archive-letter-card";
+      card.dataset.search = [message.title,message.kicker,message.greeting,message.date,(message.paragraphs||[]).join(" "),message.closing].join(" ");
+      const date = document.createElement("small"); date.className = "archive-card-date"; date.textContent = message.date || "A note to keep";
+      const title = document.createElement("h4"); title.textContent = message.title || (id === "christmas-2026" ? "Christmas letter" : id === "new-year-2027" ? "New Year letter" : "A personal note");
+      const excerpt = document.createElement("p"); excerpt.textContent = (message.paragraphs || [message.note || "A message saved in our collection."])[0].slice(0,190) + ((message.paragraphs?.[0] || message.note || "").length > 190 ? "…" : "");
+      const status = document.createElement("span"); status.className = "archive-card-status"; status.textContent = message.status === "archive" ? "ARCHIVED NOTE" : "PUBLISHED NOTE";
+      const open = document.createElement("button"); open.type = "button"; open.className = "archive-card-primary"; open.textContent = "Open full message";
+      open.addEventListener("click", () => { renderMessage(id); showView("letter"); });
+      card.append(date,title,excerpt,status,open);
+      if (message.photoSet?.length) {
+        const count = document.createElement("small"); count.className = "archive-media-count"; count.textContent = message.photoSet.length + " photographs attached to this note"; card.appendChild(count);
+      }
+      return card;
+    });
+    const sortedMedia = [...memories].sort((a,b) => memoryTimestamp(b)-memoryTimestamp(a));
+    addSection("Photographs & saved memories", "media", sortedMedia, memory => {
+      const card = document.createElement("button"); card.type = "button"; card.className = "archive-card archive-media-card";
+      card.dataset.search = [memory.title,memory.date,memory.tag,memory.text,memory.originalName].join(" ");
+      const img = new Image(); img.alt = memory.title || "A saved memory"; img.loading = "lazy"; img.decoding = "async"; loadImage(img,memory.file);
+      const meta = document.createElement("div"); meta.className = "archive-media-copy";
+      const title = document.createElement("strong"); title.textContent = memory.title || "A moment worth keeping";
+      const date = document.createElement("small"); date.textContent = memory.date || memory.tag || "Date not recorded";
+      meta.append(title,date); card.append(img,meta);
+      card.addEventListener("click", () => openMemory(sortedMedia.findIndex(item => item.id === memory.id),card));
+      return card;
+    });
+    if (!root.children.length) {
+      const empty = document.createElement("p"); empty.className = "archive-empty";
+      empty.textContent = archiveQuery ? "No saved items match that search. Try another word or clear the search." : "Nothing is filed in this section yet. As memories are added, they will appear here.";
+      root.appendChild(empty);
+    }
+  }
+
   function renderSchedule() {
     const list = $("schedule-list");
     const archive = (window.HASINI_MESSAGES && window.HASINI_MESSAGES.eventArchive) || [];
@@ -797,6 +875,7 @@
     if (target === "story") setBookStage(bookStage);
     if (target === "moodboard") { renderMoodboard(); if (window.MyShawtyAuth) refreshCloudMemories(); }
     if (target === "calendar") renderSchedule();
+    if (target === "archive") { renderArchive(); if (window.MyShawtyAuth) refreshCloudMemories(); }
     if (target === "letter") $("panel-letter").querySelector(".letter-body").scrollTop = 0;
     const focus = panel.querySelector("h1,h2,button");
     if (focus) {
