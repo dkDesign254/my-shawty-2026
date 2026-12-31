@@ -652,3 +652,7 @@ body[data-season="new-years-eve"] .signature span,body[data-season="new-year"] .
   body[data-season="new-years-eve"] .countdown-chip,body[data-season="new-year"] .countdown-chip{bottom:43px}
 }
 @media(prefers-reduced-motion:reduce){.firework-burst{animation:none;opacity:.36;transform:scale(.82)}}
+
+/* Keep the drawer's close control above the fixed header hit area. */
+.drawer-backdrop{z-index:1004}
+.drawer{z-index:1006}
