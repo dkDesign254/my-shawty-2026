@@ -115,9 +115,19 @@ try {
   const firstAlbum = page.locator(".album-heading").first();
   const firstAlbumContent = page.locator(".album-content").first();
   await firstAlbum.click();
-  assert.equal(await firstAlbumContent.isVisible(), false, "Month albums must collapse cleanly.");
+  const collapsedAlbum = await page.evaluate(() => {
+    const heading = document.querySelector(".album-heading");
+    const content = document.querySelector(".album-content");
+    return { expanded: heading?.getAttribute("aria-expanded"), hidden: content?.hidden, display: content ? getComputedStyle(content).display : "missing" };
+  });
+  console.log("MEMORY ALBUM COLLAPSE " + JSON.stringify(collapsedAlbum));
+  assert.equal(collapsedAlbum.expanded, "false", "Month album heading should expose its collapsed state.");
+  assert.equal(collapsedAlbum.hidden, true, "Collapsed month album content should be hidden.");
+  assert.equal(collapsedAlbum.display, "none", "Collapsed month album content should not remain visible.");
   await firstAlbum.click();
-  assert.equal(await firstAlbumContent.isVisible(), true, "Month albums must reopen cleanly.");
+  const expandedAlbum = await page.evaluate(() => ({ expanded: document.querySelector(".album-heading")?.getAttribute("aria-expanded"), hidden: document.querySelector(".album-content")?.hidden }));
+  assert.equal(expandedAlbum.expanded, "true", "Month album heading should expose its expanded state.");
+  assert.equal(expandedAlbum.hidden, false, "Expanded month album content should be visible.");
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAKAAAABkCAIAAACO1KzYAAACT0lEQVR4nO3dwU0DMRRFUYMoISVQBpWwpixKowSKYGFpFoYZT4I9vu/pnXVEvv+No1mFp9v7Wwlfz6sHiLkS2FwCm0tgcwlsLoHNJbC5BDaXwOYS2FwCm3tZPcB0Xx+34xe8fn5fM8kShoG7RY9fb9bbKvC9aQ/+iE1mh8BDuu79TfXS2oFnpP3zLXQzCz9FX1B3yXuNJXmDl6xb9Crr3eC1l0nuKosFJuyXMMN5SoE5m+VM0iUTmLZT2jx7NAIzt8mcqiEQmLxH8mwVPTB/g/AJ0YHhu9uQ5+QGJm/tN+y03MAxBDQw9kIcYM5MDMzc1BnAyYmBYyBcYOAluAttflzgGCuBzbEC077fHoM6BStwDAcKjPrg/xPnLKDAMUMCm0tgcwlsjhKY81QyCuRElMAxSQKbS2BzCWwugc0lsLkENpfA5hLYXAKbowSW+2mELsiJKIFjkgQ2l8DmEtgcKDDkqWQIzllAgWMGVmDOB/8/UKdgBY7hEtgcLjDq++0BtPlxgWMsYmDaJTgPODkxcEFuqos5MzRwjMINzLwQe7DTcgMX8NYa5DnRgQt7dxV8Qnrgwt4gebZKIHCh7pE5VUMjcOFtkzbPHpnAhbRTziRdSoELY7OEGc4TC1xW71erbhH913Z1yxf/RoJc2krvBm+u3Lho3SJ6gzcXXGXdtJV24GprMLC0eteNQ+DNkAttk7ayClw1hbq9zYo2DAM3vPt1CT9FxxkJbC6BzSWwuQQ2l8DmEthcAptLYHMJbC6BzSWwuQQ2l8DmEthcApv7AY7BkzZM30IfAAAAAElFTkSuQmCC", "base64");
   await page.locator("#add-memory-btn").click();
   assert.equal(await page.locator("#panel-studio-auth").isVisible(), false, "Adding a memory must not require a sign-in screen");
