@@ -744,3 +744,42 @@ body[data-theme="dark"] .archive-row-copy p{color:#c4d6ca}
 body[data-theme="dark"] .archive-state,body[data-theme="dark"] .archive-visit{color:#8de2a7}
 body[data-theme="dark"] .archive-visit{border-color:#8de2a7}
 @media(max-width:600px){.archive-row{align-items:flex-start;gap:10px;padding:14px 2px}.archive-row-copy strong{font-size:17px}.archive-row-copy p{font-size:11px}.archive-visit{min-height:34px;padding:0 10px;margin-top:3px}}
+
+
+/* Mobile New Year layout correction: keep the hero and countdown in normal-sized boxes. */
+@media(max-width:700px){
+  body[data-season="new-years-eve"] .hero-copy,
+  body[data-season="new-year"] .hero-copy{
+    top:13%;
+    bottom:auto;
+    left:12px;
+    right:12px;
+    width:auto;
+    height:auto;
+    min-height:0;
+    max-height:none;
+    transform:none;
+    padding:10px 12px 9px;
+  }
+  body[data-season="new-years-eve"] .countdown-chip,
+  body[data-season="new-year"] .countdown-chip{
+    top:62px;
+    right:12px;
+    bottom:auto;
+    left:auto;
+    width:max-content;
+    height:auto;
+    min-height:0;
+    max-width:calc(100% - 24px);
+    padding:6px 9px;
+  }
+  body[data-season="new-years-eve"] .new-year-photo-stack,
+  body[data-season="new-year"] .new-year-photo-stack{
+    bottom:10%;
+    height:clamp(150px,22vh,205px);
+  }
+  body[data-season="new-years-eve"] .new-year-photo,
+  body[data-season="new-year"] .new-year-photo{
+    height:clamp(138px,20vh,185px);
+  }
+}
