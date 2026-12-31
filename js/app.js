@@ -446,14 +446,16 @@
       for (let index = 0; index < files.length; index += 1) {
         const file = files[index];
         try {
-          if (!file.type.startsWith("image/")) throw new Error("This file is not an image.");
+          const isVideo = file.type.startsWith("video/");
+          if (!file.type.startsWith("image/") && !isVideo) throw new Error("Choose an image or video file.");
+          if (isVideo && file.size > 250 * 1024 * 1024) throw new Error("Videos must be 250 MB or smaller.");
           const taken = await photoCaptureDate(file);
           const meta = describeMemoryMoment(taken, memories.length + index, file.name);
-          const processed = await compressMemoryImage(file);
+          const processed = isVideo ? { blob:file, width:0, height:0, originalBytes:file.size } : await compressMemoryImage(file);
           let id = "memory-" + Date.now() + "-" + index + "-" + Math.random().toString(36).slice(2, 7);
           // Local-first by design: photo saving never depends on authentication or cloud availability.
           const memory = {
-            id, cloudId: null, cloud: false, label: "Memory", tag: meta.date, title: meta.title, text: meta.text,
+            id, cloudId: null, cloud: false, mediaType: isVideo ? "video" : "image", label: isVideo ? "Video" : "Photo", tag: meta.date, title: meta.title, text: meta.text,
             date: meta.date, takenAt: taken.getTime(), createdAt: Date.now(), file: "", width: processed.width,
             height: processed.height, originalName: file.name, originalBytes: processed.originalBytes
           };
@@ -520,7 +522,7 @@
     const sorted=allSorted.filter(memory=>!baseChapters.some(chapter=>chapter.id===memory.id));
     const kicker=document.createElement("p");kicker.className="eyebrow-small";kicker.textContent="RECENT HIGHLIGHTS";highlights.appendChild(kicker);
     const reel=document.createElement("div");reel.className="highlight-reel";
-    sorted.slice(0,12).forEach((memory,index)=>{const b=document.createElement("button");b.type="button";b.className="highlight-thumb";const im=new Image();im.alt="";im.loading=index<5?"eager":"lazy";im.decoding="async";loadImage(im,memory.file);b.appendChild(im);b.addEventListener("click",()=>openMemory(allSorted.findIndex(x=>x.id===memory.id),b));reel.appendChild(b);});highlights.appendChild(reel);
+    sorted.slice(0,12).forEach((memory,index)=>{const b=document.createElement("button");b.type="button";b.className="highlight-thumb";const im=memory.mediaType==="video"?document.createElement("video"):new Image();im.alt="";im.loading=index<5?"eager":"lazy";im.decoding="async";if(memory.mediaType==="video"){im.muted=true;im.playsInline=true;im.preload="metadata";im.src=memory.file;}else loadImage(im,memory.file);b.appendChild(im);b.addEventListener("click",()=>openMemory(allSorted.findIndex(x=>x.id===memory.id),b));reel.appendChild(b);});highlights.appendChild(reel);
     const groups=new Map();sorted.forEach(m=>{const k=memoryAlbumLabel(m);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(m);});
     [...groups.entries()].forEach(([month,items],i)=>{
       const section=document.createElement("section");section.className="memory-album";
@@ -539,7 +541,7 @@
       picker.addEventListener("change",()=>{const chosen=[...picker.files];picker.value="";if(chosen.length)savePhotoFiles(chosen);});
       const content=document.createElement("div");content.className="album-content";content.id="album-content-"+i;content.hidden=!isOpen;
       toggle.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();const open=content.hidden;content.hidden=!open;toggle.setAttribute("aria-expanded",String(open));mark.innerHTML=open?'<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>':'<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';});
-      items.forEach(m=>{const idx=allSorted.findIndex(x=>x.id===m.id);const tile=document.createElement("button");tile.type="button";tile.className="mood-tile";const img=new Image();img.alt="";img.loading=i===0?"eager":"lazy";img.decoding="async";img.style.objectPosition=m.focus||"50% 34%";loadImage(img,m.file);const cap=document.createElement("span");cap.className="memory-tile-caption";const name=document.createElement("strong");name.textContent=m.title||"A little moment";const date=document.createElement("small");date.textContent=m.date||month;cap.append(name,date);tile.append(img,cap);tile.addEventListener("click",()=>openMemory(idx,tile));content.appendChild(tile);});
+      items.forEach(m=>{const idx=allSorted.findIndex(x=>x.id===m.id);const tile=document.createElement("button");tile.type="button";tile.className="mood-tile";const img=m.mediaType==="video"?document.createElement("video"):new Image();img.alt="";img.loading=i===0?"eager":"lazy";img.decoding="async";img.style.objectPosition=m.focus||"50% 34%";if(m.mediaType==="video"){img.muted=true;img.playsInline=true;img.preload="metadata";img.src=m.file;}else loadImage(img,m.file);const cap=document.createElement("span");cap.className="memory-tile-caption";const name=document.createElement("strong");name.textContent=m.title||"A little moment";const date=document.createElement("small");date.textContent=m.date||month;cap.append(name,date);tile.append(img,cap);tile.addEventListener("click",()=>openMemory(idx,tile));content.appendChild(tile);});
       header.append(toggle,add,picker);section.append(header,content);albums.appendChild(section);
     });
     if(!sorted.length){const empty=document.createElement("p");empty.className="memory-empty";empty.textContent="The first page of our scrapbook is waiting for a photograph.";albums.appendChild(empty);}grid.hidden=true;
@@ -575,10 +577,13 @@
     $("viewer-title").textContent = chapter.title || "A moment worth keeping";
     $("viewer-text").textContent = chapter.text || "";
     const img = $("viewer-image");
+    const video = $("viewer-video");
+    if (video) { video.pause(); video.hidden = chapter.mediaType !== "video"; video.removeAttribute("src"); video.load(); }
+    img.hidden = chapter.mediaType === "video";
     img.classList.remove("is-ready");
     img.alt = chapter.title || "A memory";
     img.onload = () => img.classList.add("is-ready");
-    loadImage(img, chapter.file);
+    if (chapter.mediaType === "video" && video) video.src = chapter.file; else loadImage(img, chapter.file);
     $("viewer-prev").disabled = memoryIdx === 0;
     $("viewer-next").disabled = memoryIdx === memories.length - 1;
     $("viewer-prev").style.opacity = memoryIdx === 0 ? ".35" : "1";
@@ -696,7 +701,9 @@
       card.dataset.search = item.kind === "memory"
         ? [memory.title,memory.date,memory.tag,memory.text,memory.originalName].join(" ")
         : [item.title,item.date,item.messageId,photo.alt,photo.label].join(" ");
-      const img = new Image(); img.alt = item.kind === "memory" ? (memory.title || "A saved memory") : (photo.alt || item.title); img.loading = "lazy"; img.decoding = "async"; loadImage(img,item.kind === "memory" ? memory.file : photo.file);
+      let img;
+      if (item.kind === "memory" && memory.mediaType === "video") { img = document.createElement("video"); img.muted = true; img.playsInline = true; img.preload = "metadata"; img.src = memory.file; }
+      else { img = new Image(); img.alt = item.kind === "memory" ? (memory.title || "A saved memory") : (photo.alt || item.title); img.loading = "lazy"; img.decoding = "async"; loadImage(img,item.kind === "memory" ? memory.file : photo.file); }
       const meta = document.createElement("div"); meta.className = "archive-media-copy";
       const title = document.createElement("strong"); title.textContent = item.kind === "memory" ? (memory.title || "A moment worth keeping") : item.title;
       const date = document.createElement("small"); date.textContent = item.kind === "memory" ? (memory.date || memory.tag || "Date not recorded") : item.date;
