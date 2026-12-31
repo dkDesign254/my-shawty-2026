@@ -123,3 +123,11 @@ GitHub Pages publishes the repository's configured branch. Changes must be propo
 - Chromium browsers may expose an in-page install prompt; iOS users install through Safari's Share menu → Add to Home Screen. The PWA is not a native APK.
 - Push requires a separate trusted server to generate Web Push payloads and schedule sends. Keep VAPID private keys server-side; never commit them or place them in client JavaScript. The browser only receives the public VAPID key and posts subscriptions to an authenticated endpoint.
 - Until a server-side sender and subscription endpoint are deployed, the UI explains that notifications are not yet available and does not request notification permission.
+
+
+## Android wrapper — 2026-12-31
+
+- Capacitor configuration is maintained in `capacitor.config.json` with application ID `com.thelucrebag.myshawty`.
+- `scripts/build-android-web.mjs` stages the site and its local assets into `www/` for an Android WebView bundle.
+- `.github/workflows/android-test-build.yml` generates the Android project in CI and builds an installable debug APK on manual dispatch or an `android-test-v*` tag.
+- The workflow artifact is a device-test build, not a production-signed APK. Release signing, distribution and real-device QA remain outstanding. See `docs/ANDROID_APP.md`.
