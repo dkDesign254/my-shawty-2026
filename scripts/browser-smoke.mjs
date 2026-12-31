@@ -62,6 +62,15 @@ try {
   assert.equal(await page.locator(".village-scene").isVisible(), false, "New Year's Eve must not show the Christmas village");
   assert.equal(await page.locator("#snowman-note").isVisible(), false, "New Year's Eve must not show the snowman");
   await page.screenshot({ path: out + "/mobile-new-years-eve.png", fullPage: false });
+  await page.locator("#menu-btn").click();
+  await page.locator("#season-override").selectOption("new-year");
+  await page.locator("#close-drawer").click();
+  await page.waitForFunction(() => document.body.dataset.season === "new-year" && !document.querySelector("#new-year-scene").hidden);
+  assert.equal(await page.locator(".new-year-lanterns").isVisible(), true, "New Year's Day should use the lantern celebration scene.");
+  assert.equal(await page.locator(".seasonal-art").isVisible(), false, "New Year's Day must not show Christmas artwork.");
+  await page.locator("#menu-btn").click();
+  await page.locator("#season-override").selectOption("new-years-eve");
+  await page.locator("#close-drawer").click();
   await page.locator("#unwrap-btn").click();
   await visible("#panel-letter.active");
   const newYearLetter = await page.locator("#letter-body").textContent();
