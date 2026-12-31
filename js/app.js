@@ -324,6 +324,15 @@
       request.onerror = () => { db.close(); reject(request.error || new Error("Could not read saved photos.")); };
     });
   }
+  async function getStoredPhotoRecord(id) {
+    const db = await openMemoryDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction("photos", "readonly");
+      const request = tx.objectStore("photos").get(id);
+      request.onsuccess = () => { db.close(); resolve(request.result || null); };
+      request.onerror = () => { db.close(); reject(request.error || new Error("Could not retrieve the original photograph.")); };
+    });
+  }
   async function compressMemoryImage(file) {
     const maxEdge = 1920;
     const quality = 0.82;
@@ -443,7 +452,8 @@
             date: meta.date, takenAt: taken.getTime(), createdAt: Date.now(), file: "", width: processed.width,
             height: processed.height, originalName: file.name, originalBytes: processed.originalBytes
           };
-          await storePhotoRecords([{ id, memory, blob: processed.blob, createdAt: Date.now() }]);
+          // Keep the full-resolution original alongside the lightweight gallery preview.
+          await storePhotoRecords([{ id, memory, blob: processed.blob, originalBlob: file, createdAt: Date.now() }]);
           const visible = { ...memory, file: URL.createObjectURL(processed.blob) };
           if (!existing.has(id)) { memories.push(visible); existing.add(id); }
           saved.push(visible);
@@ -526,6 +536,7 @@
     const chapter = memories[memoryIdx];
     if (!chapter) return;
     $("viewer-chapter").hidden=!baseChapters.some(item=>item.id===chapter.id);
+    $("viewer-download").hidden = !!chapter.cloud || baseChapters.some(item => item.id === chapter.id);
     $("viewer-index").textContent = "MEMORY " + String(memoryIdx + 1).padStart(2, "0") + " / " + String(memories.length).padStart(2, "0");
     $("viewer-tag").textContent = [chapter.date, chapter.tag].filter(Boolean).join(" · ");
     $("viewer-title").textContent = chapter.title || "A moment worth keeping";
@@ -540,6 +551,28 @@
     $("viewer-prev").style.opacity = memoryIdx === 0 ? ".35" : "1";
     $("viewer-next").style.opacity = memoryIdx === memories.length - 1 ? ".35" : "1";
   }
+  async function downloadMemoryOriginal() {
+    const selected = memories[memoryIdx];
+    if (!selected || selected.cloud || baseChapters.some(item => item.id === selected.id)) return;
+    try {
+      const record = await getStoredPhotoRecord(selected.id);
+      const original = record?.originalBlob || record?.blob;
+      if (!original) throw new Error("The original photograph is no longer available in this browser.");
+      const url = URL.createObjectURL(original);
+      const link = document.createElement("a");
+      link.href = url;
+      const fallbackName = (selected.originalName || "my-shawty-memory").replace(/\\.[^.]+$/, "") + ".webp";
+      link.download = record.originalBlob ? (selected.originalName || "my-shawty-memory") : fallbackName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(record.originalBlob ? "Original photograph ready to save." : "Saved the available compressed photograph.");
+    } catch (error) {
+      showToast(error.message || "The photograph could not be exported.");
+    }
+  }
+
   function openMemory(index, returnFocus) {
     stopAutoplay();
     memoryIdx = index;
@@ -762,6 +795,7 @@
   $("time-sim").addEventListener("change", event => { timeOverride = event.target.value; tickClock(); });
   $("viewer-close").addEventListener("click", closeMemory);
   $("viewer-backdrop").addEventListener("click", closeMemory);
+  $("viewer-download").addEventListener("click", downloadMemoryOriginal);
   $("viewer-prev").addEventListener("click", () => changeMemory(-1));
   $("viewer-next").addEventListener("click", () => changeMemory(1));
   $("viewer-autoplay").addEventListener("click", toggleAutoplay);
