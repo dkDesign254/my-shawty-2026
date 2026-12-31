@@ -9,7 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/styles.css?v=20261231-mobile-archive-v1">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/app-icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="./css/styles.css?v=20261231-pwa-v1">
 </head>
 <body data-season="holiday" data-theme="light" data-view="landing">
   <canvas id="scene-canvas" aria-hidden="true"></canvas>
@@ -50,6 +54,7 @@
       <label class="drawer-label" for="time-sim">Light in the village</label>
       <div class="select-wrap"><select id="time-sim"><option value="auto">Follow local time</option><option value="dawn">First light</option><option value="day">Daylight</option><option value="golden">Golden hour</option><option value="night">Starlight</option></select><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></div>
     </div>
+    <div class="app-tools" aria-label="App options"><button id="install-app-btn" type="button" class="app-tool-button">Install My Shawty</button><button id="enable-notifications-btn" type="button" class="app-tool-button app-tool-button--secondary">Enable notifications</button><p id="app-tools-status" role="status" aria-live="polite">Install on your phone for a full-screen app experience.</p></div>
     <p class="drawer-note">A little world, made with love.</p>
   </aside>
 
@@ -190,5 +195,6 @@
   <script src="./js/canvas-engine.js"></script>
   <script src="./js/snowflakes.js"></script>
   <script src="./js/app.js"></script>
+  <script src="./js/pwa.js"></script>
 </body>
 </html>
