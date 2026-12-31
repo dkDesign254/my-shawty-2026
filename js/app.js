@@ -561,7 +561,7 @@
       const url = URL.createObjectURL(original);
       const link = document.createElement("a");
       link.href = url;
-      const fallbackName = (selected.originalName || "my-shawty-memory").replace(/\\.[^.]+$/, "") + ".webp";
+      const fallbackName = (selected.originalName || "my-shawty-memory").replace(/\.[^.]+$/, "") + ".webp";
       link.download = record.originalBlob ? (selected.originalName || "my-shawty-memory") : fallbackName;
       document.body.appendChild(link);
       link.click();
