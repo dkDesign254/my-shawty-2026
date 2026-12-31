@@ -61,6 +61,12 @@ try {
   assert.equal(await page.locator(".village-scene").isVisible(), false, "New Year's Eve must not show the Christmas village");
   assert.equal(await page.locator("#snowman-note").isVisible(), false, "New Year's Eve must not show the snowman");
   await page.screenshot({ path: out + "/mobile-new-years-eve.png", fullPage: false });
+  await page.locator("#unwrap-btn").click();
+  await visible("#panel-letter.active");
+  assert.match(await page.locator("#letter-body").textContent(), /Happy New Year, my Shawty/);
+  assert.match(await page.locator("#letter-body").textContent(), /panthre/);
+  await page.locator('#panel-letter [data-view="landing"]').click();
+  await visible("#panel-landing.active");
 
   await page.locator("#menu-btn").click();
   await page.waitForTimeout(250);
