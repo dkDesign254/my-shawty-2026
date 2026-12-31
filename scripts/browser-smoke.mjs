@@ -170,7 +170,7 @@ try {
   assert.equal(await page.locator("#viewer-download").isVisible(), true, "User-added photographs should offer the original file.");
   await page.locator("#viewer-download").click();
   await page.waitForFunction(() => document.querySelector("#toast")?.classList.contains("show"), { timeout: 5000 });
-  assert.match(await page.locator("#toast").textContent(), /Original photograph ready to save/, "Memory export should retrieve the retained original file.");
+  assert.match(await page.locator("#toast").textContent(), /Original media ready to save/, "Memory export should retrieve the retained original file.");
   await page.locator("#viewer-close").click();
   const starterPhotoTiles = page.locator('.mood-tile:not(:has(img[src^="blob:"]))');
   assert.ok(await starterPhotoTiles.count() >= 6, "Six starter photographs should appear independently in the Memories albums");
