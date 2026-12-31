@@ -622,6 +622,8 @@
   }
   function closeMemory() {
     stopAutoplay();
+    const media = $("viewer-video");
+    if (media) { media.pause(); media.removeAttribute("src"); media.load(); }
     const viewer = $("memory-viewer");
     viewer.classList.remove("open");
     viewer.setAttribute("aria-hidden", "true");
