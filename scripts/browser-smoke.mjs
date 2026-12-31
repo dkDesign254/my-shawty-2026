@@ -56,15 +56,19 @@ try {
   await page.locator("#season-override").selectOption("new-years-eve");
   await page.locator("#close-drawer").click();
   await page.waitForFunction(() => document.body.dataset.season === "new-years-eve" && !document.querySelector("#new-year-scene").hidden);
-  await page.waitForFunction(() => [...document.querySelectorAll(".new-year-photo img")].every(img => img.complete && img.naturalWidth > 0));
+  await page.waitForFunction(() => [...document.querySelectorAll(".new-year-photo img")].length === 3 && [...document.querySelectorAll(".new-year-photo img")].every(img => img.complete && img.naturalWidth > 0));
+  assert.equal(await page.locator(".new-year-scene-kicker").textContent(), "A YEAR OF LITTLE MOMENTS");
   assert.equal(await page.locator(".seasonal-art").isVisible(), false, "New Year's Eve must not show Christmas sleigh artwork");
   assert.equal(await page.locator(".village-scene").isVisible(), false, "New Year's Eve must not show the Christmas village");
   assert.equal(await page.locator("#snowman-note").isVisible(), false, "New Year's Eve must not show the snowman");
   await page.screenshot({ path: out + "/mobile-new-years-eve.png", fullPage: false });
   await page.locator("#unwrap-btn").click();
   await visible("#panel-letter.active");
-  assert.match(await page.locator("#letter-body").textContent(), /Happy New Year, my Shawty/);
-  assert.match(await page.locator("#letter-body").textContent(), /panthre/);
+  const newYearLetter = await page.locator("#letter-body").textContent();
+  assert.match(newYearLetter, /Happy New Year, my Shawty/);
+  assert.match(newYearLetter, /panthre/);
+  assert.match(newYearLetter, /intentional about what we are building/);
+  assert.equal((newYearLetter.match(/the conversations, the laughter/g) || []).length, 1, "The New Year note must not repeat its central memory sentence.");
   await page.locator('#panel-letter [data-view="landing"]').click();
   await visible("#panel-landing.active");
 
@@ -108,6 +112,12 @@ try {
   await page.waitForFunction(() => { const imgs=[...document.querySelectorAll(".album-content:not([hidden]) .mood-tile img")]; return imgs.length>0 && imgs.every(img=>img.complete && img.naturalWidth>0); }, { timeout: 15000 });
   const before = await page.locator(".mood-tile").count();
   assert.ok(before >= 6, "Base memories should render");
+  const firstAlbum = page.locator(".album-heading").first();
+  const firstAlbumContent = page.locator(".album-content").first();
+  await firstAlbum.click();
+  assert.equal(await firstAlbumContent.isVisible(), false, "Month albums must collapse cleanly.");
+  await firstAlbum.click();
+  assert.equal(await firstAlbumContent.isVisible(), true, "Month albums must reopen cleanly.");
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAKAAAABkCAIAAACO1KzYAAACT0lEQVR4nO3dwU0DMRRFUYMoISVQBpWwpixKowSKYGFpFoYZT4I9vu/pnXVEvv+No1mFp9v7Wwlfz6sHiLkS2FwCm0tgcwlsLoHNJbC5BDaXwOYS2FwCm3tZPcB0Xx+34xe8fn5fM8kShoG7RY9fb9bbKvC9aQ/+iE1mh8BDuu79TfXS2oFnpP3zLXQzCz9FX1B3yXuNJXmDl6xb9Crr3eC1l0nuKosFJuyXMMN5SoE5m+VM0iUTmLZT2jx7NAIzt8mcqiEQmLxH8mwVPTB/g/AJ0YHhu9uQ5+QGJm/tN+y03MAxBDQw9kIcYM5MDMzc1BnAyYmBYyBcYOAluAttflzgGCuBzbEC077fHoM6BStwDAcKjPrg/xPnLKDAMUMCm0tgcwlsjhKY81QyCuRElMAxSQKbS2BzCWwugc0lsLkENpfA5hLYXAKbowSW+2mELsiJKIFjkgQ2l8DmEtgcKDDkqWQIzllAgWMGVmDOB/8/UKdgBY7hEtgcLjDq++0BtPlxgWMsYmDaJTgPODkxcEFuqos5MzRwjMINzLwQe7DTcgMX8NYa5DnRgQt7dxV8Qnrgwt4gebZKIHCh7pE5VUMjcOFtkzbPHpnAhbRTziRdSoELY7OEGc4TC1xW71erbhH913Z1yxf/RoJc2krvBm+u3Lho3SJ6gzcXXGXdtJV24GprMLC0eteNQ+DNkAttk7ayClw1hbq9zYo2DAM3vPt1CT9FxxkJbC6BzSWwuQQ2l8DmEthcAptLYHMJbC6BzSWwuQQ2l8DmEthcApv7AY7BkzZM30IfAAAAAElFTkSuQmCC", "base64");
   await page.locator("#add-memory-btn").click();
   assert.equal(await page.locator("#panel-studio-auth").isVisible(), false, "Adding a memory must not require a sign-in screen");
